@@ -27,6 +27,7 @@ export function render(ctx,camera,state,grid,assets,player){const {w,h,zoom}=cam
  }
  // Large buildings must render even when their bottom-right tile is outside the viewport.
  for(const l of LANDMARKS.filter(l=>l.type==='house')){const bx=l.x*t,by=l.y*t,scale=l.w*t/80,base=by+l.h*t-10;depth.push({y:base,x:bx,draw:()=>sprite(ctx,assets,`house_${season}`,bx-8*scale,base-87*scale,96*scale,96*scale)});}
+ for(const l of LANDMARKS.filter(l=>l.type==='well')){const bx=l.x*t,by=l.y*t,base=by+l.h*t-10;depth.push({y:base,x:bx,draw:()=>sprite(ctx,assets,'well_01',bx-8,base-148,144,160)});}
  if(player)depth.push({y:player.y*t+40,x:player.x*t,draw:()=>drawPlayer(ctx,player,assets)});
  depth.sort((a,b)=>a.y-b.y||a.x-b.x);for(const q of depth)q.draw();
  const s=state.selectedTile;if(s){ctx.strokeStyle=s.open?'#fff0ad':'#ffb0a0';ctx.lineWidth=2/zoom;const x=s.x*t+3,y=s.y*t+3,r=t-6,n=12;ctx.beginPath();for(const [a,b,dx,dy] of [[x,y,1,1],[x+r,y,-1,1],[x,y+r,1,-1],[x+r,y+r,-1,-1]]){ctx.moveTo(a+dx*n,b);ctx.lineTo(a,b);ctx.lineTo(a,b+dy*n);}ctx.stroke();}

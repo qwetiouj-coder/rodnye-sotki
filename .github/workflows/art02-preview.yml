@@ -35,7 +35,7 @@ jobs:
           mkdir -p ../preview
           version=$(node -p "require('./package.json').version")
           cp "builds/farm_F1_v${version}.html" ../preview/
-          cp public/assets/objects/house_*.png public/assets/objects/tree_*.png public/assets/objects/rock_*.png public/assets/decorations/decor_*.png public/assets/player/player_*.png public/assets/player/axe_sheet.png public/assets/player/pickaxe_sheet.png public/assets/player/hoe_sheet.png public/assets/player/watering_can_sheet.png public/assets/player/harvest_sheet.png ../preview/
+          cp public/assets/objects/house_*.png public/assets/objects/well_01.png public/assets/objects/tree_*.png public/assets/objects/rock_*.png public/assets/decorations/decor_*.png public/assets/player/player_*.png public/assets/player/axe_sheet.png public/assets/player/pickaxe_sheet.png public/assets/player/hoe_sheet.png public/assets/player/watering_can_sheet.png public/assets/player/harvest_sheet.png ../preview/
           cp ../reports/farmer_walk_sheet.png ../preview/
           git rev-parse HEAD > ../preview/source-commit.txt
           (cd ../preview && sha256sum *.html *.png > SHA256SUMS)

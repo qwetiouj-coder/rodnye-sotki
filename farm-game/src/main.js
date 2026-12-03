@@ -40,13 +40,13 @@ function selectTool(tool){player.cancel();state.selectedTool=tool;document.query
 function goToTile(s,tool=state.selectedTool){
  state.selectedTile=s;
  const adjacent=!!(s.object||tool);const action=()=>{
-  if(s.landmark){if(s.landmark.id==='home')openHome();else openShipping();return;}
+  if(s.landmark){if(s.landmark.id==='home')openHome();else if(s.landmark.id==='shipping')openShipping();else if(s.landmark.id==='well')status('Колодец.');return;}
   if(tool==='axe'||tool==='pickaxe'||tool==='hoe'||tool==='wateringCan'||tool==='harvest'){const checked=applyTool(state,tool,s.x,s.y,true);if(!checked.ok){status(checked.message);return;}status(checked.message);player.animate(tool,()=>{const result=applyTool(state,tool,s.x,s.y);if(result.ok){state.selectedTile=tileAt(state,s.x,s.y);commit();}status(result.message);});return;}
   if(tool){const result=applyTool(state,tool,s.x,s.y);if(result.ok){player.animate(tool);state.selectedTile=tileAt(state,s.x,s.y);commit();}status(result.message);return;}
   if(s.crop){status(`${CROPS[s.crop.type].name} · ${s.crop.rotten?'сгнило':isRipe(s.crop)?'созрело':s.crop.growthDays+'/'+CROPS[s.crop.type].days+' дней'} · ${s.watered?'полито':'сухо'}`);return;}
   status(s.object?'Осмотр: '+(s.object.type==='tree'?'дерево':'камень'):`Фермер на клетке ${s.x}, ${s.y}`);
  };
- status(s.landmark?.id==='home'?'Фермер идёт домой…':s.landmark?'Фермер идёт к ларю…':tool?'Фермер идёт к цели…':'Фермер идёт…');
+ status(s.landmark?.id==='home'?'Фермер идёт домой…':s.landmark?.id==='well'?'Фермер идёт к колодцу…':s.landmark?'Фермер идёт к ларю…':tool?'Фермер идёт к цели…':'Фермер идёт…');
  if(!player.go(s,adjacent,action))status('Нет прохода. Расчисти путь.');
 }
 new InputSystem(canvas,camera,p=>{const s=tileAt(state,Math.floor(p.x/CONFIG.tile),Math.floor(p.y/CONFIG.tile));if(!s){player.cancel();status('За пределами карты');return;}goToTile(s);});

@@ -16,7 +16,7 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 84
+    assert page.evaluate('assets.images.size') == 85
     assert page.evaluate("""() => {
       for (const season of ['spring','summer','autumn','winter']) {
         for (let i=1;i<=3;i++) {
@@ -295,6 +295,29 @@ with sync_playwright() as p:
       return calls.length===1;
     }""")
     print('ART-04A: four seasonal keys, shared base, distinct winter, alpha, fixed bounds and world render verified')
+    # ART-04B: approved well, one sprite per footprint in all seasons.
+    assert page.evaluate("""() => {
+      const img=assets.images.get('well_01');
+      if(!img||img.width!==72||img.height!==80)return false;
+      const c=document.createElement('canvas');c.width=72;c.height=80;
+      const g=c.getContext('2d');g.drawImage(img,0,0);
+      const a=g.getImageData(0,0,72,80).data;
+      let x0=72,y0=80,x1=-1,y1=-1;
+      for(let y=0;y<80;y++)for(let x=0;x<72;x++){
+        const alpha=a[(y*72+x)*4+3];if(alpha!==0&&alpha!==255)return false;
+        if(alpha){x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1);}
+      }
+      if([x0,y0,x1,y1].join(',')!=='4,23,67,73')return false;
+      const s=createState();
+      for(const day of [1,29,57,85]){
+        s.day=day;const calls=[];
+        render(g,{x:768,y:768,w:1536,h:1536,zoom:1},s,false,{draw(ctx,id,...args){if(id==='well_01')calls.push(args);return true;}},null);
+        if(calls.length!==1||calls[0].join(',')!=='376,226,144,160')return false;
+      }
+      for(let x=6;x<=7;x++)for(let y=4;y<=5;y++)if(tileAt(s,x,y).landmark?.id!=='well'||walkable(s,x,y)||applyTool(s,'hoe',x,y).ok)return false;
+      return true;
+    }""")
+    print('ART-04B: well PNG, fixed scale, all seasons, four blocked tiles verified')
     # Exercise all four seasonal asset sets; this is temporary test state only.
     for day in (29,57,85,1):
         page.evaluate('(day)=>{state.day=day;updateHUD()}',day)
@@ -308,6 +331,14 @@ with sync_playwright() as p:
         page.wait_for_function("!player.pending && !player.moving")
     def new_day():
         tap_tile(10,5);page.locator('#dayDialog').wait_for(state='visible');page.locator('#confirmDay').tap();assert page.evaluate('state.player.x===10 && state.player.y===6')
+    # Tap well without opening the house or shipping dialog.
+    tap_tile(7,5)
+    assert page.locator('#status').inner_text()=='Колодец.'
+    assert not page.locator('#dayDialog').is_visible()
+    assert not page.locator('#shippingDialog').is_visible()
+    assert page.evaluate('state.energy===100')
+    page.evaluate("state.player={x:8,y:8};player.reset(state);centerPlayer();commit()")
+    print('ART-04B: mobile touch and walk to well passed')
     # Real touch axe action in a temporary test fixture next to spawn.
     page.evaluate("""() => {
       state.tileOverrides['7,8']={object:{type:'tree',variant:1}};
