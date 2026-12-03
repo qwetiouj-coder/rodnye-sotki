@@ -59,7 +59,7 @@ with sync_playwright() as p:
     assert not errors,errors
     page.screenshot(path=str(report/'test.png'))
     print('Browser: Embedded PNG loaded, all seasonal sets rendered; touch farming, day cycle, drag shipment, return, payout, seed purchase, backup roundtrip passed')
-    if version == '0.5.2':
+    if '<meta name="farm-dev-enabled" content="true">' in html:
         assert page.locator('#devBadge').count()==0
         # Exercise normal and DEV on the same origin with genuine localStorage.
         mobile=browser.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=1,accept_downloads=True)
@@ -75,6 +75,9 @@ with sync_playwright() as p:
         assert dev.locator('#coins').inner_text()=='100'
         dev.locator('#devBadge').tap()
         dev.locator('#devCoins').tap()
+        dev.evaluate('state.energy=1;commit()')
+        dev.locator('#devEnergy').tap()
+        assert dev.locator('#energy').inner_text()=='100/100'
         dev.locator('#devSeeds').tap()
         dev.locator('#devMaterials').tap()
         dev.locator('#devSeason3').tap()
