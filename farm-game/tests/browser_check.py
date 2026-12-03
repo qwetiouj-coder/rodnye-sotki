@@ -353,6 +353,17 @@ with sync_playwright() as p:
     assert page.evaluate("""() => {
       const dry=assets.images.get('soil_chernozem_dry'),wet=assets.images.get('soil_chernozem_wet');
       if(!dry||!wet||dry.width!==96||dry.height!==96||wet.width!==96||wet.height!==96)return false;
+      // Keep dry chernozem readable; wet is darker, but not near-black.
+      const tone=document.createElement('canvas');tone.width=tone.height=96;
+      const tg=tone.getContext('2d'),means=[];
+      for(const img of [dry,wet]){
+        tg.clearRect(0,0,96,96);tg.drawImage(img,0,0);
+        const data=tg.getImageData(0,0,96,96).data;
+        let sum=0,count=0;
+        for(let i=0;i<data.length;i+=4)if(data[i+3]){sum+=.2126*data[i]+.7152*data[i+1]+.0722*data[i+2];count++;}
+        means.push(sum/count);
+      }
+      if(means[0]<50||means[0]>67||means[1]<40||means[0]-means[1]<8)return false;
       const masks=[6,14,12,7,15,13,3,11,9],samples=new Set();
       const p=(c,x,y)=>Array.from(c.getContext('2d').getImageData(x,y,1,1).data);
       for(const m of masks){
