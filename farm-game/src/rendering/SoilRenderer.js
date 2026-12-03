@@ -1,0 +1,70 @@
+import {tileAt} from '../systems/WorldSystem.js';
+
+// Visual autotiling only: retain the original 32x32 painted dry/wet soil PNGs.
+// Cardinal neighbors N/E/S/W are bits 1/2/4/8; diagonals NE/SE/SW/NW are 16/32/64/128.
+const SOIL_NEIGHBORS=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8],[1,-1,16],[1,1,32],[-1,1,64],[-1,-1,128]];
+const SOIL_PROFILES=[
+ [3,2,4,5,3,2,4,3],
+ [3,4,2,3,5,4,2,3],
+ [3,5,4,2,3,4,2,3],
+ [3,2,3,4,2,5,4,3]
+];
+export function soilNeighborMask(state,x,y){
+ let mask=0;
+ for(const [dx,dy,bit] of SOIL_NEIGHBORS){
+  const q=tileAt(state,x+dx,y+dy);
+  if(q?.open&&q.soil==='tilled'&&!q.landmark)mask|=bit;
+ }
+ return mask;
+}
+function soilInset(i,variant,side){
+ // Equal endpoints guarantee that two exposed edges meet without a jump at a tile seam.
+ const p=SOIL_PROFILES[(variant+side)%4],t=i*7/31,k=Math.floor(t);
+ return Math.round(p[k]+(p[Math.min(k+1,7)]-p[k])*(t-k));
+}
+export function soilContainsPixel(mask,variant,x,y){
+ const n=!!(mask&1),e=!!(mask&2),s=!!(mask&4),w=!!(mask&8),r=31-x,b=31-y;
+ if((!n&&y<soilInset(x,variant,0))||(!e&&r<soilInset(y,variant,1))||
+    (!s&&b<soilInset(x,variant,2))||(!w&&x<soilInset(y,variant,3)))return false;
+ // Round outer corners; notch concave corners only if their diagonal is grass.
+ if((!n&&!w&&x+y<10)||(!n&&!e&&r+y<10)||
+    (!s&&!e&&r+b<10)||(!s&&!w&&x+b<10))return false;
+ if((n&&w&&!(mask&128)&&x+y<3)||(n&&e&&!(mask&16)&&r+y<3)||
+    (s&&e&&!(mask&32)&&r+b<3)||(s&&w&&!(mask&64)&&x+b<3))return false;
+ return true;
+}
+// Use pixels from the interior of the same original painting on joined edges,
+// removing its baked rectangular rim. No new colors or generated textures.
+function soilSampleAxis(i,negative,positive){
+ if(negative&&i<3)return 6-i;
+ if(positive&&i>28)return 56-i;
+ return i;
+}
+const soilTextureCache=new WeakMap();
+export function soilTexture(image,mask,variant){
+ let entry=soilTextureCache.get(image);
+ if(!entry){
+  const source=document.createElement('canvas');source.width=source.height=32;
+  const g=source.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(image,0,0,32,32);
+  entry={pixels:g.getImageData(0,0,32,32).data,variants:new Map()};soilTextureCache.set(image,entry);
+ }
+ const key=(mask&255)*4+(variant&3);
+ if(entry.variants.has(key))return entry.variants.get(key);
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
+ const ctx=canvas.getContext('2d'),out=ctx.createImageData(32,32);
+ for(let y=0;y<32;y++)for(let x=0;x<32;x++){
+  if(!soilContainsPixel(mask,variant&3,x,y))continue;
+  const sx=soilSampleAxis(x,mask&8,mask&2),sy=soilSampleAxis(y,mask&1,mask&4);
+  const a=(sy*32+sx)*4,b=(y*32+x)*4;
+  out.data[b]=entry.pixels[a];out.data[b+1]=entry.pixels[a+1];
+  out.data[b+2]=entry.pixels[a+2];out.data[b+3]=entry.pixels[a+3];
+ }
+ ctx.putImageData(out,0,0);entry.variants.set(key,canvas);return canvas;
+}
+export function drawSoilTile(ctx,assets,state,q,px,py,t){
+ const id=q.watered?'soil_wet':'soil_dry',img=assets.images?.get(id);
+ // During loading or in a non-image rendering probe use the existing fallback.
+ if(!img){assets.draw(ctx,id,px,py,t,t);return;}
+ const mask=soilNeighborMask(state,q.x,q.y);
+ ctx.drawImage(soilTexture(img,mask,q.variant&3),px,py,t,t);
+}

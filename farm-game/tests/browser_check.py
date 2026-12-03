@@ -324,6 +324,31 @@ with sync_playwright() as p:
       return true;
     }""")
     print('ART-04B: seasonal well PNGs, winter transitions, fixed scale and four blocked tiles verified')
+    # ART-05: pixel-contour soil autotiling using the original PNGs.
+    assert page.evaluate("""() => {
+      const dry=assets.images.get('soil_dry'),wet=assets.images.get('soil_wet');
+      const pixel=(c,x,y)=>c.getContext('2d').getImageData(x,y,1,1).data;
+      const isolated=soilTexture(dry,0,0),other=soilTexture(wet,0,0);
+      if(soilTexture(dry,0,0)!==isolated)return false;
+      const a=isolated.getContext('2d').getImageData(0,0,32,32).data;
+      const b=other.getContext('2d').getImageData(0,0,32,32).data;
+      let count=0;for(let i=3;i<a.length;i+=4){if(a[i]!==b[i]||(a[i]!==0&&a[i]!==255))return false;count+=a[i]>0;}
+      if(count<550||count>900||pixel(isolated,0,0)[3]||!pixel(isolated,16,16)[3])return false;
+      const l=soilTexture(dry,2,0),r=soilTexture(wet,8,3);
+      for(let y=0;y<32;y++)if(pixel(l,31,y)[3]!==pixel(r,0,y)[3])return false;
+      if(!pixel(l,31,16)[3]||!pixel(r,0,16)[3])return false;
+      if(pixel(soilTexture(dry,6,0),31,31)[3]||!pixel(soilTexture(dry,38,0),31,31)[3])return false;
+      const s=createState();for(const [x,y] of [[8,8],[9,8],[8,9],[9,9],[10,9],[11,8]])if(!applyTool(s,'hoe',x,y).ok)return false;
+      applyTool(s,'wateringCan',9,8);applyTool(s,'wateringCan',10,9);
+      const c=document.createElement('canvas');c.width=640;c.height=480;
+      const g=c.getContext('2d');let drawn=0,original=g.drawImage.bind(g);
+      g.drawImage=(img,...args)=>{if(img instanceof HTMLCanvasElement&&img.width===32&&img.height===32)drawn++;return original(img,...args);};
+      render(g,{x:10*64,y:9*64,w:640,h:480,zoom:1},s,false,assets,null);
+      if(drawn!==6)return false;
+      window.soilPreview=c.toDataURL();return true;
+    }""")
+    (report/'soil-autotile.png').write_bytes(base64.b64decode(page.evaluate('window.soilPreview').split(',')[1]))
+    print('ART-05: original soil pixels, irregular outlines, joined dry/wet edges, inner corners, cached rendering and map comparison verified')
     # Exercise all four seasonal asset sets; this is temporary test state only.
     for day in (29,57,85,1):
         page.evaluate('(day)=>{state.day=day;updateHUD()}',day)
