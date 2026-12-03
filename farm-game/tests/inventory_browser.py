@@ -5,7 +5,7 @@ version=json.loads(Path('package.json').read_text())['version']
 html=Path(f'builds/farm_F1_v{version}.html').read_text()
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None,headless=True,args=['--no-sandbox'])
- for w,h in [(390,844),(844,390),(320,568)]:
+ for w,h in [(390,844),(844,390),(320,568),(568,320)]:
   ctx=browser.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=True,device_scale_factor=1)
   page=ctx.new_page();errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
   def load(page,raw=None):
@@ -16,6 +16,20 @@ with sync_playwright() as p:
   page.locator('#inventoryToggle').tap();assert page.locator('#activeSlots button').count()==6;assert page.locator('#inventoryList button').count()==24
   assert page.evaluate('document.querySelectorAll("#inventoryList img").length===0')
   assert page.evaluate('getComputedStyle(document.querySelector("#inventoryList")).gridTemplateColumns.split(" ").length===6')
+  # Every visible slot shares the hotbar skin, including empty cells; no stretching or clipping.
+  layout=page.evaluate("""()=>{
+    const hot=[...document.querySelectorAll('#hotbar .inventorySlot')],bag=[...document.querySelectorAll('#inventoryDialog .slotGrid .inventorySlot')];
+    const skin=b=>{const s=getComputedStyle(b);return [s.backgroundImage,s.borderTopWidth,s.borderTopColor,s.borderRadius,s.boxShadow].join('|')};
+    const all=[...hot,...bag],base=skin(hot[0]),dialog=document.getElementById('inventoryDialog').getBoundingClientRect();
+    const square=b=>{const r=b.getBoundingClientRect();return Math.abs(r.width-r.height)<.1&&r.width>24};
+    const large=b=>{const img=b.querySelector('img');if(!img)return true;const r=b.getBoundingClientRect(),a=img.getBoundingClientRect();return img.complete&&img.naturalWidth===32&&a.width>=r.width*.80&&a.height>=r.height*.80&&a.left>=r.left&&a.right<=r.right&&a.top>=r.top&&a.bottom<=r.bottom};
+    return {count:hot.length===6&&bag.length===30,square:all.every(square),sameSkin:all.every(b=>skin(b)===base),large:all.every(large),visible:bag.every(b=>{const r=b.getBoundingClientRect();return r.top>=dialog.top&&r.bottom<=dialog.bottom&&r.left>=dialog.left&&r.right<=dialog.right})};
+  }""")
+  assert all(layout.values()),(w,h,layout)
+  page.locator('#activeSlots [data-slot="0"]').tap()
+  selected=page.evaluate("""()=>{const a=document.querySelector('#activeSlots [data-slot="0"]');const s=getComputedStyle(a);return [a.getAttribute('aria-pressed'),s.backgroundImage,s.borderTopColor,s.boxShadow]}""")
+  assert selected[0]=='true' and 'rgb(246, 223, 167)'==selected[2],selected
+  page.locator('#activeSlots [data-slot="0"]').tap()
   # Pointer-based touch drag via CDP, including native pointer capture.
   client=ctx.new_cdp_session(page)
   def touch_drag(a,b):

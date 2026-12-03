@@ -141,18 +141,30 @@ header{padding:7px 8px;gap:0}.hud{display:flex;align-items:stretch;gap:8px}.hudS
 /* dev.35: same wood palette across HUD, backpack, hotbar and controls. */
 .vitalIcon .pixelIcon{width:15px;height:15px}.moneyPanel .pixelIcon{width:16px;height:16px}
 #game>footer #hotbar{grid-template-columns:repeat(6,var(--slot));gap:var(--slotgap);width:var(--barw)}
-#game>footer #hotbar .inventorySlot{width:var(--slot);height:var(--slot);min-height:0;min-width:0;aspect-ratio:1;background:linear-gradient(#77573c,#533923);border:2px solid #ac8556;border-radius:4px;box-shadow:inset 0 0 0 1px #3a281c,inset 0 2px 0 #c6a17150,0 2px 0 #302116a8}
-#game>footer #hotbar .inventorySlot[aria-pressed=true]{background:linear-gradient(#dfc78f,#b89a5c);border-color:#f6dfa7}
+#game>footer #hotbar .inventorySlot{width:var(--slot);height:var(--slot)}
+/* Shared wooden slot skin for the hotbar and both backpack grids. */
+#game>footer #hotbar .inventorySlot,#inventoryDialog .slotGrid .inventorySlot{min-height:0;min-width:0;aspect-ratio:1 / 1;padding:0;display:grid;place-items:center;gap:0;grid-template: minmax(0,1fr) / minmax(0,1fr);background:linear-gradient(#77573c,#533923);border:2px solid #ac8556;border-radius:4px;box-shadow:inset 0 0 0 1px #3a281c,inset 0 2px 0 #c6a17150,0 2px 0 #302116a8;color:#fae8c9}
+#game>footer #hotbar .inventorySlot[aria-pressed=true],#inventoryDialog .slotGrid .inventorySlot[aria-pressed=true]{background:linear-gradient(#dfc78f,#b89a5c);border-color:#f6dfa7;box-shadow:inset 0 0 0 1px #8e693b,0 2px 0 #302116a8;color:#36291e}
 #game>footer #hotbar .slotArt{position:static;width:100%;height:100%;clip-path:none;display:grid;place-items:center;overflow:visible}
-#game>footer #hotbar .pixelIcon{width:76%;height:76%;max-width:40px;max-height:40px}
+#game>footer #hotbar .pixelIcon,#inventoryDialog .slotGrid .pixelIcon{width:98%;height:98%;max-width:none;max-height:none;object-fit:contain;image-rendering:pixelated}
 #game>footer #hotbar .slotCount{width:auto;height:auto;clip-path:none;overflow:visible;font-size:11px}
 #game>footer #hotbar .slotName{display:none}
 #game>footer #hotbar [data-item=harvest] .slotName,#game>footer #hotbar [data-item=potatoSeed] .slotName{display:block;width:auto;height:auto;clip-path:none;overflow:visible;font-size:8px}
 #inventoryDialog,dialog:not(#devDialog){background:#503827;border:2px solid #b99868;color:#fae8c9;border-radius:7px;box-shadow:0 3px 0 #302116}
 #inventoryDialog .slotHeading,#inventoryDialog .slotHeading small,dialog:not(#devDialog) .hint{color:#ead3ad}
-#inventoryDialog .inventorySlot{background:#402c20;border-color:#a78053;border-radius:4px;box-shadow:inset 0 1px 0 #c6a17140}
-#inventoryDialog .inventorySlot[data-item]:not([data-item=""]){background:linear-gradient(#745338,#523725)}
-#inventoryDialog .inventorySlot[aria-pressed=true]{background:#a2834c;border-color:#f6dfa7}
+/* Keep every backpack cell square even on short landscape screens. */
+#inventoryDialog .slotGrid .inventorySlot{width:100%;height:auto;align-self:start;justify-self:start}
+#inventoryDialog .slotGrid .slotArt{width:100%;height:100%;min-width:0;min-height:0}
+#inventoryDialog .slotGrid .slotCount,#game>footer #hotbar .slotCount{z-index:1;right:2px;bottom:2px;font-size:10px;line-height:1;padding:1px 2px;border-radius:2px;background:#38271de0;white-space:nowrap}
+#inventoryDialog .slotGrid .slotCount:empty,#game>footer #hotbar .slotCount:empty{display:none}
+#inventoryDialog .slotGrid [data-item=harvest] .pixelIcon,#inventoryDialog .slotGrid [data-item=potatoSeed] .pixelIcon,#game>footer #hotbar [data-item=harvest] .pixelIcon,#game>footer #hotbar [data-item=potatoSeed] .pixelIcon{width:94%;height:94%;transform:translateY(-2px)}
+#inventoryDialog .slotGrid [data-item=harvest] .slotName,#inventoryDialog .slotGrid [data-item=potatoSeed] .slotName,#game>footer #hotbar [data-item=harvest] .slotName,#game>footer #hotbar [data-item=potatoSeed] .slotName{z-index:1;font-size:8px;line-height:1}
+@media (orientation:landscape){
+ #inventoryDialog{--bag-slot:clamp(28px,calc((100dvh - 128px)/5),54px);width:min(96%,calc(6 * var(--bag-slot) + 180px))}
+ #inventoryDialog .inventoryBody{grid-template-columns:minmax(0,1fr) 126px}
+ #inventoryDialog .slotGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+}
+
 dialog:not(#devDialog) button:not(.inventorySlot){background:#725137;border-color:#b99868;color:#fae8c9;border-radius:4px}
 dialog:not(#devDialog) button.primary{background:#d7b875;color:#35271d}dialog:not(#devDialog) button.danger{background:#84473c;color:#fff4d1}
 dialog:not(#devDialog) .itemRow,dialog:not(#devDialog) .skillRow,dialog:not(#devDialog) .tradeRow,dialog:not(#devDialog) .shipZone,dialog:not(#devDialog) textarea,dialog:not(#devDialog) input{background:#402c20;border-color:#a78053;color:#fae8c9}
