@@ -670,22 +670,25 @@ with sync_playwright() as p:
         mobile.close()
     if '<meta name="farm-dev-enabled" content="false">' in html:
         stable=browser.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,device_scale_factor=1)
-        stable.route('https://stable.test/**',lambda route: route.fulfill(status=200,content_type='text/html',body=html))
+        # Seed storage on a non-game page of the same origin; the old game's
+        # pagehide autosave must not overwrite the migration fixture.
+        stable.route('https://stable.test/**',lambda route: route.fulfill(status=200,content_type='text/html',body='<html></html>' if route.request.url.endswith('/seed') else html))
         release=stable.new_page()
         release.on('pageerror',lambda e: errors.append(str(e)))
+        original=page.evaluate("""()=>{
+          const old=createState();delete old.mapRevision;old.player={x:8,y:8};old.coins=777;old.energy=67;old.day=3;
+          old.tileOverrides={'7,7':{soil:'tilled',watered:true,crop:{type:'wheat',growthDays:2,rotten:false}}};
+          return serializeState(old);
+        }""")
+        release.goto('https://stable.test/seed')
+        release.evaluate("""raw=>{
+          localStorage.setItem('farm-game-f0-v04',raw);
+          localStorage.setItem('farm-game-art02-preview-v053','preview-sentinel');
+          localStorage.setItem('dev:farm-game-f0-v04','dev-sentinel');
+        }""",original)
         release.goto('https://stable.test/')
         release.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
         assert release.evaluate("SAVE_KEY==='farm-game-f0-v04'")
-        release.evaluate("""()=>{
-          const old=createState();delete old.mapRevision;old.player={x:8,y:8};old.coins=777;old.energy=67;old.day=3;
-          old.tileOverrides={'7,7':{soil:'tilled',watered:true,crop:{type:'wheat',growthDays:2,rotten:false}}};
-          localStorage.setItem(SAVE_KEY,serializeState(old));
-          localStorage.setItem('farm-game-art02-preview-v053','preview-sentinel');
-          localStorage.setItem('dev:'+SAVE_KEY,'dev-sentinel');
-        }""")
-        original=release.evaluate('localStorage.getItem(SAVE_KEY)')
-        release.reload()
-        release.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
         assert release.evaluate("state.coins===777 && state.energy===67 && state.day===3 && state.mapRevision===4 && state.player.x===10 && state.player.y===12 && tileAt(state,9,11).crop.growthDays===2")
         assert release.evaluate('localStorage.getItem(STABLE_MIGRATION_BACKUP_KEY)')==original
         release.goto('https://stable.test/?dev=1')
