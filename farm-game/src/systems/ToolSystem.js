@@ -6,6 +6,7 @@ import {addItem} from './InventorySystem.js';
 import {gainSkill} from './SkillSystem.js';
 export function applyTool(state,tool,x,y,checkOnly=false){
  const fail=message=>({ok:false,message});
+ if(typeof tool!=='string')return fail('Выбери инструмент.');
  const q=tileAt(state,x,y);
  if(!q||!q.open)return fail('Территория закрыта или вне карты.');
  if(q.landmark)return fail('Это особый объект.');
@@ -22,7 +23,7 @@ export function applyTool(state,tool,x,y,checkOnly=false){
  if(!patch)return fail('Действие недоступно.');
  const hits=r.hits?(q.hits||0)+1:1,complete=!r.hits||hits>=r.hits;
  const cost=r.hits?Math.floor(r.energy*hits/r.hits)-Math.floor(r.energy*(hits-1)/r.hits):r.energy;
- if(!hasEnergy(state,cost))return fail('Не хватает энергии. Заверши день.');
+ if(!hasEnergy(state,r.hits?Math.max(1,cost):cost))return fail('Не хватает энергии. Заверши день.');
  if(checkOnly)return {ok:true,message:tool==='axe'?'Замах топором…':tool==='pickaxe'?'Замах киркой…':tool==='hoe'?'Замах мотыгой…':'Полив…'};
  const key=`${x},${y}`;spendEnergy(state,cost);
  if(!complete){state.tileOverrides[key]={...state.tileOverrides[key],hits};return {ok:true,message:`${tool==='axe'?'Дерево':'Камень'} · ${hits}/${r.hits} ударов${cost?' · −'+cost+' ⚡':''}`,hits,remaining:r.hits-hits};}

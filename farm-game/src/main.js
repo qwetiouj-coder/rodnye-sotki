@@ -33,7 +33,7 @@ function updateHUD(){
  $('energyFill').style.width=`${100*state.energy/state.maxEnergy}%`;
  const cal=calendarAt(state.day);$('day').textContent=`${seasonNames[cal.season]} ${cal.seasonDay}/${CONFIG.seasonDays}`;$('day').title=`Год ${cal.year}, день ${state.day}`;
  $('saveStatus').textContent=saveOK?'✓ Локально':'⚠ Нет автосохранения';
- $('saveDetails').textContent=saveOK?'Автосохранение после действий и смены дня. Оно привязано к браузеру и адресу файла. Сделай резервную копию перед обновлением сборки.':'Автосохранение недоступно. Скопируй код резервной копии и сохрани его в заметках.';
+ $('saveDetails').textContent=saveOK?'Автосохранение при движении, после действий и смены дня. Оно привязано к браузеру и адресу файла. Сделай резервную копию перед обновлением сборки.':'Автосохранение недоступно. Скопируй код резервной копии и сохрани его в заметках.';
 }
 function commit(){saveOK=saveLocal(storage,state);updateHUD();}
 const actionLabels={axe:['🪓','Рубить'],pickaxe:['⛏','Добыть'],hoe:['⚒','Вспахать'],wateringCan:['💧','Полить'],harvest:['🌾','Собрать']};
@@ -116,12 +116,17 @@ function frame(now){
  if(!blocked&&player.actionTime<=0){
   if(actionQueued){actionQueued=false;performAction();}
   else if(controls.direction){
-   if(player.move(controls.direction,dt))positionDirty=true;
+   const oldX=Math.round(state.player.x),oldY=Math.round(state.player.y);
+   if(player.move(controls.direction,dt)){
+    positionDirty=true;
+    const x=Math.round(state.player.x),y=Math.round(state.player.y);
+    if(x!==oldX||y!==oldY){const q=tileAt(state,x,y);if(q?.pond)status(q.terrain==='pier'?'Фермер на пирсе.':'Берег пруда.');}
+   }
    else {const q=facingTile(state,player.aim||player.direction);if(q?.pond&&q.object)status('В воду и заросли нельзя зайти.');}
   }
  }
  player.update(dt);
- if(positionDirty&&((wasMoving&&!player.moving)||now-lastPositionSave>=1000)){commit();positionDirty=false;lastPositionSave=now;const q=tileAt(state,Math.round(state.player.x),Math.round(state.player.y));if(q?.pond&&player.moving)status(q.terrain==='pier'?'Фермер на пирсе.':'Берег пруда.');}
+ if(positionDirty&&((wasMoving&&!player.moving)||now-lastPositionSave>=1000)){commit();positionDirty=false;lastPositionSave=now;}
  centerPlayer();if(player.actionTime<=0)state.selectedTile=facingTile(state,player.aim||player.direction);
  const count=render(ctx,camera,state,grid,assets,player);frames++;if(now-last>=500){fps=Math.round(frames*1000/(now-last));frames=0;last=now;if(debug){const s=state.selectedTile;$('debug').textContent=`FPS ${fps} | Z ${camera.zoom.toFixed(2)} | X ${Math.floor(camera.x/64)} Y ${Math.floor(camera.y/64)} | Тайлов ${count} | Выбор ${s?`${s.x},${s.y}`:'—'}`;}}
  requestAnimationFrame(frame);

@@ -9,6 +9,7 @@ import {canOccupy} from './PlayerSystem.js';
 import {TOOL_RULES,MAX_SKILL_LEVEL} from '../config/tools.js';
 export const SAVE_KEY='farm-game-f0-v04';
 export const STABLE_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-map-revision-4';
+export const MOVEMENT_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-free-movement';
 const integer=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 export function serializeState(state){const {selectedTool,selectedTile,...data}=state;return JSON.stringify(data);}
 // Validate schemas 3–5; migrate v0.3 farm progress to F0.
@@ -21,6 +22,7 @@ export function deserializeState(raw){
  if(!v.tileOverrides||typeof v.tileOverrides!=='object'||Array.isArray(v.tileOverrides))throw Error('Неверная карта');
  const clean=createState(),displaced=[];
  if(v.mapRevision!==undefined&&![2,3,4].includes(v.mapRevision))throw Error('Неизвестная версия карты');
+ if(v.movementRevision!==undefined&&v.movementRevision!==1)throw Error('Неизвестная версия движения');
  const legacy=v.mapRevision===undefined,oldFence=legacy||v.mapRevision===2,shift=v.mapRevision!==4;
  const dx=shift?2:0,dy=shift?4:0;
  // Validate removed southern cells against the exact former dev.24 natural terrain.
@@ -51,6 +53,11 @@ export function saveLocal(storage,state){try{
  if(raw&&!storage.getItem(STABLE_MIGRATION_BACKUP_KEY)){
   let current=false;try{current=JSON.parse(raw)?.mapRevision===4;}catch{}
   if(!current)storage.setItem(STABLE_MIGRATION_BACKUP_KEY,raw);
+ }
+ // Preserve the last stable integer-coordinate save separately from the map migration.
+ if(raw&&!storage.getItem(MOVEMENT_MIGRATION_BACKUP_KEY)){
+  let previous=false;try{const old=JSON.parse(raw);previous=old?.mapRevision===4&&old?.movementRevision!==1;}catch{}
+  if(previous)storage.setItem(MOVEMENT_MIGRATION_BACKUP_KEY,raw);
  }
  storage.setItem(SAVE_KEY,serializeState(state));return true;
 }catch{return false;}}

@@ -11,3 +11,23 @@ test('collision blocks penetration, facing and actions are independent of motion
 test('map edge, house, fence, and pond retain collision footprint',()=>{const s=createState(),p=new PlayerSystem(s);for(const [x,y,dir,tx,ty] of [[0,0,'left',-1,0],[12,10,'up',12,9],[10,5,'up',10,4],[13,19,'right',14,19]]){s.player={x,y};p.reset(s);assert.ok(!walkable(s,tx,ty));p.move(dir,1);assert.ok(canOccupy(s,p.x,p.y));assert.ok(Math.round(p.x)===x);assert.ok(Math.round(p.y)===y);}});
 test('diagonal cannot tunnel through blocked corner',()=>{const s=createState(),p=new PlayerSystem(s);s.tileOverrides['11,12']={object:{type:'rock'}};s.tileOverrides['10,13']={object:{type:'tree'}};p.move('downRight',1);assert.ok(canOccupy(s,p.x,p.y));assert.equal(Math.round(p.x),10);assert.equal(Math.round(p.y),12);});
 test('fall effect starts once and expires without altering saved map',()=>{const s=createState(),p=new PlayerSystem(s);p.fallTree(9,12,1,'spring');assert.equal(p.falls.length,1);assert.equal(p.falls[0].side,-1);p.update(.5);assert.equal(p.falls[0].time,.5);p.update(.5);assert.equal(p.falls.length,0);});
+
+test('fractional facing ray targets the first cell and cannot act through a blocked corner',()=>{
+ const s=createState();s.player={x:10,y:12};s.tileOverrides['11,12']={object:{type:'rock'}};s.tileOverrides['10,13']={object:{type:'tree'}};
+ assert.equal(facingTile(s,'downRight').object.type,'tree');
+ s.player={x:10.28,y:12};assert.equal(facingTile(s,'downRight').object.type,'rock');
+ s.tileOverrides['11,12']={object:null};s.tileOverrides['10,13']={object:null};s.player={x:10,y:12};
+ assert.deepEqual([facingTile(s,'downRight').x,facingTile(s,'downRight').y],[11,13]);
+ s.player={x:10.28,y:12};assert.deepEqual([facingTile(s,'downRight').x,facingTile(s,'downRight').y],[11,12]);
+});
+test('deterministic stress walk across farm: collisions, fractional save and direction changes',()=>{
+ const s=createState(),p=new PlayerSystem(s),dirs=['up','down','left','right','upLeft','upRight','downLeft','downRight'];let seed=3492;
+ const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ let d='down';
+ for(let i=0;i<6000;i++){
+  if(i%11===0)d=dirs[Math.floor(rand()*dirs.length)];
+  p.move(d,.01+rand()*.04);p.stop();assert.ok(canOccupy(s,p.x,p.y));
+  if(i%37===0){const next=deserializeState(serializeState(s));assert.deepEqual(next.player,s.player);}
+ }
+ assert.equal(s.energy,100);assert.ok(!p.move('right',Infinity));assert.ok(!p.move('right',NaN));
+});

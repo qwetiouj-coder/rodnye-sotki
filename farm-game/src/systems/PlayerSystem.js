@@ -15,7 +15,17 @@ export function canOccupy(state,x,y){
 }
 export function facingTile(state,direction){
  const d=STEP_DIRECTIONS[direction];if(!d)return null;
- return tileAt(state,Math.round(state.player.x)+d[0],Math.round(state.player.y)+d[1]);
+ const p=state.player,x=Math.round(p.x),y=Math.round(p.y),[dx,dy]=d;
+ if(!dx||!dy)return tileAt(state,x+dx,y+dy);
+ // Select the first cell intersected by the facing ray from the actual position,
+ // rather than the diagonal of a rounded tile regardless of intervening objects.
+ const tx=(x+dx*.5-p.x)/dx,ty=(y+dy*.5-p.y)/dy;
+ if(tx<ty-1e-8)return tileAt(state,x+dx,y);
+ if(ty<tx-1e-8)return tileAt(state,x,y+dy);
+ // At an exact corner do not reach through the two adjacent blockers.
+ if(!walkable(state,x,y+dy))return tileAt(state,x,y+dy);
+ if(!walkable(state,x+dx,y))return tileAt(state,x+dx,y);
+ return tileAt(state,x+dx,y+dy);
 }
 export function findPath(state,start,target,adjacent=false){
  const steps=[[0,1],[1,0],[0,-1],[-1,0]],key=(x,y)=>`${x},${y}`;
@@ -31,7 +41,7 @@ export class PlayerSystem{
  // Continuous motion uses a small circular collision footprint and substeps.
  move(direction,dt){
   this.freeMoving=false;
-  const d=STEP_DIRECTIONS[direction];if(!d||this.actionTime>0||this.path.length)return false;
+  const d=STEP_DIRECTIONS[direction];if(!d||!Number.isFinite(dt)||dt<=0||this.actionTime>0||this.path.length)return false;
   this.aim=direction;this.direction=d[1]?(d[1]<0?'up':'down'):(d[0]<0?'left':'right');
   const distance=Math.max(0,dt)*CONFIG.walkTilesPerSecond,n=Math.max(1,Math.ceil(distance/.08)),length=Math.hypot(...d),dx=d[0]*distance/n/length,dy=d[1]*distance/n/length;
   const ox=this.x,oy=this.y;
