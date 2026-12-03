@@ -16,7 +16,7 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 91
+    assert page.evaluate('assets.images.size') == 104
     assert page.evaluate("""() => {
       for (const season of ['spring','summer','autumn','winter']) {
         for (let i=1;i<=3;i++) {
@@ -665,11 +665,11 @@ with sync_playwright() as p:
       const original=ctx.drawImage.bind(ctx);
       ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('harvest_sheet'))window.plantFramesSeen.push(a[1]);return original(...a);};
     }""")
-    page.locator('[data-tool=seed]').tap();page.locator('#seedList button').first.tap();reach_tile(9,11)
+    page.locator('[data-tool="seed:wheat"]').tap();reach_tile(9,11)
     page.wait_for_function("player.actionTime>0 && player.actionTool==='harvest'")
     page.locator('#actionButton').tap()
     page.wait_for_function("tileAt(state,9,11).crop?.type==='wheat' && player.actionTime===0")
-    assert page.locator('#seeds').inner_text()=='9'
+    assert page.locator('#hotbar [data-item=wheatSeed] .slotCount').inner_text()=='9'
     assert page.evaluate("state.energy===97 && state.skills.farming.xp===5 && [0,48,96].every(x=>window.plantFramesSeen.includes(x))")
     print('Planting: actual action button, shared harvest sheet in all three phases, exactly one seed and energy spent')
     page.evaluate("""() => {

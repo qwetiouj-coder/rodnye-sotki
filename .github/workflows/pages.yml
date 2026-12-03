@@ -64,6 +64,8 @@ jobs:
         run: |
           set -o pipefail
           BROWSER_REPORT=../reports python tests/browser_check.py 2>&1 | tee ../reports/browser.txt
+          BROWSER_REPORT=../reports python tests/inventory_browser.py 2>&1 | tee ../reports/inventory-browser.txt
+          BROWSER_REPORT=../reports python tests/merged_browser.py 2>&1 | tee ../reports/merged-browser.txt
       - name: Archive test reports
         if: always()
         uses: actions/upload-artifact@v4

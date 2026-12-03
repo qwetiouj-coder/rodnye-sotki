@@ -1,3 +1,5 @@
+import {SLOT_ITEMS,ACTIVE_SLOTS,syncSlots,moveSlot,activeToolAvailable} from './systems/InventoryLayout.js';
+import {InventoryUI,itemIcon,renderItemIcon,installStaticIcons} from './ui/InventoryUI.js';
 import {canSleep,sleepAtHome,enterHome,exitHome,homeAction} from './systems/HomeSystem.js';
 import {PlayerSystem,facingTile,activeTileAt} from './systems/PlayerSystem.js';
 import {ControlSystem} from './systems/ControlSystem.js';
@@ -27,29 +29,28 @@ function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)
 new ResizeObserver(resize).observe(canvas);resize();
 function status(msg){const el=$('status');if(el.textContent!==msg)el.textContent=msg;}
 const seasonNames={spring:'Весна',summer:'Лето',autumn:'Осень',winter:'Зима'};
-const itemNames={wheatSeed:'🌱 Семена пшеницы',potatoSeed:'🌱 Семена картофеля',wheat:'🌾 Пшеница',potato:'🥔 Картофель',wood:'🪵 Древесина',stone:'🪨 Камень',coal:'Уголь'};
+const itemNames=Object.fromEntries(Object.entries(SLOT_ITEMS).map(([id,m])=>[id,m[0]]));
 function updateHUD(){
- $('energy').textContent=`${state.energy}/${state.maxEnergy}`;$('coins').textContent=state.coins;$('seeds').textContent=state.inventory.wheatSeed+state.inventory.potatoSeed;
+ $('energy').textContent=`${state.energy}/${state.maxEnergy}`;$('coins').textContent=state.coins;syncSlots(state);if(state.selectedTool&&!activeToolAvailable(state,state.selectedTool)){state.selectedTool=null;updateActionButton();}inventoryUI.render();
  $('energyFill').style.width=`${100*state.energy/state.maxEnergy}%`;
  const cal=calendarAt(state.day);$('day').textContent=`${seasonNames[cal.season]} ${cal.seasonDay}/${CONFIG.seasonDays}`;$('day').title=`Год ${cal.year}, день ${state.day}`;
  $('saveStatus').textContent=saveOK?'✓ Локально':'⚠ Нет автосохранения';
  $('saveDetails').textContent=saveOK?'Автосохранение при движении, после действий и смены дня. Оно привязано к браузеру и адресу файла. Сделай резервную копию перед обновлением сборки.':'Автосохранение недоступно. Скопируй код резервной копии и сохрани его в заметках.';
 }
 function commit(){saveOK=saveLocal(storage,state);updateHUD();}
-let lastInsideControls=null;
-const actionLabels={axe:['🪓','Рубить'],pickaxe:['⛏','Добыть'],hoe:['⚒','Вспахать'],wateringCan:['💧','Полить'],harvest:['🌾','Собрать']};
+const actionLabels={axe:'Рубить',pickaxe:'Добыть',hoe:'Вспахать',wateringCan:'Полить',harvest:'Собрать','seed:wheat':'Посадить','seed:potato':'Посадить'};
+let lastActionKey=null;
 function updateActionButton(){
  const tool=state.selectedTool,action=homeAction(state,player.aim||player.direction),inside=state.activeLocation==='home';
- const label=action==='enter'?['🚪','Войти']:action==='exit'?['🚪','Выйти']:action==='sleep'?['🌙','Спать']:inside?['✋','Действие']:tool?.startsWith('seed:')?['🌱','Посадить']:actionLabels[tool]||['✋','Действие'];
- if($('actionLabel').textContent!==label[1]){$('actionIcon').textContent=label[0];$('actionLabel').textContent=label[1];$('actionButton').setAttribute('aria-label',label[1]);}
- if(lastInsideControls!==inside){lastInsideControls=inside;document.querySelectorAll('[data-tool]').forEach(t=>{t.disabled=inside;});}
+ const special=action==='enter'?['🚪','Войти']:action==='exit'?['🚪','Выйти']:action==='sleep'?['🌙','Спать']:inside?['✋','Действие']:null;
+ const label=special?.[1]||actionLabels[tool]||'Действие',id=special?null:Object.keys(SLOT_ITEMS).find(k=>SLOT_ITEMS[k][2]===tool),key=label+'|'+id;
+ if(key!==lastActionKey){lastActionKey=key;if(id)renderItemIcon($('actionIcon'),id);else $('actionIcon').textContent=special?.[0]||'✋';$('actionLabel').textContent=label;$('actionButton').setAttribute('aria-label',label);}
 }
 function selectTool(tool){
  if(state.activeLocation==='home')tool=null;
  if(player.actionTime>0)player.cancel();
- actionQueued=false;state.selectedTool=tool;
- document.querySelectorAll('[data-tool]').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.tool===tool||(t.dataset.tool==='seed'&&tool?.startsWith('seed:')))));
- updateActionButton();
+ actionQueued=false;state.selectedTool=tool&&activeToolAvailable(state,tool)?tool:null;
+ inventoryUI.render();updateActionButton();
 }
 let actionQueued=false;
 const modalOpen=()=>!!document.querySelector('dialog[open]');
@@ -84,22 +85,24 @@ function performAction(){
 }
 const controls=new ControlSystem($('moveStick'),$('stickKnob'),$('actionButton'),queueAction,modalOpen);
 // Map input is intentionally disabled: the camera follows the farmer only.
-document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{
- if(state.activeLocation==='home')return;const tool=b.dataset.tool;if(tool==='seed'){player.cancel();openSeeds();return;}if(state.selectedTool===tool){selectTool(null);status('Стик — движение. Кнопка справа — действие перед фермером.');return;}
- selectTool(tool);status(tool==='harvest'?'Сбор: повернись к растению и нажми кнопку справа.':`${b.textContent.trim()} · ${TOOL_RULES[tool].hits?TOOL_RULES[tool].hits+' ударов · '+TOOL_RULES[tool].energy+' ⚡ за объект':TOOL_RULES[tool].energy+' ⚡ за действие'}.`);
-}));
-function openSeeds(){const list=$('seedList');list.replaceChildren();for(const [id,c] of Object.entries(CROPS)){const b=document.createElement('button');b.className='wide';b.textContent=`${c.name} · ${state.inventory[c.seed]} шт. · ${c.days} дн. · ${c.seasons.map(k=>seasonNames[k]).join(', ')}`;b.onclick=()=>{selectTool('seed:'+id);$('seedDialog').close();status(`${c.name}: повернись к вспаханной грядке и нажми «Посадить»${c.seasons.includes(calendarAt(state.day).season)?'':' · Вне сезона!'}`);};list.append(b);}$('seedDialog').showModal();}
-$('closeSeed').onclick=()=>$('seedDialog').close();
+function selectActiveSlot(i){
+ if(state.activeLocation==='home')return;
+ const id=syncSlots(state)[i],tool=SLOT_ITEMS[id]?.[2];
+ if(!tool){selectTool(null);status(id?SLOT_ITEMS[id][0]+' · предмет в активной ячейке.':'Пустая ячейка.');return;}
+ if(state.selectedTool===tool){selectTool(null);status('Стик — движение. Кнопка справа — действие перед фермером.');return;}
+ selectTool(tool);status(tool.startsWith('seed:')?SLOT_ITEMS[id][0]+': повернись к вспаханной грядке и нажми «Посадить».':tool==='harvest'?'Сбор: повернись к растению и нажми кнопку справа.':`${SLOT_ITEMS[id][0]} · ${TOOL_RULES[tool].hits?TOOL_RULES[tool].hits+' ударов · '+TOOL_RULES[tool].energy+' ⚡ за объект':TOOL_RULES[tool].energy+' ⚡ за действие'}.`);
+}
+const inventoryUI=new InventoryUI({state:()=>state,select:selectActiveSlot,move:(from,to)=>{if(moveSlot(state,from,to)){if(state.selectedTool&&!activeToolAvailable(state,state.selectedTool))selectTool(null);commit();}},dialog:$('inventoryDialog'),hotbar:$('hotbar'),active:$('activeSlots'),bag:$('inventoryList'),hint:$('slotHint'),capacity:$('capacity')});
+installStaticIcons();
 function quantity(max){const el=document.createElement('input');el.type='number';el.min='1';el.max=String(max);el.step='1';el.value='1';el.inputMode='numeric';el.setAttribute('aria-label','Количество');return el;}
-function renderShop(){const list=$('shopList');list.replaceChildren();$('shopCoins').textContent=state.coins;for(const [id,c] of Object.entries(CROPS)){const row=document.createElement('div');row.className='tradeRow';const label=document.createElement('div');label.textContent=`${c.name} · ${c.buy} 🪙/шт.`;const hint=document.createElement('small');hint.textContent=`${c.days} дн. · ${c.seasons.map(k=>seasonNames[k]).join(', ')} · в наличии ${state.inventory[c.seed]}`;label.append(hint);const controls=document.createElement('div');controls.className='tradeControls';const input=quantity(Math.floor(state.coins/c.buy));const b=document.createElement('button');b.textContent='Купить';b.disabled=state.coins<c.buy;b.onclick=()=>{if(buySeeds(state,id,Number(input.value))){commit();renderShop();$('shopMessage').textContent='Семена получены.';}else $('shopMessage').textContent='Проверь количество и монеты.';};controls.append(input,b);row.append(label,controls);list.append(row);}}
+function renderShop(){const list=$('shopList');list.replaceChildren();$('shopCoins').textContent=state.coins;for(const [id,c] of Object.entries(CROPS)){const row=document.createElement('div');row.className='tradeRow';const label=document.createElement('div');label.append(itemIcon(id==='wheat'?'wheat_seed':'potato'),document.createTextNode(` ${c.name} · ${c.buy} `),itemIcon('coin'),document.createTextNode('/шт.'));const hint=document.createElement('small');hint.textContent=`${c.days} дн. · ${c.seasons.map(k=>seasonNames[k]).join(', ')} · в наличии ${state.inventory[c.seed]}`;label.append(hint);const controls=document.createElement('div');controls.className='tradeControls';const input=quantity(Math.floor(state.coins/c.buy));const b=document.createElement('button');b.textContent='Купить';b.disabled=state.coins<c.buy;b.onclick=()=>{if(buySeeds(state,id,Number(input.value))){commit();renderShop();$('shopMessage').textContent='Семена получены.';}else $('shopMessage').textContent='Проверь количество и монеты.';};controls.append(input,b);row.append(label,controls);list.append(row);}}
 $('shopToggle').onclick=()=>{$('inventoryDialog').close();player.cancel();$('shopMessage').textContent='';renderShop();$('shopDialog').showModal();};$('closeShop').onclick=()=>$('shopDialog').close();
 function moveItem(id,n,toBox){if(transferShipping(state,id,n,toBox)){commit();renderShipping();$('shipMessage').textContent=toBox?'Добавлено в ларь.':'Возвращено в инвентарь.';}else $('shipMessage').textContent='Проверь количество.';}
 function dragItem(handle,id,input,toBox){let ghost=null,active=null;const clear=()=>{ghost?.remove();ghost=null;active=null;};handle.addEventListener('pointerdown',e=>{if(e.button!==0||active!==null)return;active=e.pointerId;handle.setPointerCapture(e.pointerId);ghost=document.createElement('div');ghost.className='dragGhost';ghost.textContent=`${itemNames[id]} × ${input.value}`;$('shippingDialog').append(ghost);ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';});handle.addEventListener('pointermove',e=>{if(active!==e.pointerId||!ghost)return;ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';});handle.addEventListener('pointerup',e=>{if(active!==e.pointerId)return;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.shipZone');clear();if(target?.id===(toBox?'shipBox':'shipInventory'))moveItem(id,Number(input.value),toBox);});handle.addEventListener('pointercancel',clear);handle.addEventListener('lostpointercapture',clear);}
-function renderShipping(){for(const [node,items,toBox] of [[$('shipFrom'),state.inventory,true],[$('shipTo'),state.shipping.items,false]]){node.replaceChildren();let count=0;for(const [id,n] of Object.entries(items)){if(!n||!Object.hasOwn(SELL_PRICES,id))continue;count++;const row=document.createElement('div');row.className='tradeRow';const label=document.createElement('div');label.textContent=`${itemNames[id]} × ${n}`;const small=document.createElement('small');small.textContent=`${SELL_PRICES[id]} 🪙/шт.`;label.append(small);const handle=document.createElement('button');handle.className='dragHandle';handle.textContent='⋮⋮';handle.setAttribute('aria-label','Перетащить '+itemNames[id]);const controls=document.createElement('div');controls.className='tradeControls';const input=quantity(n);const all=document.createElement('button');all.textContent='Все';all.onclick=()=>{input.value=n;};const b=document.createElement('button');b.textContent=toBox?'В ларь':'Вернуть';b.onclick=()=>moveItem(id,Number(input.value),toBox);controls.append(input,all,b);row.append(label,handle,controls);node.append(row);dragItem(handle,id,input,toBox);}if(!count){const empty=document.createElement('small');empty.textContent='Пусто';node.append(empty);}}$('shipTotal').textContent=shippingTotal(state);}
+function renderShipping(){for(const [node,items,toBox] of [[$('shipFrom'),state.inventory,true],[$('shipTo'),state.shipping.items,false]]){node.replaceChildren();let count=0;for(const [id,n] of Object.entries(items)){if(!n||!Object.hasOwn(SELL_PRICES,id))continue;count++;const row=document.createElement('div');row.className='tradeRow';const label=document.createElement('div');if(SLOT_ITEMS[id]?.[1])label.append(itemIcon(SLOT_ITEMS[id][1]));label.append(document.createTextNode(` ${itemNames[id]} × ${n}`));const small=document.createElement('small');small.append(document.createTextNode(`${SELL_PRICES[id]} `),itemIcon('coin'),document.createTextNode('/шт.'));label.append(small);const handle=document.createElement('button');handle.className='dragHandle';handle.textContent='⋮⋮';handle.setAttribute('aria-label','Перетащить '+itemNames[id]);const controls=document.createElement('div');controls.className='tradeControls';const input=quantity(n);const all=document.createElement('button');all.textContent='Все';all.onclick=()=>{input.value=n;};const b=document.createElement('button');b.textContent=toBox?'В ларь':'Вернуть';b.onclick=()=>moveItem(id,Number(input.value),toBox);controls.append(input,all,b);row.append(label,handle,controls);node.append(row);dragItem(handle,id,input,toBox);}if(!count){const empty=document.createElement('small');empty.textContent='Пусто';node.append(empty);}}$('shipTotal').textContent=shippingTotal(state);}
 function openShipping(){$('shipMessage').textContent='';renderShipping();$('shippingDialog').showModal();}
 $('closeShipping').onclick=()=>$('shippingDialog').close();
-function itemRow(parent,label,value){const row=document.createElement('div');row.className='itemRow';const name=document.createElement('span'),count=document.createElement('strong');name.textContent=label;count.textContent=value;row.append(name,count);parent.append(row);}
-$('inventoryToggle').onclick=()=>{player.cancel();const list=$('inventoryList');list.replaceChildren();for(const [id,n] of Object.entries(state.inventory))itemRow(list,itemNames[id],n);$('inventoryDialog').showModal();};
+$('inventoryToggle').onclick=()=>{player.cancel();controls.clear();actionQueued=false;inventoryUI.cancel();$('inventoryDialog').showModal();inventoryUI.render();};
 $('closeInventory').onclick=()=>$('inventoryDialog').close();
 $('skillsToggle').onclick=()=>{const list=$('skillsList');list.replaceChildren();for(const [id,s] of Object.entries(state.skills)){const row=document.createElement('div');row.className='skillRow';const title=document.createElement('strong');title.textContent=`${SKILL_NAMES[id]} · ур. ${s.level}`;const info=document.createElement('small');const max=s.level===MAX_SKILL_LEVEL;info.textContent=max?'Максимальный уровень':`${s.xp} / ${skillThreshold(s.level)} XP`;const bar=document.createElement('div'),fill=document.createElement('div');bar.className='skillTrack';fill.style.width=`${max?100:s.xp/skillThreshold(s.level)*100}%`;bar.append(fill);row.append(title,info,bar);list.append(row);}$('inventoryDialog').close();$('skillsDialog').showModal();};
 $('closeSkills').onclick=()=>$('skillsDialog').close();
