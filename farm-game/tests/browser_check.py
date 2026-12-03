@@ -16,7 +16,7 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 85
+    assert page.evaluate('assets.images.size') == 86
     assert page.evaluate("""() => {
       for (const season of ['spring','summer','autumn','winter']) {
         for (let i=1;i<=3;i++) {
@@ -295,29 +295,35 @@ with sync_playwright() as p:
       return calls.length===1;
     }""")
     print('ART-04A: four seasonal keys, shared base, distinct winter, alpha, fixed bounds and world render verified')
-    # ART-04B: approved well, one sprite per footprint in all seasons.
+    # ART-04B: approved seasonal well pair, unchanged footprint and anchor.
     assert page.evaluate("""() => {
-      const img=assets.images.get('well_01');
-      if(!img||img.width!==72||img.height!==80)return false;
+      const keys=['well_01','well_winter_01'];
+      if(ART_DATA[keys[0]]===ART_DATA[keys[1]])return false;
       const c=document.createElement('canvas');c.width=72;c.height=80;
-      const g=c.getContext('2d');g.drawImage(img,0,0);
-      const a=g.getImageData(0,0,72,80).data;
-      let x0=72,y0=80,x1=-1,y1=-1;
-      for(let y=0;y<80;y++)for(let x=0;x<72;x++){
-        const alpha=a[(y*72+x)*4+3];if(alpha!==0&&alpha!==255)return false;
-        if(alpha){x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1);}
+      const g=c.getContext('2d');
+      for(const [i,key] of keys.entries()){
+        const img=assets.images.get(key);
+        if(!img||img.width!==72||img.height!==80)return false;
+        g.clearRect(0,0,72,80);g.drawImage(img,0,0);
+        const a=g.getImageData(0,0,72,80).data;
+        let x0=72,y0=80,x1=-1,y1=-1;
+        for(let y=0;y<80;y++)for(let x=0;x<72;x++){
+          const alpha=a[(y*72+x)*4+3];if(alpha!==0&&alpha!==255)return false;
+          if(alpha){x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1);}
+        }
+        if([x0,y0,x1,y1].join(',')!==(i?'4,16,67,73':'4,23,67,73'))return false;
       }
-      if([x0,y0,x1,y1].join(',')!=='4,23,67,73')return false;
       const s=createState();
-      for(const day of [1,29,57,85]){
+      for(const day of [1,28,29,57,84,85,112,113]){
         s.day=day;const calls=[];
-        render(g,{x:768,y:768,w:1536,h:1536,zoom:1},s,false,{draw(ctx,id,...args){if(id==='well_01')calls.push(args);return true;}},null);
-        if(calls.length!==1||calls[0].join(',')!=='376,226,144,160')return false;
+        render(g,{x:768,y:768,w:1536,h:1536,zoom:1},s,false,{draw(ctx,id,...args){if(keys.includes(id))calls.push([id,...args]);return true;}},null);
+        const expected=day>=85&&day<=112?'well_winter_01':'well_01';
+        if(calls.length!==1||calls[0].join(',')!==expected+',376,226,144,160')return false;
+        for(let x=6;x<=7;x++)for(let y=4;y<=5;y++)if(tileAt(s,x,y).landmark?.id!=='well'||walkable(s,x,y)||applyTool(s,'hoe',x,y).ok)return false;
       }
-      for(let x=6;x<=7;x++)for(let y=4;y<=5;y++)if(tileAt(s,x,y).landmark?.id!=='well'||walkable(s,x,y)||applyTool(s,'hoe',x,y).ok)return false;
       return true;
     }""")
-    print('ART-04B: well PNG, fixed scale, all seasons, four blocked tiles verified')
+    print('ART-04B: seasonal well PNGs, winter transitions, fixed scale and four blocked tiles verified')
     # Exercise all four seasonal asset sets; this is temporary test state only.
     for day in (29,57,85,1):
         page.evaluate('(day)=>{state.day=day;updateHUD()}',day)
