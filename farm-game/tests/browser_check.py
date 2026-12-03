@@ -33,6 +33,13 @@ with sync_playwright() as p:
       }return true;
     }""")
     print('ART-02: 12 tree textures, dimensions, alpha and anchors verified')
+    assert page.evaluate("""() => {
+      const c=document.createElement('canvas');c.width=390;c.height=500;
+      const draws=[];
+      render(c.getContext('2d'),{x:12*64,y:12*64,w:1536,h:1536,zoom:1},state,false,{draw(ctx,id,x,y,w,h){if(id.startsWith('tree_'))draws.push([x,y,w,h]);return true;}},null);
+      return draws.length>0 && draws.every(([x,y,w,h])=>w===192&&h===288&&(x+96-32)%64===0&&(y+258-38)%64===0);
+    }""")
+    print('ART-02: tree render scale 3x and fixed world anchors verified')
     assert page.evaluate('Object.values(ART_DATA).every(v=>v.startsWith("data:image/png;base64,"))')
     page.screenshot(path=str(report/'preview.png'))
     # Exercise all four seasonal asset sets; this is temporary test state only.

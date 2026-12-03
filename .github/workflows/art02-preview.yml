@@ -33,13 +33,14 @@ jobs:
       - name: Save preview HTML and PNG
         run: |
           mkdir -p ../preview
-          cp builds/farm_F1_v0.5.3-dev.1.html ../preview/
+          version=$(node -p "require('./package.json').version")
+          cp "builds/farm_F1_v${version}.html" ../preview/
           cp public/assets/objects/tree_*.png ../preview/
           git rev-parse HEAD > ../preview/source-commit.txt
           (cd ../preview && sha256sum *.html *.png > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: art02-preview-v053-dev1
+          name: art02-preview-build
           path: preview/
           retention-days: 90
       - uses: actions/upload-artifact@v4
