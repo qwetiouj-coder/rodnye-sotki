@@ -39,6 +39,7 @@ function commit(){saveOK=saveLocal(storage,state);updateHUD();}
 function selectTool(tool){player.cancel();state.selectedTool=tool;document.querySelectorAll('[data-tool]').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.tool===tool||(t.dataset.tool==='seed'&&tool?.startsWith('seed:')))));}
 function goToTile(s,tool=state.selectedTool){
  state.selectedTile=s;
+ if(s.pond){if(s.object){player.cancel();status('В воду и заросли нельзя зайти.');return;}if(!player.go(s,false,()=>status(s.terrain==='pier'?'Фермер на пирсе.':'Берег пруда.')))status('Нет прохода к пруду.');return;}
  const adjacent=!!(s.object||tool);const action=()=>{
   if(s.landmark){if(s.landmark.id==='home')openHome();else if(s.landmark.id==='shipping')openShipping();else if(s.landmark.id==='well')status('Колодец.');return;}
   if(tool==='axe'||tool==='pickaxe'||tool==='hoe'||tool==='wateringCan'||tool==='harvest'){const checked=applyTool(state,tool,s.x,s.y,true);if(!checked.ok){status(checked.message);return;}status(checked.message);player.animate(tool,()=>{const result=applyTool(state,tool,s.x,s.y);if(result.ok){state.selectedTile=tileAt(state,s.x,s.y);commit();}status(result.message);});return;}

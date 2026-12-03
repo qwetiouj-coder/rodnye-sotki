@@ -17,6 +17,7 @@ export function render(ctx,camera,state,grid,assets,player){const {w,h,zoom}=cam
  for(let y=Math.max(0,y0-1);y<Math.min(CONFIG.farmHeight,y1+5);y++)for(let x=Math.max(0,x0-2);x<Math.min(CONFIG.farmWidth,x1+4);x++){
   const q=tileAt(state,x,y);if(!q)continue;tiles.push(q);const px=x*t,py=y*t;rect(ctx,px,py,t+.5,t+.5,palettes[season]);
   sprite(ctx,assets,q.terrain==='dirt'?`dirt_0${q.variant%2+1}`:`grass_${season}_0${q.variant+1}`,px,py,t+.8,t+.8);
+  if(q.pond){const img=assets.images?.get('pond_atlas_01');if(img)ctx.drawImage(img,q.pond.col*32,q.pond.row*32,32,32,px,py,t,t);}
   if(q.soil==='tilled')drawSoilTile(ctx,assets,state,q,px,py,t);
   if(q.decoration&&q.soil!=='tilled')sprite(ctx,assets,`decor_${season}_0${q.decoration}`,px,py,t,t);
   if(grid){ctx.strokeStyle='#31432e55';ctx.lineWidth=1/zoom;ctx.strokeRect(px,py,t,t);}
