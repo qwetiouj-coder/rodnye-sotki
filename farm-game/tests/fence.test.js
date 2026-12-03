@@ -11,7 +11,7 @@ import {devClear} from '../src/systems/DevSystem.js';
 test('nine fixed fence tiles centered three rows north of house, protected from tools',()=>{
  const s=createState(),home=LANDMARKS.find(l=>l.id==='home');assert.equal(FENCE.length,9);assert.equal(home.y-FENCE[0].y,3);assert.equal((FENCE[0].x+FENCE[8].x)/2,home.x+(home.w-1)/2);
  let count=0;for(let y=0;y<24;y++)for(let x=0;x<24;x++)if(tileAt(s,x,y).object?.type==='fence'){count++;assert.equal(walkable(s,x,y),false);assert.equal(applyTool(s,'axe',x,y).ok,false);assert.equal(applyTool(s,'hoe',x,y).ok,false);assert.equal(tileAt(s,x,y).object.sprite,FENCE_ART.horizontal);}
- assert.equal(count,9);assert.equal(s.energy,100);assert.ok(findPath(s,s.player,FENCE[4],true));devClear(s);assert.equal(tileAt(s,12,0).object.type,'fence');
+ assert.equal(count,9);assert.equal(s.energy,100);assert.ok(FENCE.some(p=>findPath(s,s.player,p,true)!==null));assert.equal(tileAt(s,12,1).object.type,'rock');assert.equal(findPath(s,s.player,FENCE[4],true),null);devClear(s);assert.ok(FENCE.every(p=>findPath(s,s.player,p,true)!==null));assert.equal(tileAt(s,12,0).object.type,'fence');
 });
 test('isolated, straight and four corner art selectors',()=>{
  const pick=(points)=>fenceSprite(0,0,(x,y)=>points.includes(x+','+y));
