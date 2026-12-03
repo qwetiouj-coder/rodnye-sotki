@@ -47,7 +47,7 @@ export class PlayerSystem{
  fallTree(x,y,variant,season){this.falls.push({x,y,variant,season,side:x>=this.x?1:-1,time:0});}
  // Legacy route API retained for existing model tests and route planning.
  step(direction){
-  if(this.moving||this.actionTime>0||this.pending||!STEP_DIRECTIONS[direction])return false;
+  if(this.moving||this.actionTime>0||this.pending||!['up','down','left','right'].includes(direction))return false;
   this.aim=null;this.direction=direction;const q=facingTile(this.state,direction);
   if(!q||!walkable(this.state,q.x,q.y))return false;
   this.path=[{x:q.x,y:q.y}];this.progress=0;return true;

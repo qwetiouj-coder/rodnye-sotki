@@ -121,7 +121,7 @@ function frame(now){
   }
  }
  player.update(dt);
- if(positionDirty&&((wasMoving&&!player.moving)||now-lastPositionSave>=1000)){commit();positionDirty=false;lastPositionSave=now;const q=tileAt(state,Math.round(state.player.x),Math.round(state.player.y));if(q?.pond)status(q.terrain==='pier'?'Фермер на пирсе.':'Берег пруда.');}
+ if(positionDirty&&((wasMoving&&!player.moving)||now-lastPositionSave>=1000)){commit();positionDirty=false;lastPositionSave=now;const q=tileAt(state,Math.round(state.player.x),Math.round(state.player.y));if(q?.pond&&player.moving)status(q.terrain==='pier'?'Фермер на пирсе.':'Берег пруда.');}
  centerPlayer();if(player.actionTime<=0)state.selectedTile=facingTile(state,player.aim||player.direction);
  const count=render(ctx,camera,state,grid,assets,player);frames++;if(now-last>=500){fps=Math.round(frames*1000/(now-last));frames=0;last=now;if(debug){const s=state.selectedTile;$('debug').textContent=`FPS ${fps} | Z ${camera.zoom.toFixed(2)} | X ${Math.floor(camera.x/64)} Y ${Math.floor(camera.y/64)} | Тайлов ${count} | Выбор ${s?`${s.x},${s.y}`:'—'}`;}}
  requestAnimationFrame(frame);
