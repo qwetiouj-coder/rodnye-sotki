@@ -61,3 +61,41 @@ header{padding:7px 8px;gap:0}.hud{display:flex;align-items:stretch;gap:8px}.hudS
 @media (orientation:portrait){
  #viewport #status{bottom:108px;max-width:85%}
 }
+
+/* dev.33 — HUD arranged by screen edge, six square quick slots and bottom HP. */
+#game{--slot:clamp(44px,12vmin,58px);--slotgap:4px;--barw:calc(6 * var(--slot) + 5 * var(--slotgap));--hpheight:19px}
+#game>header{width:100%;padding:8px 10px 6px;border:0;border-radius:0;background:transparent;pointer-events:none}
+#game>header .hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:8px;width:100%}
+.energyPanel,.calendarPanel,.moneyPanel,.healthPanel{background:#203629ed;border:1px solid #9aab7780;border-radius:7px;box-shadow:0 2px 4px #0003}
+.energyPanel{justify-self:start;min-width:0;width:min(158px,100%);padding:5px 7px}
+.energyPanel .energyLine{display:flex;justify-content:space-between;gap:5px;padding:0 0 4px;white-space:nowrap;font-size:12px}
+.hudCaption{font-size:10px;color:#c5d0b1}.energyPanel .energyTrack{height:7px;min-width:0}
+.calendarPanel{display:grid;justify-items:center;gap:2px;min-width:100px;padding:5px 12px;color:#f5ebc9;text-align:center;white-space:nowrap}
+.calendarPanel strong{font-size:14px}.calendarPanel span{font-size:11px;color:#cbd5ba}
+.inventoryPanel{justify-self:end;display:grid;justify-items:end;gap:4px;min-width:0;pointer-events:none}
+#inventoryToggle{width:44px;height:44px;min-height:44px;font-size:23px;border-color:#bcba8c;background:#304b39ed;pointer-events:auto}
+.moneyPanel{padding:3px 7px;font-size:12px;max-width:100%;overflow-wrap:anywhere;line-height:1.2;text-align:right;font-variant-numeric:tabular-nums}
+#game>header #devBadge{position:absolute;left:10px;top:51px;min-height:26px;min-width:44px;pointer-events:auto}
+#game>footer{display:grid;justify-items:center;gap:4px;width:100%;padding:5px 6px 6px;border:0;background:transparent}
+#game>footer nav{display:grid;grid-template-columns:repeat(6,var(--slot));gap:var(--slotgap);width:var(--barw);justify-content:center}
+#game>footer nav button{position:relative;width:var(--slot);height:var(--slot);aspect-ratio:1;min-width:0;min-height:0;padding:0;gap:0;display:grid;place-items:center;border:2px solid #99a57b;background:#294233ed;border-radius:6px;box-shadow:inset 0 0 0 1px #17291f,0 2px 4px #0004}
+#game>footer nav button[aria-pressed=true]{background:#e8d991;color:#26382d;border-color:#fff1b0;box-shadow:inset 0 0 0 1px #b08d48,0 2px 4px #0004}
+#game>footer nav button:disabled{opacity:.55}
+#game>footer nav i{font-size:clamp(22px,6.5vmin,30px);line-height:1}
+#game>footer nav span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#game>footer nav [data-tool=seed] span{width:auto;height:auto;clip-path:none;right:3px;bottom:2px;font-size:0}
+#game>footer nav [data-tool=seed] b{font-size:10px;padding:1px 3px;border-radius:3px;background:#1a2c20;color:#fff4d1}
+.healthPanel{display:flex;align-items:center;gap:6px;width:var(--barw);height:var(--hpheight);padding:2px 5px;color:#f4c8bd;font-size:10px;white-space:nowrap}
+.healthTrack{position:relative;flex:1;height:100%;overflow:hidden;border-radius:4px;background:#3d292b}
+#hpFill{position:absolute;inset:0 auto 0 0;background:#bb4d45;width:100%}
+#hp{position:relative;display:block;text-align:center;color:#fff4e6;line-height:13px;font-size:10px;text-shadow:0 1px 2px #4e2826}
+@media (orientation:landscape){
+ #game>header{position:absolute;inset:0 0 auto;z-index:3;max-width:none}
+ #game>footer{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:var(--barw);padding:0;z-index:3;pointer-events:none}
+ #game>footer nav button{pointer-events:auto}
+ #viewport #status{bottom:calc(var(--slot) + var(--hpheight) + 17px);max-width:var(--barw)}
+ #debug{top:84px}
+}
+@media (orientation:landscape) and (max-width:580px){#game{--slot:44px;--slotgap:3px}.hudCaption{display:none}.energyPanel{max-width:115px}.calendarPanel{min-width:90px;padding:4px 8px}#game>header{padding:5px 6px}}
+@media (orientation:portrait){#game{--slot:clamp(40px,calc((100vw - 42px)/6),54px)}#game>header{position:relative;z-index:3}#game>footer{position:relative;z-index:3}#game>header #devBadge{top:58px;left:10px}#debug{top:8px}}
+@media (orientation:portrait) and (max-width:350px){.hudCaption{display:none}.calendarPanel{padding:5px 7px;min-width:90px}.energyPanel{padding:5px}.energyPanel .energyLine{font-size:11px}}

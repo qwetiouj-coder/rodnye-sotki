@@ -20,6 +20,7 @@ export function deserializeState(raw){
  if(typeof raw!=='string'||raw.length>1000000)throw Error('Размер сохранения недопустим');
  const v=JSON.parse(raw),s=createState();
  if(!v||![3,4,5].includes(v.version)||!integer(v.day,1,10000000)||v.maxEnergy!==100||!integer(v.energy,0,100)||!integer(v.coins,0)||v.unlockedExpansion!==0||JSON.stringify(v.openLocations)!=='["farm"]')throw Error('Несовместимое сохранение');
+ if(v.hp!==undefined||v.maxHp!==undefined){if(v.maxHp!==100||!integer(v.hp,0,100))throw Error('Неверное здоровье');s.hp=v.hp;}
  for(const k of Object.keys(s.inventory)){if(v.version===3&&!Object.hasOwn(v.inventory||{},k)&&['potatoSeed','wheat','potato'].includes(k))continue;if(!integer(v.inventory?.[k],0,100000000))throw Error('Неверный инвентарь');s.inventory[k]=v.inventory[k];}
  for(const k of Object.keys(s.skills)){const a=v.skills?.[k];if(!a||!integer(a.level,1,MAX_SKILL_LEVEL)||!integer(a.xp,0,a.level===MAX_SKILL_LEVEL?0:skillThreshold(a.level)-1))throw Error('Неверный навык');s.skills[k]={level:a.level,xp:a.xp};}
  if(!v.tileOverrides||typeof v.tileOverrides!=='object'||Array.isArray(v.tileOverrides))throw Error('Неверная карта');

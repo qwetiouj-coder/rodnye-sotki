@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {ImpactEffects} from '../src/systems/ImpactEffects.js';
+import {PlayerSystem} from '../src/systems/PlayerSystem.js';
+import {createState} from '../src/core/GameState.js';
+import {applyTool} from '../src/systems/ToolSystem.js';
+import {deserializeState,serializeState} from '../src/systems/SaveSystem.js';
+test('three impact particle materials, bounded lifetime and cap',()=>{const f=new ImpactEffects(()=>.5);for(const [tool,count] of [['axe',12],['pickaxe',11],['hoe',10]]){f.hit(tool,9,12,10,12);assert.equal(f.particles.filter(p=>p.tool===tool).length,count);}assert.equal(f.shakeAngle(9,12),0);f.update(.025);assert.notEqual(f.shakeAngle(9,12),0);assert.equal(f.shakeAngle(8,12),0);f.update(.32);assert.equal(f.shakeAngle(9,12),0);f.update(1);assert.equal(f.particles.length,0);for(let i=0;i<20;i++)f.hit('axe',9,12,10,12);assert.equal(f.particles.length,96);f.hit('axe',9,12,10,12,false);assert.equal(f.shakeAngle(9,12),0);});
+test('impact only at successful hit, cancel and reset do not leak effects',()=>{const s=createState(),p=new PlayerSystem(s);s.tileOverrides['9,12']={object:{type:'tree',variant:1}};const hit=()=>{const r=applyTool(s,'axe',9,12);if(r.ok)p.effects.hit('axe',9,12,p.x,p.y,!r.destroyed);};p.animate('axe',hit);p.update(.31);assert.equal(p.effects.particles.length,0);p.cancel();p.update(.1);assert.equal(p.effects.particles.length,0);p.animate('axe',hit);p.update(.32);assert.equal(p.effects.particles.length,12);assert.equal(s.tileOverrides['9,12'].hits,1);p.update(.05);assert.notEqual(p.effects.shakeAngle(9,12),0);p.reset(s);assert.equal(p.effects.particles.length,0);assert.equal(p.effects.shakes.size,0);});
+test('HP old saves default to full, new saves retain valid value, malformed HP rejected',()=>{const s=createState();delete s.hp;delete s.maxHp;assert.equal(deserializeState(serializeState(s)).hp,100);s.hp=62;s.maxHp=100;assert.equal(deserializeState(serializeState(s)).hp,62);for(const n of [-1,101,2.5]){s.hp=n;assert.throws(()=>deserializeState(serializeState(s)));}});

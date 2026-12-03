@@ -31,7 +31,8 @@ const itemNames={wheatSeed:'🌱 Семена пшеницы',potatoSeed:'🌱 �
 function updateHUD(){
  $('energy').textContent=`${state.energy}/${state.maxEnergy}`;$('coins').textContent=state.coins;$('seeds').textContent=state.inventory.wheatSeed+state.inventory.potatoSeed;
  $('energyFill').style.width=`${100*state.energy/state.maxEnergy}%`;
- const cal=calendarAt(state.day);$('day').textContent=`${seasonNames[cal.season]} ${cal.seasonDay}/${CONFIG.seasonDays}`;$('day').title=`Год ${cal.year}, день ${state.day}`;
+ $('hp').textContent=`${state.hp}/${state.maxHp}`;$('hpFill').style.width=`${100*state.hp/state.maxHp}%`;$('hpTrack').setAttribute('aria-valuenow',String(state.hp));
+ const cal=calendarAt(state.day);$('season').textContent=seasonNames[cal.season];$('day').textContent=`День ${cal.seasonDay}/${CONFIG.seasonDays}`;$('day').title=`Год ${cal.year}, день ${state.day}`;
  $('saveStatus').textContent=saveOK?'✓ Локально':'⚠ Нет автосохранения';
  $('saveDetails').textContent=saveOK?'Автосохранение при движении, после действий и смены дня. Оно привязано к браузеру и адресу файла. Сделай резервную копию перед обновлением сборки.':'Автосохранение недоступно. Скопируй код резервной копии и сохрани его в заметках.';
 }
@@ -77,7 +78,7 @@ function performAction(){
  if(tool){
   const checked=applyTool(state,tool,s.x,s.y,true);if(!checked.ok){status(checked.message);return;}
   status(checked.message);
-  player.animate(tool,()=>{const result=applyTool(state,tool,s.x,s.y);if(result.ok){if(result.destroyed?.type==='tree')player.fallTree(s.x,s.y,result.destroyed.variant,calendarAt(state.day).season);state.selectedTile=tileAt(state,s.x,s.y);commit();}status(result.message);});return;
+  player.animate(tool,()=>{const result=applyTool(state,tool,s.x,s.y);if(result.ok){player.effects.hit(tool,s.x,s.y,player.x,player.y,!result.destroyed);if(result.destroyed?.type==='tree')player.fallTree(s.x,s.y,result.destroyed.variant,calendarAt(state.day).season);state.selectedTile=tileAt(state,s.x,s.y);commit();}status(result.message);});return;
  }
  if(s.crop){status(`${CROPS[s.crop.type].name} · ${s.crop.rotten?'сгнило':isRipe(s.crop)?'созрело':s.crop.growthDays+'/'+CROPS[s.crop.type].days+' дней'} · ${s.watered?'полито':'сухо'}`);return;}
  status(s.object?'Осмотр: '+(s.object.type==='tree'?'дерево':'камень'):'Выбери инструмент для действия.');
