@@ -177,7 +177,7 @@ with sync_playwright() as p:
     }""")
     print('ART-03B: hoe sheet 12 poses and anchored directional playback verified')
     assert page.evaluate("""() => {
-      const s=createState(),p=new PlayerSystem(s),x=7,y=7;
+      const s=createState(),p=new PlayerSystem(s),x=9,y=11;
       if(!applyTool(s,'hoe',x,y,true).ok)return false;
       p.animate('hoe',()=>applyTool(s,'hoe',x,y));p.update(.31);
       if(tileAt(s,x,y).soil==='tilled'||s.energy!==100)return false;
@@ -202,7 +202,7 @@ with sync_playwright() as p:
     }""")
     print('ART-03B: watering can sheet 12 poses and anchored directional playback verified')
     assert page.evaluate("""() => {
-      const s=createState(),p=new PlayerSystem(s),x=7,y=7;
+      const s=createState(),p=new PlayerSystem(s),x=9,y=11;
       if(!applyTool(s,'hoe',x,y).ok||!applyTool(s,'wateringCan',x,y,true).ok)return false;
       p.animate('wateringCan',()=>applyTool(s,'wateringCan',x,y));p.update(.31);
       if(tileAt(s,x,y).watered||s.energy!==98)return false;
@@ -237,8 +237,8 @@ with sync_playwright() as p:
     }""")
     print('ART-03B: harvest sheet 12 poses and anchored directional playback verified')
     assert page.evaluate("""() => {
-      const s=createState(),p=new PlayerSystem(s),x=7,y=7;
-      s.tileOverrides['7,7']={soil:'tilled',crop:{type:'wheat',growthDays:3,rotten:false}};
+      const s=createState(),p=new PlayerSystem(s),x=9,y=11;
+      s.tileOverrides['9,11']={soil:'tilled',crop:{type:'wheat',growthDays:3,rotten:false}};
       if(!applyTool(s,'harvest',x,y,true).ok)return false;
       p.animate('harvest',()=>applyTool(s,'harvest',x,y));p.update(.31);
       if(!tileAt(s,x,y).crop||s.energy!==100||s.inventory.wheat!==0)return false;
@@ -280,18 +280,18 @@ with sync_playwright() as p:
         if([x0,y0,x1,y1].join(',')!==(winter?'8,17,87,86':'7,11,183,149'))return false;
       }
       const s=createState();
-      const world=document.createElement('canvas');world.width=1536;world.height=1536;
+      const world=document.createElement('canvas');world.width=1792;world.height=1792;
       for(const [i,day] of [1,29,57,85].entries()){
         s.day=day;const calls=[];
-        render(world.getContext('2d'),{x:768,y:768,w:1536,h:1536,zoom:1},s,false,{draw(ctx,id,x,y,w,h){if(id.startsWith('house_'))calls.push([id,x,y,w,h]);return true;}},null);
+        render(world.getContext('2d'),{x:896,y:896,w:1792,h:1792,zoom:1},s,false,{draw(ctx,id,x,y,w,h){if(id.startsWith('house_'))calls.push([id,x,y,w,h]);return true;}},null);
         if(calls.length!==1||calls[0][0]!==keys[i])return false;
         const [id,x,y,w,h]=calls[0];
-        if(x!==608||y!==(i===3?26:74)||w!==384||h!==(i===3?384:320))return false;
-        for(let xx=10;xx<=14;xx++)for(let yy=3;yy<=5;yy++)if(tileAt(s,xx,yy).landmark?.id!=='home'||walkable(s,xx,yy))return false;
-        for(let yy=3;yy<=5;yy++)if(tileAt(s,15,yy).landmark!==null)return false;
+        if(x!==736||y!==(i===3?282:330)||w!==384||h!==(i===3?384:320))return false;
+        for(let xx=12;xx<=16;xx++)for(let yy=7;yy<=9;yy++)if(tileAt(s,xx,yy).landmark?.id!=='home'||walkable(s,xx,yy))return false;
+        for(let yy=7;yy<=9;yy++)if(tileAt(s,17,yy).landmark!==null)return false;
       }
       const calls=[];
-      render(world.getContext('2d'),{x:640,y:256,w:160,h:160,zoom:1},s,false,{draw(ctx,id,x,y,w,h){if(id.startsWith('house_'))calls.push(id);return true;}},null);
+      render(world.getContext('2d'),{x:768,y:512,w:160,h:160,zoom:1},s,false,{draw(ctx,id,x,y,w,h){if(id.startsWith('house_'))calls.push(id);return true;}},null);
       return calls.length===1;
     }""")
     print('ART-04A: 5x3 v2 sprite at 2x, legacy winter at 4x, alpha, anchors and collision verified')
@@ -316,10 +316,10 @@ with sync_playwright() as p:
       const s=createState();
       for(const day of [1,28,29,57,84,85,112,113]){
         s.day=day;const calls=[];
-        render(g,{x:768,y:768,w:1536,h:1536,zoom:1},s,false,{draw(ctx,id,...args){if(keys.includes(id))calls.push([id,...args]);return true;}},null);
+        render(g,{x:896,y:896,w:1792,h:1792,zoom:1},s,false,{draw(ctx,id,...args){if(keys.includes(id))calls.push([id,...args]);return true;}},null);
         const expected=day>=85&&day<=112?'well_winter_01':'well_01';
-        if(calls.length!==1||calls[0].join(',')!==expected+',376,226,144,160')return false;
-        for(let x=6;x<=7;x++)for(let y=4;y<=5;y++)if(tileAt(s,x,y).landmark?.id!=='well'||walkable(s,x,y)||applyTool(s,'hoe',x,y).ok)return false;
+        if(calls.length!==1||calls[0].join(',')!==expected+',504,482,144,160')return false;
+        for(let x=8;x<=9;x++)for(let y=8;y<=9;y++)if(tileAt(s,x,y).landmark?.id!=='well'||walkable(s,x,y)||applyTool(s,'hoe',x,y).ok)return false;
       }
       return true;
     }""")
@@ -338,12 +338,12 @@ with sync_playwright() as p:
       for(let y=0;y<32;y++)if(pixel(l,31,y)[3]!==pixel(r,0,y)[3])return false;
       if(!pixel(l,31,16)[3]||!pixel(r,0,16)[3])return false;
       if(pixel(soilTexture(dry,6,0),31,31)[3]||!pixel(soilTexture(dry,38,0),31,31)[3])return false;
-      const s=createState();for(const [x,y] of [[8,8],[9,8],[8,9],[9,9],[10,9],[11,8]])if(!applyTool(s,'hoe',x,y).ok)return false;
-      applyTool(s,'wateringCan',9,8);applyTool(s,'wateringCan',10,9);
+      const s=createState();for(const [x,y] of [[10,12],[11,12],[10,13],[11,13],[12,13],[13,12]])if(!applyTool(s,'hoe',x,y).ok)return false;
+      applyTool(s,'wateringCan',11,12);applyTool(s,'wateringCan',12,13);
       const c=document.createElement('canvas');c.width=640;c.height=480;
       const g=c.getContext('2d');let drawn=0,original=g.drawImage.bind(g);
       g.drawImage=(img,...args)=>{if(img instanceof HTMLCanvasElement&&img.width===32&&img.height===32)drawn++;return original(img,...args);};
-      render(g,{x:10*64,y:9*64,w:640,h:480,zoom:1},s,false,assets,null);
+      render(g,{x:12*64,y:13*64,w:640,h:480,zoom:1},s,false,assets,null);
       if(drawn!==6)return false;
       window.soilPreview=c.toDataURL();return true;
     }""")
@@ -379,12 +379,12 @@ with sync_playwright() as p:
       for(let x=4;x<28;x++)if(p(soilAtlasTexture(dry,4,2),x,31).join()!==p(soilAtlasTexture(dry,1,3),x,0).join())return false;
       if(p(soilAtlasTexture(dry,0,0),0,0)[3]||!p(soilAtlasTexture(dry,0,0),16,16)[3])return false;
       if(p(soilAtlasTexture(dry,6,0),31,31)[3]||!p(soilAtlasTexture(dry,38,0),31,31)[3])return false;
-      const s=createState();for(const [x,y] of [[5,7],[7,7],[8,7],[7,8],[8,8],[9,8],[10,8],[7,9],[8,9],[9,9]])if(!applyTool(s,'hoe',x,y).ok)return false;
-      applyTool(s,'wateringCan',8,8);applyTool(s,'wateringCan',9,9);
+      const s=createState();for(const [x,y] of [[7,11],[9,11],[10,11],[9,12],[10,12],[11,12],[12,12],[9,13],[10,13],[11,13]])if(!applyTool(s,'hoe',x,y).ok)return false;
+      applyTool(s,'wateringCan',10,12);applyTool(s,'wateringCan',11,13);
       const c=document.createElement('canvas');c.width=640;c.height=480;const g=c.getContext('2d'),drawn=[];
       const original=g.drawImage.bind(g);g.drawImage=(img,...args)=>{if(img instanceof HTMLCanvasElement&&img.width===32&&img.height===32)drawn.push(img);return original(img,...args);};
-      render(g,{x:8*64,y:8*64,w:640,h:480,zoom:1},s,false,assets,null);
-      if(drawn.length!==10||!drawn.includes(soilAtlasTexture(wet,soilNeighborMask(s,8,8),tileAt(s,8,8).variant&3)))return false;
+      render(g,{x:10*64,y:12*64,w:640,h:480,zoom:1},s,false,assets,null);
+      if(drawn.length!==10||!drawn.includes(soilAtlasTexture(wet,soilNeighborMask(s,10,12),tileAt(s,10,12).variant&3)))return false;
       window.chernozemPreview=c.toDataURL();return true;
     }""")
     (report/'chernozem-autotile.png').write_bytes(base64.b64decode(page.evaluate('window.chernozemPreview').split(',')[1]))
@@ -401,20 +401,20 @@ with sync_playwright() as p:
         page.touchscreen.tap(*pos)
         page.wait_for_function("!player.pending && !player.moving")
     def new_day():
-        tap_tile(10,5);page.locator('#dayDialog').wait_for(state='visible');page.locator('#confirmDay').tap();assert page.evaluate('state.player.x===10 && state.player.y===6')
+        tap_tile(12,9);page.locator('#dayDialog').wait_for(state='visible');page.locator('#confirmDay').tap();assert page.evaluate('state.player.x===12 && state.player.y===10')
     # ART-07A: atlas, nine continuous fence cells and 2x rendering.
     assert page.evaluate("""() => {
       const img=assets.images.get('fence_atlas_01'),s=createState();
       if(!img||img.width!==120||img.height!==120)return false;
-      const c=document.createElement('canvas');c.width=1536;c.height=1536;
+      const c=document.createElement('canvas');c.width=1792;c.height=1792;
       const g=c.getContext('2d');g.drawImage(img,0,0);
       const data=g.getImageData(0,0,120,120).data;
       for(let j=0;j<3;j++)for(let i=0;i<3;i++){let count=0;for(let y=j*40;y<j*40+40;y++)for(let x=i*40;x<i*40+40;x++){const a=data[(y*120+x)*4+3];if(a!==0&&a!==255)return false;count+=a>0;}if(!count)return false;}
       const calls=[],draw=g.drawImage.bind(g);
       g.drawImage=(im,...args)=>{if(im===img)calls.push(args);return draw(im,...args);};
-      render(g,{x:768,y:768,w:1536,h:1536,zoom:1},s,false,assets,null);
-      if(calls.length!==9||!calls.every((a,i)=>a.join(',')===[40,0,40,40,(8+i)*64-8,-20,80,80].join(',')))return false;
-      for(let x=8;x<=16;x++)if(tileAt(s,x,0).object?.type!=='fence'||walkable(s,x,0)||applyTool(s,'axe',x,0).ok)return false;
+      render(g,{x:896,y:896,w:1792,h:1792,zoom:1},s,false,assets,null);
+      if(calls.length!==9||!calls.every((a,i)=>a.join(',')===[40,0,40,40,(10+i)*64-8,236,80,80].join(',')))return false;
+      for(let x=10;x<=18;x++)if(tileAt(s,x,4).object?.type!=='fence'||walkable(s,x,4)||applyTool(s,'axe',x,4).ok)return false;
       window.fencePreview=c.toDataURL();return true;
     }""")
     (report/'fence-preview.png').write_bytes(base64.b64decode(page.evaluate('window.fencePreview').split(',')[1]))
@@ -426,69 +426,69 @@ with sync_playwright() as p:
       const c=document.createElement('canvas');c.width=800;c.height=720;
       const g=c.getContext('2d'),calls=[],draw=g.drawImage.bind(g);
       g.drawImage=(im,...args)=>{if(im===img)calls.push(args);return draw(im,...args);};
-      render(g,{x:12*64,y:17*64,w:800,h:720,zoom:1},s,false,assets,null);
+      render(g,{x:14*64,y:21*64,w:800,h:720,zoom:1},s,false,assets,null);
       const expected=POND.rows.reduce((n,r)=>n+[...r].filter(k=>k!=='.').length,0);
       if(calls.length!==expected||!calls.every(a=>a.length===8&&a[2]===32&&a[3]===32&&a[6]===64&&a[7]===64))return false;
-      for(const row of [13,14,15])if(!walkable(s,11,row)||!findPath(s,s.player,{x:11,y:row}))return false;
-      if(walkable(s,12,15)||applyTool(s,'hoe',11,14).ok)return false;
+      for(const row of [17,18,19])if(!walkable(s,13,row)||!findPath(s,s.player,{x:13,y:row}))return false;
+      if(walkable(s,14,19)||applyTool(s,'hoe',13,18).ok)return false;
       window.pondPreview=c.toDataURL();return true;
     }""")
     (report/'pond-preview.png').write_bytes(base64.b64decode(page.evaluate('window.pondPreview').split(',')[1]))
-    page.evaluate("state.player={x:11,y:12};player.reset(state);centerPlayer();commit()")
-    tap_tile(11,15)
-    assert page.evaluate("state.player.x===11&&state.player.y===15&&state.energy===100")
+    page.evaluate("state.player={x:13,y:16};player.reset(state);centerPlayer();commit()")
+    tap_tile(13,19)
+    assert page.evaluate("state.player.x===13&&state.player.y===19&&state.energy===100")
     assert page.locator('#status').inner_text()=='Фермер на пирсе.'
-    tap_tile(12,15)
-    assert page.evaluate("state.player.x===11&&state.player.y===15")
+    tap_tile(14,19)
+    assert page.evaluate("state.player.x===13&&state.player.y===19")
     assert page.locator('#status').inner_text()=='В воду и заросли нельзя зайти.'
     page.evaluate("state=createState();player.reset(state);selectTool(null);centerPlayer();commit()")
     print('ART-06A: exact atlas crops, collision, pier touch walking and water blocking passed')
     # Tap well without opening the house or shipping dialog.
-    tap_tile(7,5)
+    tap_tile(9,9)
     assert page.locator('#status').inner_text()=='Колодец.'
     assert not page.locator('#dayDialog').is_visible()
     assert not page.locator('#shippingDialog').is_visible()
     assert page.evaluate('state.energy===100')
-    page.evaluate("state.player={x:8,y:8};player.reset(state);centerPlayer();commit()")
+    page.evaluate("state.player={x:10,y:12};player.reset(state);centerPlayer();commit()")
     print('ART-04B: mobile touch and walk to well passed')
     # Real touch axe action in a temporary test fixture next to spawn.
     page.evaluate("""() => {
-      state.tileOverrides['7,8']={object:{type:'tree',variant:1}};
+      state.tileOverrides['9,12']={object:{type:'tree',variant:1}};
       window.axeFramesSeen=[];
       const original=ctx.drawImage.bind(ctx);
       ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('axe_sheet'))window.axeFramesSeen.push(a[1]);return original(...a);};
     }""")
     page.locator('[data-tool=axe]').tap()
-    tap_tile(7,8)
+    tap_tile(9,12)
     page.wait_for_function('state.inventory.wood===3 && player.actionTime===0')
-    assert page.evaluate("state.energy===95 && !tileAt(state,7,8).object && [0,48,96].every(x=>window.axeFramesSeen.includes(x))")
+    assert page.evaluate("state.energy===95 && !tileAt(state,9,12).object && [0,48,96].every(x=>window.axeFramesSeen.includes(x))")
     print('ART-03B: actual touch input, all three drawn axe phases, one reward passed')
     page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
     # Real touch pickaxe action in a temporary test fixture next to spawn.
     page.evaluate("""() => {
-      state.tileOverrides['7,8']={object:{type:'rock',variant:1}};
+      state.tileOverrides['9,12']={object:{type:'rock',variant:1}};
       window.pickaxeFramesSeen=[];
       const original=ctx.drawImage.bind(ctx);
       ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('pickaxe_sheet'))window.pickaxeFramesSeen.push(a[1]);return original(...a);};
     }""")
     page.locator('[data-tool=pickaxe]').tap()
-    tap_tile(7,8)
+    tap_tile(9,12)
     page.wait_for_function('state.inventory.stone===3 && player.actionTime===0')
-    assert page.evaluate("state.energy===95 && !tileAt(state,7,8).object && [0,48,96].every(x=>window.pickaxeFramesSeen.includes(x))")
+    assert page.evaluate("state.energy===95 && !tileAt(state,9,12).object && [0,48,96].every(x=>window.pickaxeFramesSeen.includes(x))")
     print('ART-03B: actual touch input, all three drawn pickaxe phases, one reward passed')
     page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
-    tap_tile(6,7);assert page.evaluate('state.player.x===6 && state.player.y===7 && state.energy===100')
+    tap_tile(8,11);assert page.evaluate('state.player.x===8 && state.player.y===11 && state.energy===100')
     page.evaluate("""() => {
       window.hoeFramesSeen=[];
       const original=ctx.drawImage.bind(ctx);
       ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('hoe_sheet'))window.hoeFramesSeen.push(a[1]);return original(...a);};
     }""")
-    page.locator('[data-tool=hoe]').tap();tap_tile(7,7)
-    page.wait_for_function("tileAt(state,7,7).soil==='tilled' && player.actionTime===0")
+    page.locator('[data-tool=hoe]').tap();tap_tile(9,11)
+    page.wait_for_function("tileAt(state,9,11).soil==='tilled' && player.actionTime===0")
     assert page.locator('#energy').inner_text()=='98/100'
     assert page.evaluate("state.skills.farming.xp===2 && [0,48,96].every(x=>window.hoeFramesSeen.includes(x))")
     print('ART-03B: actual touch input, all three drawn hoe phases, one reward passed')
-    page.locator('[data-tool=seed]').tap();page.locator('#seedList button').first.tap();tap_tile(7,7)
+    page.locator('[data-tool=seed]').tap();page.locator('#seedList button').first.tap();tap_tile(9,11)
     assert page.locator('#seeds').inner_text()=='9'
     page.evaluate("""() => {
       window.wateringFramesSeen=[];window.waterDropsSeen=0;
@@ -501,8 +501,8 @@ with sync_playwright() as p:
         if i: page.locator('[data-tool=wateringCan]').tap()
         energy=page.evaluate('state.energy')
         xp=page.evaluate('state.skills.watering.xp')
-        tap_tile(7,7)
-        page.wait_for_function("tileAt(state,7,7).watered && player.actionTime===0")
+        tap_tile(9,11)
+        page.wait_for_function("tileAt(state,9,11).watered && player.actionTime===0")
         assert page.evaluate('state.energy')==energy-1
         assert page.evaluate('state.skills.watering.xp')==xp+2
         if not i:
@@ -517,14 +517,14 @@ with sync_playwright() as p:
     }""")
     energy=page.evaluate('state.energy')
     xp=page.evaluate('state.skills.farming.xp')
-    page.locator('[data-tool=harvest]').tap();tap_tile(7,7)
-    page.wait_for_function("!tileAt(state,7,7).crop && player.actionTime===0")
+    page.locator('[data-tool=harvest]').tap();tap_tile(9,11)
+    page.wait_for_function("!tileAt(state,9,11).crop && player.actionTime===0")
     assert page.evaluate('state.inventory.wheat')==1
     assert page.evaluate('state.energy')==energy-1
     assert page.evaluate('state.skills.farming.xp')==xp+10
     assert page.evaluate("[0,48,96].every(x=>window.harvestFramesSeen.includes(x))")
     print('ART-03B: actual touch harvest, all three drawn phases and one reward passed')
-    tap_tile(9,6);page.locator('#shippingDialog').wait_for(state='visible')
+    tap_tile(11,10);page.locator('#shippingDialog').wait_for(state='visible')
     assert page.locator('#shipFrom').inner_text().find('Пшеница')>=0
     # Drag one unit using mouse pointer; button fallback also checked.
     a=page.locator('#shipFrom .dragHandle').bounding_box();z=page.locator('#shipBox').bounding_box()
@@ -569,7 +569,7 @@ with sync_playwright() as p:
         assert dev.evaluate('state.coins===1100 && state.inventory.wheatSeed===60 && state.inventory.wood===100 && state.day===85')
         dev.locator('#devSample').tap()
         dev.locator('#devRipen').tap()
-        assert dev.evaluate("tileAt(state,6,9).crop.growthDays===CROPS[tileAt(state,6,9).crop.type].days")
+        assert dev.evaluate("tileAt(state,8,13).crop.growthDays===CROPS[tileAt(state,8,13).crop.type].days")
         dev.locator('#devSeason0').tap()
         dev.locator('#devNextDay').tap()
         dev.locator('#devFPS').tap()
@@ -586,7 +586,7 @@ with sync_playwright() as p:
         dev.screenshot(path=str(report/'dev-menu.png'))
         dev.once('dialog',lambda d:d.accept())
         dev.locator('#devClear').tap()
-        assert dev.evaluate("tileAt(state,10,4).landmark.id==='home' && tileAt(state,9,6).landmark.id==='shipping'")
+        assert dev.evaluate("tileAt(state,12,8).landmark.id==='home' && tileAt(state,11,10).landmark.id==='shipping'")
         dev.reload()
         assert dev.locator('#coins').inner_text()=='1100'
         dev.locator('#devBadge').tap()

@@ -25,13 +25,13 @@ test('all 256 neighborhood patterns preserve center and correctly open cardinal 
  for(let y=0;y<32;y++)for(let x=0;x<32;x++)assert.ok(soilContainsPixel(255,0,x,y));
 });
 test('soil neighborhoods react to hoe and keep same contour when watered or reloaded',()=>{
- const s=createState();assert.ok(applyTool(s,'hoe',8,8).ok);assert.equal(soilNeighborMask(s,8,8),0);
- assert.ok(applyTool(s,'hoe',9,8).ok);assert.equal(soilNeighborMask(s,8,8),2);assert.equal(soilNeighborMask(s,9,8),8);
- assert.ok(applyTool(s,'hoe',8,9).ok);assert.equal(soilNeighborMask(s,8,8),6);
- assert.ok(applyTool(s,'hoe',9,9).ok);assert.equal(soilNeighborMask(s,8,8),38);
- assert.ok(applyTool(s,'wateringCan',8,8).ok);const saved=serializeState(s);
- assert.equal(soilNeighborMask(s,8,8),38);assert.equal(serializeState(s),saved);
- assert.equal(soilNeighborMask(deserializeState(saved),8,8),38);
+ const s=createState();assert.ok(applyTool(s,'hoe',10,12).ok);assert.equal(soilNeighborMask(s,10,12),0);
+ assert.ok(applyTool(s,'hoe',11,12).ok);assert.equal(soilNeighborMask(s,10,12),2);assert.equal(soilNeighborMask(s,11,12),8);
+ assert.ok(applyTool(s,'hoe',10,13).ok);assert.equal(soilNeighborMask(s,10,12),6);
+ assert.ok(applyTool(s,'hoe',11,13).ok);assert.equal(soilNeighborMask(s,10,12),38);
+ assert.ok(applyTool(s,'wateringCan',10,12).ok);const saved=serializeState(s);
+ assert.equal(soilNeighborMask(s,10,12),38);assert.equal(serializeState(s),saved);
+ assert.equal(soilNeighborMask(deserializeState(saved),10,12),38);
 });
 
 test('nine painted soil positions selected correctly; strips and singleton use center on missing axis',()=>{assert.deepEqual([6,14,12,7,15,13,3,11,9].map(soilAtlasRole),[0,1,2,3,4,5,6,7,8]);assert.equal(soilAtlasRole(0),4);assert.equal(soilAtlasRole(10),4);assert.equal(soilAtlasRole(5),4);for(let m=0;m<256;m++)assert.equal(soilAtlasRole(m),soilAtlasRole(m&15));});

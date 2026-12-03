@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {CONFIG} from '../src/config/game.js';
+import {FENCE} from '../src/config/fence.js';
+import {POND_PIER} from '../src/config/pond.js';
+import {HOME_DOOR} from '../src/config/locations.js';
+import {createState} from '../src/core/GameState.js';
+import {tileAt} from '../src/systems/WorldSystem.js';
+import {findPath,walkable} from '../src/systems/PlayerSystem.js';
+import {serializeState,deserializeState} from '../src/systems/SaveSystem.js';
+test('28x28 expansion leaves four rows behind the fence and preserves routes',()=>{const s=createState();assert.equal(CONFIG.farmWidth*CONFIG.farmHeight,784);assert.ok(tileAt(s,27,27));assert.equal(tileAt(s,28,27),null);assert.ok(FENCE.every(p=>p.y===4&&!walkable(s,p.x,p.y)));assert.ok(findPath(s,s.player,HOME_DOOR));for(const p of POND_PIER)assert.ok(findPath(s,s.player,p));});
+test('revision 3 crops and cleared obstacles shift exactly once with player and inventory',()=>{const s=createState();s.mapRevision=3;s.player={x:8,y:8};s.coins=777;s.tileOverrides['7,7']={soil:'tilled',watered:true,crop:{type:'wheat',growthDays:2,rotten:false}};let p;for(let y=4;y<28&&!p;y++)for(let x=2;x<26;x++)if(tileAt(createState(),x,y).object?.type==='tree'){p={x,y};break;}assert.ok(p);s.tileOverrides[(p.x-2)+','+(p.y-4)]={object:null};const next=deserializeState(serializeState(s));assert.equal(next.mapRevision,4);assert.deepEqual(next.player,{x:10,y:12});assert.equal(next.coins,777);assert.equal(tileAt(next,9,11).crop.growthDays,2);assert.equal(tileAt(next,9,11).watered,true);assert.equal(tileAt(next,p.x,p.y).object,null);assert.deepEqual(deserializeState(serializeState(next)),next);});
