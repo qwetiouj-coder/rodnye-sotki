@@ -16,7 +16,19 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 107
+    assert page.evaluate('assets.images.size') == 98
+    assert page.evaluate("""() => {
+      const sample=createState();if(devSample(sample)!==12)return false;
+      const surface=document.createElement('canvas');surface.width=640;surface.height=320;
+      const g=surface.getContext('2d'),original=g.drawImage.bind(g),seen={wheat:[],potato:[]};
+      for(const type of Object.keys(seen)){
+        const img=assets.images.get(type+'_growth_6x32');if(!img||img.width!==192||img.height!==32)return false;
+      }
+      g.drawImage=(...args)=>{for(const type of Object.keys(seen)){if(args[0]===assets.images.get(type+'_growth_6x32')&&args[3]===32&&args[4]===32)seen[type].push(args[1]);}return original(...args);};
+      render(g,{x:11*64,y:14*64,w:640,h:320,zoom:1},sample,false,assets,null);
+      return Object.values(seen).every(v=>v.sort((a,b)=>a-b).join(',')==='0,32,64,96,128,160');
+    }""")
+    print('ART-09: actual Canvas crop atlas draw for all twelve frames')
     assert page.evaluate("""() => {
       for (const season of ['spring','summer','autumn','winter']) {
         for (let i=1;i<=3;i++) {
