@@ -1,0 +1,19 @@
+{
+  "name": "farm-game",
+  "version": "0.5.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "node scripts/pack-art.js && vite build",
+    "prototype": "node scripts/pack-art.js && node scripts/build-prototype.js",
+    "test": "node --test tests/*.test.js",
+    "art": "node scripts/pack-art.js"
+  },
+  "dependencies": {
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "vite": "6.4.1"
+  }
+}

@@ -1,0 +1,30 @@
+import {drawPlayer} from './PlayerRenderer.js';
+import {CROPS} from '../config/crops.js';
+import {calendarAt} from '../systems/CalendarSystem.js';
+import {CONFIG} from '../config/game.js';
+import {tileAt} from '../systems/WorldSystem.js';
+const palettes={spring:'#8eaf58',summer:'#829f4b',autumn:'#858474',winter:'#a3adb5'};
+function rect(ctx,x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
+function sprite(ctx,assets,id,x,y,w,h,fallback){if(!assets.draw(ctx,id,x,y,w,h)&&fallback)rect(ctx,x,y,w,h,fallback);}
+export function render(ctx,camera,state,grid,assets,player){const {w,h,zoom}=camera,t=CONFIG.tile,left=camera.x-w/2/zoom,top=camera.y-h/2/zoom;const x0=Math.floor(left/t),y0=Math.floor(top/t),x1=Math.ceil((left+w/zoom)/t),y1=Math.ceil((top+h/zoom)/t),season=calendarAt(state.day).season;
+ rect(ctx,0,0,w,h,'#35463a');ctx.save();ctx.imageSmoothingEnabled=false;
+ // Align camera transform to physical pixels to avoid seams at noninteger zoom.
+ const transform=ctx.getTransform();ctx.translate(Math.round(-left*zoom*transform.a)/transform.a,Math.round(-top*zoom*transform.d)/transform.d);ctx.scale(zoom,zoom);
+ const tiles=[],depth=[];
+ for(let y=Math.max(0,y0-1);y<Math.min(CONFIG.farmHeight,y1+4);y++)for(let x=Math.max(0,x0-2);x<Math.min(CONFIG.farmWidth,x1+2);x++){
+  const q=tileAt(state,x,y);if(!q)continue;tiles.push(q);const px=x*t,py=y*t;rect(ctx,px,py,t+.5,t+.5,palettes[season]);
+  sprite(ctx,assets,q.terrain==='dirt'?`dirt_0${q.variant%2+1}`:`grass_${season}_0${q.variant+1}`,px,py,t+.8,t+.8);
+  if(q.soil==='tilled')sprite(ctx,assets,q.watered?'soil_wet':'soil_dry',px,py,t,t,q.watered?'#55483b':'#7b573e');
+  if(q.decoration&&q.soil!=='tilled')sprite(ctx,assets,`decor_${season}_0${q.decoration}`,px,py,t,t);
+  if(grid){ctx.strokeStyle='#31432e55';ctx.lineWidth=1/zoom;ctx.strokeRect(px,py,t,t);}
+  if(q.crop){const c=q.crop,d=CROPS[c.type],id=`${c.type}_${c.rotten?'rotten':Math.min(d.days,c.growthDays)}`;depth.push({y:py+52,x:px,draw:()=>{sprite(ctx,assets,id,px,py,t,t);if(!c.rotten&&c.growthDays>=d.days){rect(ctx,px+50,py+5,9,9,'#614a36');rect(ctx,px+52,py+7,5,5,'#ffdb75');}}});}
+  const o=q.object;if(!o)continue;
+  if(o.type==='tree')depth.push({y:py+38,x:px,draw:()=>sprite(ctx,assets,`tree_${season}_0${o.variant}`,px-32,py+38-172,128,192)});
+  else if(o.type==='rock')depth.push({y:py+52,x:px,draw:()=>sprite(ctx,assets,`rock_0${o.variant}`,px,py,t,t)});
+  else if(o.type==='shipping')depth.push({y:py+54,x:px,draw:()=>sprite(ctx,assets,'shipping_01',px,py,t,t)});
+  else if(o.type==='house'){const l=q.landmark;if(!l||q.x!==l.x+l.w-1||q.y!==l.y+l.h-1)continue;const bx=l.x*t,by=l.y*t;depth.push({y:by+118,x:bx,draw:()=>sprite(ctx,assets,`house_${season}`,bx-32,by+118-172,192,192)});}
+ }
+ if(player)depth.push({y:player.y*t+40,x:player.x*t,draw:()=>drawPlayer(ctx,player,assets)});
+ depth.sort((a,b)=>a.y-b.y||a.x-b.x);for(const q of depth)q.draw();
+ const s=state.selectedTile;if(s){ctx.strokeStyle=s.open?'#fff0ad':'#ffb0a0';ctx.lineWidth=2/zoom;const x=s.x*t+3,y=s.y*t+3,r=t-6,n=12;ctx.beginPath();for(const [a,b,dx,dy] of [[x,y,1,1],[x+r,y,-1,1],[x,y+r,1,-1],[x+r,y+r,-1,-1]]){ctx.moveTo(a+dx*n,b);ctx.lineTo(a,b);ctx.lineTo(a,b+dy*n);}ctx.stroke();}
+ ctx.restore();return tiles.length;}

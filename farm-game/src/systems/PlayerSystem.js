@@ -1,0 +1,20 @@
+import {tileAt} from './WorldSystem.js';
+import {CONFIG} from '../config/game.js';
+export function walkable(state,x,y){const q=tileAt(state,x,y);return !!q?.open&&!q.object;}
+export function findPath(state,start,target,adjacent=false){
+ const steps=[[0,1],[1,0],[0,-1],[-1,0]],key=(x,y)=>`${x},${y}`;
+ if(!walkable(state,start.x,start.y)||!tileAt(state,target.x,target.y)?.open)return null;
+ const goals=new Set((adjacent?steps.map(([dx,dy])=>({x:target.x+dx,y:target.y+dy})):[target]).filter(p=>walkable(state,p.x,p.y)).map(p=>key(p.x,p.y)));
+ const queue=[{x:start.x,y:start.y}],prev=new Map([[key(start.x,start.y),null]]);
+ for(let i=0;i<queue.length;i++){const p=queue[i],k=key(p.x,p.y);if(goals.has(k)){const path=[];let at=k;while(prev.get(at)!==null){const [x,y]=at.split(',').map(Number);path.unshift({x,y});at=prev.get(at);}return path;}for(const [dx,dy] of steps){const x=p.x+dx,y=p.y+dy,n=key(x,y);if(!prev.has(n)&&walkable(state,x,y)){prev.set(n,k);queue.push({x,y});}}}return null;
+}
+export class PlayerSystem{
+ constructor(state){this.reset(state);}
+ reset(state){this.state=state;this.path=[];this.pending=null;this.x=state.player.x;this.y=state.player.y;this.direction='down';this.phase=0;this.progress=0;this.actionTime=0;this.actionTool=null;}
+ cancel(){this.path=[];this.pending=null;this.progress=0;this.x=this.state.player.x;this.y=this.state.player.y;this.actionTime=0;this.actionTool=null;}
+ go(target,adjacent,onArrival){this.cancel();const path=findPath(this.state,this.state.player,target,adjacent);if(path===null)return false;this.path=path;this.pending={target,onArrival,adjacent};if(!path.length)this.arrive();return true;}
+ arrive(){const pending=this.pending;this.pending=null;if(!pending)return;if(pending.adjacent){const dx=pending.target.x-this.x,dy=pending.target.y-this.y;this.direction=dx>0?'right':dx<0?'left':dy<0?'up':'down';}pending.onArrival?.();}
+ animate(tool){this.actionTool=tool;this.actionTime=.28;}
+ update(dt){this.actionTime=Math.max(0,this.actionTime-dt);let remaining=Math.max(0,dt)*7;let changed=false;while(this.path.length&&remaining>0){const next=this.path[0],p=this.state.player;const dx=next.x-p.x,dy=next.y-p.y;this.direction=dx>0?'right':dx<0?'left':dy<0?'up':'down';const amount=Math.min(remaining,1-this.progress);this.progress+=amount;remaining-=amount;this.phase+=amount*Math.PI*2;this.x=p.x+dx*this.progress;this.y=p.y+dy*this.progress;if(this.progress>=1-1e-8){p.x=next.x;p.y=next.y;this.x=p.x;this.y=p.y;this.progress=0;this.path.shift();changed=true;}}if(!this.path.length&&this.pending)this.arrive();return changed;}
+ get moving(){return this.path.length>0;}
+}

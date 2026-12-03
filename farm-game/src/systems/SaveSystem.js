@@ -1,0 +1,35 @@
+import {HOME_DOOR} from '../config/locations.js';
+import {CROPS,SELL_PRICES} from '../config/crops.js';
+import {createState} from '../core/GameState.js';
+import {tileAt} from './WorldSystem.js';
+import {skillThreshold} from './SkillSystem.js';
+import {MAX_SKILL_LEVEL} from '../config/tools.js';
+export const SAVE_KEY='farm-game-f0-v04';
+const integer=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
+export function serializeState(state){const {selectedTool,selectedTile,...data}=state;return JSON.stringify(data);}
+// Validate schemas 3–5; migrate v0.3 farm progress to F0.
+export function deserializeState(raw){
+ if(typeof raw!=='string'||raw.length>1000000)throw Error('Размер сохранения недопустим');
+ const v=JSON.parse(raw),s=createState();
+ if(!v||![3,4,5].includes(v.version)||!integer(v.day,1,10000000)||v.maxEnergy!==100||!integer(v.energy,0,100)||!integer(v.coins,0)||v.unlockedExpansion!==0||JSON.stringify(v.openLocations)!=='["farm"]')throw Error('Несовместимое сохранение');
+ for(const k of Object.keys(s.inventory)){if(v.version===3&&!Object.hasOwn(v.inventory||{},k)&&['potatoSeed','wheat','potato'].includes(k))continue;if(!integer(v.inventory?.[k],0,100000000))throw Error('Неверный инвентарь');s.inventory[k]=v.inventory[k];}
+ for(const k of Object.keys(s.skills)){const a=v.skills?.[k];if(!a||!integer(a.level,1,MAX_SKILL_LEVEL)||!integer(a.xp,0,a.level===MAX_SKILL_LEVEL?0:skillThreshold(a.level)-1))throw Error('Неверный навык');s.skills[k]={level:a.level,xp:a.xp};}
+ if(!v.tileOverrides||typeof v.tileOverrides!=='object'||Array.isArray(v.tileOverrides))throw Error('Неверная карта');
+ const clean=createState(),displaced=[];
+ for(const [key,p] of Object.entries(v.tileOverrides)){
+  if(!/^\d+,\d+$/.test(key)||!p||typeof p!=='object'||Array.isArray(p))throw Error('Неверный тайл');
+  const [x,y]=key.split(',').map(Number),q=tileAt(clean,x,y,v.version>=5);
+  if(!q?.open||q.landmark||key!==`${x},${y}`)throw Error('Недоступный тайл');
+  const out={};
+  if('object' in p){if(p.object!==null||!['tree','rock'].includes(q.object?.type))throw Error('Неверный объект');out.object=null;}
+  if('soil' in p){if(p.soil!=='tilled'||(q.object&&out.object!==null))throw Error('Неверная почва');out.soil='tilled';out.decoration=null;}
+  if('watered' in p){if(typeof p.watered!=='boolean'||out.soil!=='tilled')throw Error('Неверный полив');out.watered=p.watered;}
+  if('crop' in p&&v.version>=4){const c=p.crop;if(out.soil!=='tilled')throw Error('Неверная грядка');if(c===null)out.crop=null;else {if(!c||!Object.hasOwn(CROPS,c.type)||!integer(c.growthDays,0,CROPS[c.type].days)||typeof c.rotten!=='boolean')throw Error('Неверное растение');out.crop={type:c.type,growthDays:c.growthDays,rotten:c.rotten};}}if(v.version<5&&tileAt(clean,x,y).landmark?.id==='home'){if(Object.keys(out).length)displaced.push({x,y,out});}else s.tileOverrides[key]=out;
+ }
+ // Older gardens on the new house footprint are moved to nearby unused ground.
+ for(const a of displaced){const candidates=[];for(let y=0;y<24;y++)for(let x=0;x<24;x++){const k=`${x},${y}`,q=tileAt(clean,x,y);if(q?.open&&!q.object&&!q.landmark&&!Object.hasOwn(s.tileOverrides,k))candidates.push({k,d:Math.abs(x-a.x)+Math.abs(y-a.y)});}candidates.sort((a,b)=>a.d-b.d);if(!candidates.length)throw Error('Нет свободного места для переноса грядки');s.tileOverrides[candidates[0].k]=a.out;}
+ if(v.version>=4){if(!v.shipping?.items||typeof v.shipping.items!=='object'||Array.isArray(v.shipping.items)||!integer(v.shipping.lastPayout,0,10000000000))throw Error('Неверная отгрузка');for(const [id,n] of Object.entries(v.shipping.items)){if(!Object.hasOwn(SELL_PRICES,id)||!integer(n,1,100000000))throw Error('Неверный предмет');s.shipping.items[id]=n;}s.shipping.lastPayout=v.shipping.lastPayout;}s.day=v.day;s.energy=v.energy;s.coins=v.coins;
+ if(v.player!==undefined){const p=v.player;if(!p||!integer(p.x,0,23)||!integer(p.y,0,23))throw Error('Неверная позиция фермера');const q=tileAt(s,p.x,p.y);if(v.version<5&&q?.landmark?.id==='home')s.player={...HOME_DOOR};else{if(!q?.open||q.object)throw Error('Фермер внутри препятствия');s.player={x:p.x,y:p.y};}}return s;
+}
+export function loadLocal(storage){try{const raw=storage.getItem(SAVE_KEY)||storage.getItem('farm-game-v03');return {state:raw?deserializeState(raw):createState(),message:raw?'Прогресс загружен':'Новая игра',ok:true};}catch{return {state:createState(),message:'Сохранение недоступно или повреждено. Можно импортировать копию.',ok:false};}}
+export function saveLocal(storage,state){try{storage.setItem(SAVE_KEY,serializeState(state));return true;}catch{return false;}}

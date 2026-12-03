@@ -1,0 +1,28 @@
+import {plantCrop,harvestCrop} from './FarmingSystem.js';
+import {TOOL_RULES,SKILL_NAMES,MAX_SKILL_LEVEL} from '../config/tools.js';
+import {tileAt} from './WorldSystem.js';
+import {hasEnergy,spendEnergy} from './EnergySystem.js';
+import {addItem} from './InventorySystem.js';
+import {gainSkill} from './SkillSystem.js';
+export function applyTool(state,tool,x,y){
+ const fail=message=>({ok:false,message});
+ const q=tileAt(state,x,y);
+ if(!q||!q.open)return fail('Территория закрыта или вне карты.');
+ if(q.landmark)return fail('Это особый объект.');
+ if(tool.startsWith('seed:'))return plantCrop(state,tool.slice(5),x,y);
+ if(tool==='seed')return plantCrop(state,'wheat',x,y);
+ if(tool==='harvest')return harvestCrop(state,x,y);
+ const r=TOOL_RULES[tool];if(!r||!state.tools.includes(tool))return fail('Выбери инструмент.');
+ let patch,message;
+ if(tool==='axe'){if(q.object?.type!=='tree')return fail('Топор нужен для дерева.');patch={object:null};message='+3 древесины';}
+ if(tool==='pickaxe'){if(q.object?.type!=='rock')return fail('Кирка нужна для камня.');patch={object:null};message='+3 камня';}
+ if(tool==='hoe'){if(q.object||q.terrain!=='grass'||q.crop||q.soil==='tilled')return fail('Мотыга нужна для свободной необработанной земли.');patch={soil:'tilled',watered:false,decoration:null};message='Земля вспахана';}
+ if(tool==='wateringCan'){if(q.object||q.soil!=='tilled'||q.watered)return fail('Нужна сухая вспаханная земля.');patch={watered:true};message='Грядка полита';}
+ if(!patch)return fail('Действие недоступно.');
+ if(!hasEnergy(state,r.energy))return fail('Не хватает энергии. Заверши день.');
+ const key=`${x},${y}`;state.tileOverrides[key]={...state.tileOverrides[key],...patch};spendEnergy(state,r.energy);
+ if(r.resource)addItem(state,r.resource,r.amount);
+ const xp=state.skills[r.skill].level>=MAX_SKILL_LEVEL?0:r.xp;
+ const leveled=gainSkill(state,r.skill,xp);
+ return {ok:true,message:`${message} · −${r.energy} ⚡ ${xp?`· +${xp} XP`:``}${leveled?` · ${SKILL_NAMES[r.skill]}: ур. ${state.skills[r.skill].level}!`:''}`};
+}
