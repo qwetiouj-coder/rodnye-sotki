@@ -41,7 +41,7 @@ function goToTile(s,tool=state.selectedTool){
  state.selectedTile=s;
  const adjacent=!!(s.object||tool);const action=()=>{
   if(s.landmark){if(s.landmark.id==='home')openHome();else openShipping();return;}
-  if(tool==='axe'){const checked=applyTool(state,tool,s.x,s.y,true);if(!checked.ok){status(checked.message);return;}status(checked.message);player.animate(tool,()=>{const result=applyTool(state,tool,s.x,s.y);if(result.ok){state.selectedTile=tileAt(state,s.x,s.y);commit();}status(result.message);});return;}
+  if(tool==='axe'||tool==='pickaxe'){const checked=applyTool(state,tool,s.x,s.y,true);if(!checked.ok){status(checked.message);return;}status(checked.message);player.animate(tool,()=>{const result=applyTool(state,tool,s.x,s.y);if(result.ok){state.selectedTile=tileAt(state,s.x,s.y);commit();}status(result.message);});return;}
   if(tool){const result=applyTool(state,tool,s.x,s.y);if(result.ok){player.animate(tool);state.selectedTile=tileAt(state,s.x,s.y);commit();}status(result.message);return;}
   if(s.crop){status(`${CROPS[s.crop.type].name} · ${s.crop.rotten?'сгнило':isRipe(s.crop)?'созрело':s.crop.growthDays+'/'+CROPS[s.crop.type].days+' дней'} · ${s.watered?'полито':'сухо'}`);return;}
   status(s.object?'Осмотр: '+(s.object.type==='tree'?'дерево':'камень'):`Фермер на клетке ${s.x}, ${s.y}`);
