@@ -30,6 +30,10 @@ jobs:
         run: |
           set -o pipefail
           BROWSER_REPORT=../reports python tests/browser_check.py 2>&1 | tee ../reports/browser.txt
+      - name: HUD and impact effects touch regression
+        run: |
+          set -o pipefail
+          if [ -f tests/hud_fx_browser.py ]; then BROWSER_REPORT=../reports python tests/hud_fx_browser.py 2>&1 | tee ../reports/hud-fx.txt; fi
       - name: Save preview HTML and PNG
         run: |
           mkdir -p ../preview
