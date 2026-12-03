@@ -285,11 +285,13 @@ with sync_playwright() as p:
         s.day=day;const calls=[];
         render(world.getContext('2d'),{x:768,y:768,w:1536,h:1536,zoom:1},s,false,{draw(ctx,id,x,y,w,h){if(id.startsWith('house_'))calls.push([id,x,y,w,h]);return true;}},null);
         if(calls.length!==1||calls[0][0]!==keys[i])return false;
-        const [id,x,y,w,h]=calls[0];const scale=256/80;
-        if([x-(512-8*scale),y-(310-87*scale),w-96*scale,h-96*scale].some(v=>Math.abs(v)>1e-6))return false;
-        for(let xx=8;xx<=11;xx++)for(let yy=3;yy<=4;yy++)if(tileAt(s,xx,yy).landmark?.id!=='home'||walkable(s,xx,yy))return false;
+        const [id,x,y,w,h]=calls[0];const scale=576/80;
+        if([x-(640-8*scale),y-(502-87*scale),w-96*scale,h-96*scale].some(v=>Math.abs(v)>1e-6))return false;
+        for(let xx=10;xx<=18;xx++)for(let yy=3;yy<=7;yy++)if(tileAt(s,xx,yy).landmark?.id!=='home'||walkable(s,xx,yy))return false;
       }
-      return true;
+      const calls=[];
+      render(world.getContext('2d'),{x:640,y:256,w:160,h:160,zoom:1},s,false,{draw(ctx,id,x,y,w,h){if(id.startsWith('house_'))calls.push(id);return true;}},null);
+      return calls.length===1;
     }""")
     print('ART-04A: four seasonal keys, shared base, distinct winter, alpha, fixed bounds and world render verified')
     # Exercise all four seasonal asset sets; this is temporary test state only.
@@ -304,7 +306,7 @@ with sync_playwright() as p:
         page.touchscreen.tap(*pos)
         page.wait_for_function("!player.pending && !player.moving")
     def new_day():
-        tap_tile(8,4);page.locator('#dayDialog').wait_for(state='visible');page.locator('#confirmDay').tap();assert page.evaluate('state.player.x===8 && state.player.y===5')
+        tap_tile(10,7);page.locator('#dayDialog').wait_for(state='visible');page.locator('#confirmDay').tap();assert page.evaluate('state.player.x===10 && state.player.y===8')
     # Real touch axe action in a temporary test fixture next to spawn.
     page.evaluate("""() => {
       state.tileOverrides['7,8']={object:{type:'tree',variant:1}};
@@ -440,7 +442,7 @@ with sync_playwright() as p:
         dev.screenshot(path=str(report/'dev-menu.png'))
         dev.once('dialog',lambda d:d.accept())
         dev.locator('#devClear').tap()
-        assert dev.evaluate("tileAt(state,8,4).landmark.id==='home' && tileAt(state,9,6).landmark.id==='shipping'")
+        assert dev.evaluate("tileAt(state,10,4).landmark.id==='home' && tileAt(state,9,6).landmark.id==='shipping'")
         dev.reload()
         assert dev.locator('#coins').inner_text()=='1100'
         dev.locator('#devBadge').tap()

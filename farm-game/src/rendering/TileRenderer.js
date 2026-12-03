@@ -2,6 +2,7 @@ import {drawPlayer} from './PlayerRenderer.js';
 import {CROPS} from '../config/crops.js';
 import {calendarAt} from '../systems/CalendarSystem.js';
 import {CONFIG} from '../config/game.js';
+import {LANDMARKS} from '../config/locations.js';
 import {tileAt} from '../systems/WorldSystem.js';
 const TREE_DRAW_SCALE=3; // 64×96 source, 192×288 world; fixed anchor (32,86).
 const palettes={spring:'#8eaf58',summer:'#829f4b',autumn:'#858474',winter:'#a3adb5'};
@@ -23,8 +24,9 @@ export function render(ctx,camera,state,grid,assets,player){const {w,h,zoom}=cam
   if(o.type==='tree')depth.push({y:py+38,x:px,draw:()=>sprite(ctx,assets,`tree_${season}_0${o.variant}`,px+32-32*TREE_DRAW_SCALE,py+38-86*TREE_DRAW_SCALE,64*TREE_DRAW_SCALE,96*TREE_DRAW_SCALE)});
   else if(o.type==='rock')depth.push({y:py+52,x:px,draw:()=>sprite(ctx,assets,`rock_0${o.variant}`,px,py,t,t)});
   else if(o.type==='shipping')depth.push({y:py+54,x:px,draw:()=>sprite(ctx,assets,'shipping_01',px,py,t,t)});
-  else if(o.type==='house'){const l=q.landmark;if(!l||q.x!==l.x+l.w-1||q.y!==l.y+l.h-1)continue;const bx=l.x*t,by=l.y*t,scale=l.w*t/80,base=by+l.h*t-10;depth.push({y:base,x:bx,draw:()=>sprite(ctx,assets,`house_${season}`,bx-8*scale,base-87*scale,96*scale,96*scale)});}
  }
+ // Large buildings must render even when their bottom-right tile is outside the viewport.
+ for(const l of LANDMARKS.filter(l=>l.type==='house')){const bx=l.x*t,by=l.y*t,scale=l.w*t/80,base=by+l.h*t-10;depth.push({y:base,x:bx,draw:()=>sprite(ctx,assets,`house_${season}`,bx-8*scale,base-87*scale,96*scale,96*scale)});}
  if(player)depth.push({y:player.y*t+40,x:player.x*t,draw:()=>drawPlayer(ctx,player,assets)});
  depth.sort((a,b)=>a.y-b.y||a.x-b.x);for(const q of depth)q.draw();
  const s=state.selectedTile;if(s){ctx.strokeStyle=s.open?'#fff0ad':'#ffb0a0';ctx.lineWidth=2/zoom;const x=s.x*t+3,y=s.y*t+3,r=t-6,n=12;ctx.beginPath();for(const [a,b,dx,dy] of [[x,y,1,1],[x+r,y,-1,1],[x,y+r,1,-1],[x+r,y+r,-1,-1]]){ctx.moveTo(a+dx*n,b);ctx.lineTo(a,b);ctx.lineTo(a,b+dy*n);}ctx.stroke();}
