@@ -16,7 +16,7 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 82
+    assert page.evaluate('assets.images.size') == 83
     assert page.evaluate("""() => {
       for (const season of ['spring','summer','autumn','winter']) {
         for (let i=1;i<=3;i++) {
@@ -185,6 +185,41 @@ with sync_playwright() as p:
       return tileAt(s,x,y).soil==='tilled'&&s.energy===98&&s.skills.farming.xp===2;
     }""")
     print('ART-03B: soil remains untouched until hoe impact; one reward verified')
+    assert page.evaluate("""() => {
+      const img=assets.images.get('watering_can_sheet');if(!img||img.width!==144||img.height!==256)return false;
+      const c=document.createElement('canvas');c.width=48;c.height=64;const g=c.getContext('2d');
+      const frames=new Set(),poses=[];
+      for(let y=0;y<4;y++)for(let x=0;x<3;x++){
+        g.clearRect(0,0,48,64);g.drawImage(img,x*48,y*64,48,64,0,0,48,64);
+        const a=g.getImageData(0,0,48,64).data;let count=0;
+        for(let j=0;j<64;j++)for(let i=0;i<48;i++){const alpha=a[(j*48+i)*4+3];if(alpha!==0&&alpha!==255)return false;if(alpha){if(i===0||i===47||j===0||j===63)return false;count++;}}
+        if(count<400||count>1200)return false;const pose=c.toDataURL();frames.add(pose);poses.push(pose);
+      }
+      if(frames.size<8)return false;for(let row=0;row<4;row++)if(poses[row*3+1]===poses[row*3]||poses[row*3+1]===poses[row*3+2])return false;
+      const draws=[],drops=[];
+      for(const d of ['down','left','right','up'])for(const actionTime of [.6,.3,.1])drawPlayer({drawImage(...a){draws.push(a.slice(1));},save(){},restore(){},fillRect(...a){drops.push(a);}},{x:2,y:3,direction:d,actionTool:'wateringCan',actionTime,moving:false},assets);
+      return drops.length===24&&draws.length===12&&draws.every((a,i)=>a.join(',')===[i%3*48,Math.floor(i/3)*64,48,64,112,134,96,128].join(','));
+    }""")
+    print('ART-03B: watering can sheet 12 poses and anchored directional playback verified')
+    assert page.evaluate("""() => {
+      const s=createState(),p=new PlayerSystem(s),x=7,y=7;
+      if(!applyTool(s,'hoe',x,y).ok||!applyTool(s,'wateringCan',x,y,true).ok)return false;
+      p.animate('wateringCan',()=>applyTool(s,'wateringCan',x,y));p.update(.31);
+      if(tileAt(s,x,y).watered||s.energy!==98)return false;
+      p.update(.02);p.update(1);
+      return tileAt(s,x,y).watered&&s.energy===97&&s.skills.watering.xp===2;
+    }""")
+    print('ART-03B: soil remains dry until watering phase; one reward verified')
+    assert page.evaluate("""() => {
+      for(const [d,dx,dy] of [['down',0,1],['left',-1,0],['right',1,0],['up',0,-1]]){
+        const p={direction:d,actionTime:.3},drops=[];
+        drawWaterSpray({save(){},restore(){},fillRect(x,y,w,h){drops.push([x,y,w,h]);}},p,160,232);
+        if(drops.length!==6||!drops.every(a=>a[2]===2&&a[3]===4))return false;
+        const tx=160+64*dx,ty=224+64*dy;
+        if(!drops.some(([x,y])=>Math.hypot(x-tx,y-ty)<22))return false;
+      }return true;
+    }""")
+    print('ART-03B: water particles reach adjacent tile in all directions')
     sheet=page.evaluate("""() => {
       const c=document.createElement('canvas');c.width=96;c.height=192;
       const ctx=c.getContext('2d');
@@ -253,10 +288,25 @@ with sync_playwright() as p:
     print('ART-03B: actual touch input, all three drawn hoe phases, one reward passed')
     page.locator('[data-tool=seed]').tap();page.locator('#seedList button').first.tap();tap_tile(7,7)
     assert page.locator('#seeds').inner_text()=='9'
+    page.evaluate("""() => {
+      window.wateringFramesSeen=[];window.waterDropsSeen=0;
+      const original=ctx.drawImage.bind(ctx),rect=ctx.fillRect.bind(ctx);
+      ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('watering_can_sheet'))window.wateringFramesSeen.push(a[1]);return original(...a);};
+      ctx.fillRect=(...a)=>{if(ctx.fillStyle==='#a7cbd4'||ctx.fillStyle==='#709fae')window.waterDropsSeen++;return rect(...a);};
+    }""")
     page.locator('[data-tool=wateringCan]').tap()
     for i in range(3):
         if i: page.locator('[data-tool=wateringCan]').tap()
-        tap_tile(7,7);new_day()
+        energy=page.evaluate('state.energy')
+        xp=page.evaluate('state.skills.watering.xp')
+        tap_tile(7,7)
+        page.wait_for_function("tileAt(state,7,7).watered && player.actionTime===0")
+        assert page.evaluate('state.energy')==energy-1
+        assert page.evaluate('state.skills.watering.xp')==xp+2
+        if not i:
+            assert page.evaluate("[0,48,96].every(x=>window.wateringFramesSeen.includes(x)) && window.waterDropsSeen>0")
+            print('ART-03B: actual touch watering, all three drawn phases, particles and one reward passed')
+        new_day()
     page.screenshot(path=str(report/'harvest.png'))
     page.locator('[data-tool=harvest]').tap();tap_tile(7,7)
     assert page.evaluate('state.inventory.wheat')==1
