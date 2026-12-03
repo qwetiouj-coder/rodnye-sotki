@@ -12,7 +12,7 @@ with sync_playwright() as p:
    initial=json.dumps(raw)
    shim='<script>const testStorage=new Map();if('+initial+')testStorage.set("farm-game-art02-preview-v053",'+initial+');Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
    page.set_content(html.replace('<head>','<head>'+shim))
-  load(page);page.wait_for_function('assets.images.size===106');assert not errors,errors
+  load(page);page.wait_for_function('assets.images.size===107');assert not errors,errors
   page.locator('#inventoryToggle').tap();assert page.locator('#activeSlots button').count()==6;assert page.locator('#inventoryList button').count()==24
   assert page.evaluate('document.querySelectorAll("#inventoryList img").length===0')
   assert page.evaluate('getComputedStyle(document.querySelector("#inventoryList")).gridTemplateColumns.split(" ").length===6')
@@ -44,7 +44,7 @@ with sync_playwright() as p:
   page.locator('#closeInventory').tap();assert page.locator('#hotbar [data-slot="1"]').get_attribute('data-item')=='axe'
   page.locator('#hotbar [data-slot="1"]').tap();assert page.evaluate('state.selectedTool')=='axe';assert page.locator('#actionIcon img').count()==1
   page.locator('#inventoryToggle').tap();touch_drag(slot(1).bounding_box(),slot(7).bounding_box());assert page.evaluate('state.selectedTool') is None
-  page.locator('#closeInventory').tap();raw=page.evaluate('localStorage.getItem(SAVE_KEY)');page.close();page=ctx.new_page();page.on('pageerror',lambda e: errors.append(str(e)));load(page,raw);page.wait_for_function('assets.images.size===106');assert page.evaluate('state.inventorySlots[7]')=='axe';assert page.evaluate('state.inventory.wheatSeed')==10
+  page.locator('#closeInventory').tap();raw=page.evaluate('localStorage.getItem(SAVE_KEY)');page.close();page=ctx.new_page();page.on('pageerror',lambda e: errors.append(str(e)));load(page,raw);page.wait_for_function('assets.images.size===107');assert page.evaluate('state.inventorySlots[7]')=='axe';assert page.evaluate('state.inventory.wheatSeed')==10
   page.locator('#inventoryToggle').tap();
   # Mouse drag and drop outside the dialog also use the same pointer handlers.
   a=slot(7).bounding_box();b=slot(8).bounding_box();page.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2);page.mouse.down();page.mouse.move(b['x']+b['width']/2,b['y']+b['height']/2,steps=6);page.mouse.up();assert slot(8).get_attribute('data-item')=='axe'
