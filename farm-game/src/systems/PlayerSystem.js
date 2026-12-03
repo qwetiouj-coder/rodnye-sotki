@@ -1,6 +1,11 @@
 import {tileAt} from './WorldSystem.js';
 import {CONFIG} from '../config/game.js';
 export function walkable(state,x,y){const q=tileAt(state,x,y);return !!q?.open&&!q.object;}
+const STEP_DIRECTIONS=Object.freeze({up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]});
+export function facingTile(state,direction){
+ const d=STEP_DIRECTIONS[direction];if(!d)return null;
+ return tileAt(state,state.player.x+d[0],state.player.y+d[1]);
+}
 export function findPath(state,start,target,adjacent=false){
  const steps=[[0,1],[1,0],[0,-1],[-1,0]],key=(x,y)=>`${x},${y}`;
  if(!walkable(state,start.x,start.y)||!tileAt(state,target.x,target.y)?.open)return null;
@@ -12,6 +17,13 @@ export class PlayerSystem{
  constructor(state){this.reset(state);}
  reset(state){this.state=state;this.path=[];this.pending=null;this.x=state.player.x;this.y=state.player.y;this.direction='down';this.phase=0;this.progress=0;this.actionTime=0;this.actionTool=null;this.actionImpact=null;}
  cancel(){this.path=[];this.pending=null;this.progress=0;this.x=this.state.player.x;this.y=this.state.player.y;this.actionTime=0;this.actionTool=null;this.actionImpact=null;}
+ // Direct movement never searches for a route or executes an action.
+ step(direction){
+  if(this.moving||this.actionTime>0||this.pending||!STEP_DIRECTIONS[direction])return false;
+  this.direction=direction;const q=facingTile(this.state,direction);
+  if(!q||!walkable(this.state,q.x,q.y))return false;
+  this.path=[{x:q.x,y:q.y}];this.progress=0;return true;
+ }
  go(target,adjacent,onArrival){this.cancel();const path=findPath(this.state,this.state.player,target,adjacent);if(path===null)return false;this.path=path;this.pending={target,onArrival,adjacent};if(!path.length)this.arrive();return true;}
  arrive(){const pending=this.pending;this.pending=null;if(!pending)return;if(pending.adjacent){const dx=pending.target.x-this.x,dy=pending.target.y-this.y;this.direction=dx>0?'right':dx<0?'left':dy<0?'up':'down';}pending.onArrival?.();}
  animate(tool,onImpact=null){this.actionTool=tool;this.actionTime=(tool==='axe'||tool==='pickaxe'||tool==='hoe'||tool==='wateringCan'||tool==='harvest')?.72:.28;this.actionImpact=onImpact;}
