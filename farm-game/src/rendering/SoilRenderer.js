@@ -61,10 +61,60 @@ export function soilTexture(image,mask,variant){
  }
  ctx.putImageData(out,0,0);entry.variants.set(key,canvas);return canvas;
 }
+
+// Nine painted positions, row-major NW/N/NE/W/C/E/SW/S/SE.
+// Opposite exposed sides use the center on that axis plus the existing contour.
+export function soilAtlasRole(mask){
+ const n=!!(mask&1),e=!!(mask&2),s=!!(mask&4),w=!!(mask&8);
+ const col=w===e?1:w?2:0,row=n===s?1:n?2:0;
+ return row*3+col;
+}
+const soilAtlasCache=new WeakMap();
+function soilAtlasEntry(image){
+ let entry=soilAtlasCache.get(image);if(entry)return entry;
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=96;
+ const g=canvas.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(image,0,0,96,96);
+ const pixels=g.getImageData(0,0,96,96).data,tiles=[];
+ // Fill transparent source texels from the nearest painted texel in that role.
+ // The stable contour mask decides final visibility, including narrow and L-shaped beds.
+ for(let role=0;role<9;role++){
+  const ox=role%3*32,oy=Math.floor(role/3)*32,painted=[],tile=new Uint8ClampedArray(32*32*4);
+  for(let y=0;y<32;y++)for(let x=0;x<32;x++){const i=((oy+y)*96+ox+x)*4;if(pixels[i+3])painted.push([x,y,i]);}
+  for(let y=0;y<32;y++)for(let x=0;x<32;x++){
+   let i=((oy+y)*96+ox+x)*4;
+   if(!pixels[i+3]){let best=Infinity;for(const [sx,sy,j] of painted){const d=(sx-x)**2+(sy-y)**2;if(d<best){best=d;i=j;}}}
+   tile.set(pixels.subarray(i,i+4),(y*32+x)*4);
+  }
+  tiles.push(tile);
+ }
+ entry={tiles,variants:new Map()};soilAtlasCache.set(image,entry);return entry;
+}
+export function soilAtlasTexture(image,mask,variant){
+ const entry=soilAtlasEntry(image),key=(mask&255)*4+(variant&3);
+ if(entry.variants.has(key))return entry.variants.get(key);
+ const tile=entry.tiles[soilAtlasRole(mask)],center=entry.tiles[4];
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
+ const ctx=canvas.getContext('2d'),out=ctx.createImageData(32,32);
+ for(let y=0;y<32;y++)for(let x=0;x<32;x++){
+  if(!soilContainsPixel(mask,variant&3,x,y))continue;
+  const i=(y*32+x)*4;
+  const hx=((mask&8)&&x===0)||((mask&2)&&x===31);
+  const hy=((mask&1)&&y===0)||((mask&4)&&y===31);
+  // A shared painted seam texel matches across joined tiles, even if roles differ.
+  // Endpoints at corners are canonical, avoiding a contrasting square border.
+  const sx=hx?16:x,sy=hy?16:y;
+  const src=hx||hy?center:tile,j=(sy*32+sx)*4;
+  out.data[i]=src[j];out.data[i+1]=src[j+1];out.data[i+2]=src[j+2];out.data[i+3]=255;
+ }
+ ctx.putImageData(out,0,0);entry.variants.set(key,canvas);return canvas;
+}
+
 export function drawSoilTile(ctx,assets,state,q,px,py,t){
+ const atlas=assets.images?.get(q.watered?'soil_chernozem_wet':'soil_chernozem_dry');
+ const mask=soilNeighborMask(state,q.x,q.y);
+ if(atlas){ctx.drawImage(soilAtlasTexture(atlas,mask,q.variant&3),px,py,t,t);return;}
  const id=q.watered?'soil_wet':'soil_dry',img=assets.images?.get(id);
  // During loading or in a non-image rendering probe use the existing fallback.
  if(!img){assets.draw(ctx,id,px,py,t,t);return;}
- const mask=soilNeighborMask(state,q.x,q.y);
  ctx.drawImage(soilTexture(img,mask,q.variant&3),px,py,t,t);
 }

@@ -16,7 +16,7 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 86
+    assert page.evaluate('assets.images.size') == 88
     assert page.evaluate("""() => {
       for (const season of ['spring','summer','autumn','winter']) {
         for (let i=1;i<=3;i++) {
@@ -349,6 +349,35 @@ with sync_playwright() as p:
     }""")
     (report/'soil-autotile.png').write_bytes(base64.b64decode(page.evaluate('window.soilPreview').split(',')[1]))
     print('ART-05: original soil pixels, irregular outlines, joined dry/wet edges, inner corners, cached rendering and map comparison verified')
+    # ART-05B: nine actual painted chernozem positions, dry and wet.
+    assert page.evaluate("""() => {
+      const dry=assets.images.get('soil_chernozem_dry'),wet=assets.images.get('soil_chernozem_wet');
+      if(!dry||!wet||dry.width!==96||dry.height!==96||wet.width!==96||wet.height!==96)return false;
+      const masks=[6,14,12,7,15,13,3,11,9],samples=new Set();
+      const p=(c,x,y)=>Array.from(c.getContext('2d').getImageData(x,y,1,1).data);
+      for(const m of masks){
+        const d=soilAtlasTexture(dry,m,0),w=soilAtlasTexture(wet,m,0);
+        if(soilAtlasTexture(dry,m,0)!==d)return false;
+        samples.add(d.toDataURL());
+        const a=d.getContext('2d').getImageData(0,0,32,32).data,b=w.getContext('2d').getImageData(0,0,32,32).data;
+        let sd=0,sw=0;for(let i=0;i<a.length;i+=4){if(a[i+3]!==b[i+3]||a[i+3]!==0&&a[i+3]!==255)return false;if(a[i+3]){sd+=a[i]+a[i+1]+a[i+2];sw+=b[i]+b[i+1]+b[i+2];}}
+        if(sw>=sd)return false;
+      }
+      if(samples.size!==9)return false;
+      for(let y=4;y<28;y++)if(p(soilAtlasTexture(dry,2,0),31,y).join()!==p(soilAtlasTexture(dry,8,1),0,y).join())return false;
+      for(let x=4;x<28;x++)if(p(soilAtlasTexture(dry,4,2),x,31).join()!==p(soilAtlasTexture(dry,1,3),x,0).join())return false;
+      if(p(soilAtlasTexture(dry,0,0),0,0)[3]||!p(soilAtlasTexture(dry,0,0),16,16)[3])return false;
+      if(p(soilAtlasTexture(dry,6,0),31,31)[3]||!p(soilAtlasTexture(dry,38,0),31,31)[3])return false;
+      const s=createState();for(const [x,y] of [[5,7],[7,7],[8,7],[7,8],[8,8],[9,8],[10,8],[7,9],[8,9],[9,9]])if(!applyTool(s,'hoe',x,y).ok)return false;
+      applyTool(s,'wateringCan',8,8);applyTool(s,'wateringCan',9,9);
+      const c=document.createElement('canvas');c.width=640;c.height=480;const g=c.getContext('2d'),drawn=[];
+      const original=g.drawImage.bind(g);g.drawImage=(img,...args)=>{if(img instanceof HTMLCanvasElement&&img.width===32&&img.height===32)drawn.push(img);return original(img,...args);};
+      render(g,{x:8*64,y:8*64,w:640,h:480,zoom:1},s,false,assets,null);
+      if(drawn.length!==10||!drawn.includes(soilAtlasTexture(wet,soilNeighborMask(s,8,8),tileAt(s,8,8).variant&3)))return false;
+      window.chernozemPreview=c.toDataURL();return true;
+    }""")
+    (report/'chernozem-autotile.png').write_bytes(base64.b64decode(page.evaluate('window.chernozemPreview').split(',')[1]))
+    print('ART-05B: nine painted positions, wet/dry, shared seams, isolated and concave contours and actual map verified')
     # Exercise all four seasonal asset sets; this is temporary test state only.
     for day in (29,57,85,1):
         page.evaluate('(day)=>{state.day=day;updateHUD()}',day)

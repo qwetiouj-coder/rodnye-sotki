@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createState} from '../src/core/GameState.js';
 import {applyTool} from '../src/systems/ToolSystem.js';
 import {serializeState,deserializeState} from '../src/systems/SaveSystem.js';
-import {soilNeighborMask,soilContainsPixel} from '../src/rendering/SoilRenderer.js';
+import {soilNeighborMask,soilContainsPixel,soilAtlasRole} from '../src/rendering/SoilRenderer.js';
 test('isolated soil has irregular exposed edges and solid center in all variants',()=>{
  const shapes=new Set();
  for(let v=0;v<4;v++){
@@ -33,3 +33,5 @@ test('soil neighborhoods react to hoe and keep same contour when watered or relo
  assert.equal(soilNeighborMask(s,8,8),38);assert.equal(serializeState(s),saved);
  assert.equal(soilNeighborMask(deserializeState(saved),8,8),38);
 });
+
+test('nine painted soil positions selected correctly; strips and singleton use center on missing axis',()=>{assert.deepEqual([6,14,12,7,15,13,3,11,9].map(soilAtlasRole),[0,1,2,3,4,5,6,7,8]);assert.equal(soilAtlasRole(0),4);assert.equal(soilAtlasRole(10),4);assert.equal(soilAtlasRole(5),4);for(let m=0;m<256;m++)assert.equal(soilAtlasRole(m),soilAtlasRole(m&15));});
