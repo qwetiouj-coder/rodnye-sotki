@@ -2,20 +2,48 @@ import {HOME_ROOM,HOME_INSIDE_DOOR,HOME_BED,HOME_STOVE} from '../config/location
 import {CONFIG} from '../config/game.js';
 import {drawPlayer} from './PlayerRenderer.js';
 import {homeAction} from '../systems/HomeSystem.js';
-// Stage 2: bed and stove, depth-sorted with the farmer.
+// Independent 32px wall and trim cells; furniture visual height is independent of collision.
+const HOME_RUG={x:1,y:1,w:2,h:2};
+const HOME_ART='home_interior_atlas';
+const HOME_WALL=[[0,1,3,2],[4,5,7,6],[8,9,11,10]];
+function homeArtCell(ctx,atlas,id,x,y,t){
+ if(atlas)ctx.drawImage(atlas,(id%6)*32,Math.floor(id/6)*32,32,32,x*t,y*t,t,t);
+}
+function homeWalls(ctx,atlas,t){
+ for(let r=0;r<3;r++)for(let x=0;x<HOME_ROOM.w;x++){
+  const part=x===0?0:x===HOME_ROOM.w-1?3:(x+r)%2?1:2;
+  homeArtCell(ctx,atlas,HOME_WALL[r][part],x,r-3,t);
+ }
+}
+function homeTrim(ctx,atlas,t){
+ const last=HOME_ROOM.h-1,right=HOME_ROOM.w-1,door=HOME_INSIDE_DOOR.x;
+ for(let y=0;y<last;y++){
+  homeArtCell(ctx,atlas,y===0?15:12,0,y,t);
+  homeArtCell(ctx,atlas,y===0?16:13,right,y,t);
+ }
+ for(let x=0;x<HOME_ROOM.w;x++){
+  const id=x===0?17:x===right?18:x===door?22:x===door-1?20:x===door+1?19:14;
+  homeArtCell(ctx,atlas,id,x,last,t);
+ }
+}
 export function renderHomeRoom(ctx,camera,state,grid,assets,player){
  const {w,h,zoom}=camera,t=CONFIG.tile,left=camera.x-w/2/zoom,top=camera.y-h/2/zoom;
  ctx.fillStyle='#24201d';ctx.fillRect(0,0,w,h);ctx.save();ctx.imageSmoothingEnabled=false;
  const transform=ctx.getTransform();ctx.translate(Math.round(-left*zoom*transform.a)/transform.a,Math.round(-top*zoom*transform.d)/transform.d);ctx.scale(zoom,zoom);
- const floor=assets.images?.get('wood_floor_01');
- // Repeat the full 3x3 authored texture, not the same 32px cell.
+ const floor=assets.images?.get('wood_floor_01'),atlas=assets.images?.get(HOME_ART);
  for(let y=0;y<HOME_ROOM.h;y++)for(let x=0;x<HOME_ROOM.w;x++){
   if(floor)ctx.drawImage(floor,(x%3)*32,(y%3)*32,32,32,x*t,y*t,t,t);
   if(grid){ctx.strokeStyle='#30251f55';ctx.lineWidth=1/zoom;ctx.strokeRect(x*t,y*t,t,t);}
  }
- const furniture=[HOME_BED,HOME_STOVE].map(p=>({depth:(p.y+p.h)*t,draw:()=>assets.draw(ctx,p.sprite,p.x*t,p.y*t,p.w*t,p.h*t)}));
+ homeWalls(ctx,atlas,t);
+ if(atlas)ctx.drawImage(atlas,64,128,64,64,HOME_RUG.x*t,HOME_RUG.y*t,HOME_RUG.w*t,HOME_RUG.h*t);
+ const furniture=[
+  {depth:(HOME_BED.y+HOME_BED.h)*t,draw:()=>assets.draw(ctx,HOME_BED.sprite,HOME_BED.x*t,HOME_BED.y*t,HOME_BED.w*t,HOME_BED.h*t)},
+  {depth:(HOME_STOVE.y+HOME_STOVE.h)*t,draw:()=>atlas?ctx.drawImage(atlas,0,128,64,128,HOME_STOVE.x*t,(HOME_STOVE.y+HOME_STOVE.h-4)*t,HOME_STOVE.w*t,4*t):assets.draw(ctx,HOME_STOVE.sprite,HOME_STOVE.x*t,HOME_STOVE.y*t,HOME_STOVE.w*t,HOME_STOVE.h*t)}
+ ];
  if(player)furniture.push({depth:player.y*t+40,draw:()=>drawPlayer(ctx,player,assets)});
  furniture.sort((a,b)=>a.depth-b.depth);for(const item of furniture)item.draw();
+ homeTrim(ctx,atlas,t);
  const a=player&&homeAction(state,player.aim||player.direction);
  if(a==='exit'||a==='sleep'){const p=a==='exit'?HOME_INSIDE_DOOR:HOME_BED;ctx.strokeStyle='#fff0ad';ctx.lineWidth=2/zoom;ctx.strokeRect(p.x*t+2,p.y*t+2,(p.w||1)*t-4,(p.h||1)*t-4);}
  ctx.restore();return HOME_ROOM.w*HOME_ROOM.h;

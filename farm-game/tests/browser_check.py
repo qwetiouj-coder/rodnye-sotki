@@ -548,11 +548,12 @@ with sync_playwright() as p:
       g.drawImage=(im,...args)=>{calls.push([im,...args]);return draw(im,...args);};
       const count=render(g,{x:160,y:96,w:1280,h:720,zoom:.95},state,false,assets,player);
       const tiles=calls.filter(a=>a[0]===img);
-      return count===15&&tiles.length===15&&tiles.every(a=>a[3]===32&&a[4]===32&&a[7]===64&&a[8]===64)&&calls.length===18&&calls.some(a=>a[0]===assets.images.get('bed_01')&&a.slice(1).join(',')==='0,0,64,128')&&calls.some(a=>a[0]===assets.images.get('stove_01')&&a.slice(1).join(',')==='192,0,128,64');
+      return count===15&&tiles.length===15&&tiles.every(a=>a[3]===32&&a[4]===32&&a[7]===64&&a[8]===64)&&calls.filter(a=>a[0]===assets.images.get('home_interior_atlas')).length===26&&calls.some(a=>a[0]===assets.images.get('bed_01')&&a.slice(1).join(',')==='0,0,64,128')&&calls.some(a=>a[0]===assets.images.get('home_interior_atlas')&&a.slice(1).join(',')==='0,128,64,128,192,-192,128,256');
     }""")
     assert page.evaluate("assets.images.get('bed_01').width===32 && assets.images.get('bed_01').height===64 && !walkable(state,0,0) && !walkable(state,0,1) && walkable(state,1,1)")
     assert page.evaluate("assets.images.get('stove_01').width===64 && assets.images.get('stove_01').height===32 && [3,4].every(x=>!walkable(state,x,0)&&walkable(state,x,1))")
-    page.screenshot(path=str(report/'home-room-stove.png'))
+    assert page.evaluate("assets.images.get('home_interior_atlas').width===192 && assets.images.get('home_interior_atlas').height===256 && [1,2].every(x=>[1,2].every(y=>walkable(state,x,y))) && camera.bounds.minY===-3")
+    page.screenshot(path=str(report/'home-room-interior.png'))
     stick_move('upRight',140)
     assert page.evaluate("state.activeLocation==='home' && player.x>2 && player.y<2 && canOccupy(state,player.x,player.y)")
     assert page.evaluate("JSON.stringify(deserializeState(testStorage.get(SAVE_KEY)).player)===JSON.stringify(state.player) && deserializeState(testStorage.get(SAVE_KEY)).activeLocation==='home'")
