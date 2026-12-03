@@ -1,11 +1,12 @@
 from pathlib import Path
 import json
+import base64
 import os
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as p:
-    browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
-    page=browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=1)
+    browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None,headless=True,args=['--no-sandbox'])
+    page=browser.new_page(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,device_scale_factor=1)
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     version=json.loads(Path('package.json').read_text())['version']
@@ -15,34 +16,583 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') > 0
+    assert page.evaluate('assets.images.size') == 90
+    assert page.evaluate("""() => {
+      for (const season of ['spring','summer','autumn','winter']) {
+        for (let i=1;i<=3;i++) {
+          const image=assets.images.get('tree_'+season+'_0'+i);
+          if(!image || image.width!==64 || image.height!==96)return false;
+          const c=document.createElement('canvas');c.width=64;c.height=96;
+          const ctx=c.getContext('2d');ctx.drawImage(image,0,0);
+          const pixels=ctx.getImageData(0,0,64,96).data;
+          const alpha=(x,y)=>pixels[(y*64+x)*4+3];
+          for(let x=0;x<64;x++)if(alpha(x,0)||alpha(x,95))return false;
+          for(let y=0;y<96;y++)if(alpha(0,y)||alpha(63,y))return false;
+          if(!alpha(32,86) && !alpha(31,85) && !alpha(33,85))return false;
+          for(let k=3;k<pixels.length;k+=4)if(pixels[k]!==0&&pixels[k]!==255)return false;
+        }
+      }return true;
+    }""")
+    print('ART-02: 12 tree textures, dimensions, alpha and anchors verified')
+    assert page.evaluate("""() => {
+      const expected=[[8,19,23,27],[6,13,27,27],[2,7,30,27]];
+      for(let i=1;i<=3;i++){
+        const image=assets.images.get('rock_0'+i);
+        if(!image || image.width!==32 || image.height!==32)return false;
+        const c=document.createElement('canvas');c.width=32;c.height=32;
+        const ctx=c.getContext('2d');ctx.drawImage(image,0,0);
+        const pixels=ctx.getImageData(0,0,32,32).data;
+        const alpha=(x,y)=>pixels[(y*32+x)*4+3];
+        let minX=32,minY=32,maxX=0,maxY=0;
+        for(let y=0;y<32;y++)for(let x=0;x<32;x++){
+          const a=alpha(x,y);
+          if(a!==0&&a!==255)return false;
+          if(a){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x+1);maxY=Math.max(maxY,y+1);}
+        }
+        if(JSON.stringify([minX,minY,maxX,maxY])!==JSON.stringify(expected[i-1])||!alpha(16,26))return false;
+      }
+      return true;
+    }""")
+    print('ART-02B: 3 rock textures, transparent borders, relative sizes and anchors verified')
+    assert page.evaluate("""() => {
+      for(const season of ['spring','summer','autumn','winter']){
+        for(let i=1;i<=4;i++){
+          const image=assets.images.get('decor_'+season+'_0'+i);
+          if(!image || image.width!==32 || image.height!==32)return false;
+          const c=document.createElement('canvas');c.width=32;c.height=32;
+          const ctx=c.getContext('2d');ctx.drawImage(image,0,0);
+          const pixels=ctx.getImageData(0,0,32,32).data;
+          let minX=32,minY=32,maxX=0,maxY=0,count=0;
+          const colors=new Set();
+          for(let y=0;y<32;y++)for(let x=0;x<32;x++){
+            const k=(y*32+x)*4,a=pixels[k+3];
+            if(a!==0&&a!==255)return false;
+            if(a){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x+1);maxY=Math.max(maxY,y+1);count++;colors.add(pixels[k]*65536+pixels[k+1]*256+pixels[k+2]);}
+          }
+          if(minX<8||maxX>24||minY<13||maxY!==26||count<20||colors.size>15)return false;
+        }
+      }
+      return true;
+    }""")
+    print('ART-02C: 16 seasonal decorations, dimensions, transparency, bounds and palette verified')
+    assert page.evaluate("""() => {
+      const c=document.createElement('canvas');c.width=32;c.height=48;
+      const ctx=c.getContext('2d');
+      for(const d of ['down','left','right','up']){
+        const frames=[];
+        for(let i=0;i<3;i++){
+          const img=assets.images.get('player_'+d+'_'+i);
+          if(!img||img.width!==32||img.height!==48)return false;
+          ctx.clearRect(0,0,32,48);ctx.drawImage(img,0,0);
+          const pixels=ctx.getImageData(0,0,32,48).data;
+          let top=48,bottom=0,minX=32,maxX=0;
+          for(let y=0;y<48;y++)for(let x=0;x<32;x++){
+            const a=pixels[(y*32+x)*4+3];
+            if(a!==0&&a!==255)return false;
+            if(a){top=Math.min(top,y);bottom=Math.max(bottom,y);minX=Math.min(minX,x);maxX=Math.max(maxX,x);}
+          }
+          if(top!==7||bottom!==42||minX<4||maxX>27)return false;
+          frames.push(Array.from(pixels));
+        }
+        if(JSON.stringify(frames[1])===JSON.stringify(frames[2]))return false;
+        for(let i=1;i<3;i++)if(JSON.stringify(frames[0].slice(0,22*32*4))!==JSON.stringify(frames[i].slice(0,22*32*4)))return false;
+        const seen=[];
+        const fake={draw(ctx,id,x,y,w,h){seen.push([id,x,y,w,h]);return true;}};
+        for(let k=0;k<4;k++)drawPlayer(ctx,{x:2,y:3,direction:d,phase:(k+.25)*Math.PI,moving:true,actionTime:0},fake);
+        drawPlayer(ctx,{x:2,y:3,direction:d,phase:0,moving:false,actionTime:0},fake);
+        if(seen.map(a=>a[0]).join(',')!==[1,0,2,0,0].map(i=>'player_'+d+'_'+i).join(','))return false;
+        if(!seen.every(a=>a[1]===128&&a[2]===148&&a[3]===64&&a[4]===96))return false;
+      }
+      return true;
+    }""")
+    print('ART-03A: 12 farmer frames, stable head and feet, 4 directional walk cycles verified')
+    assert page.evaluate("""() => {
+      const img=assets.images.get('axe_sheet');if(!img||img.width!==144||img.height!==256)return false;
+      const c=document.createElement('canvas');c.width=48;c.height=64;const g=c.getContext('2d');
+      const frames=new Set();
+      for(let y=0;y<4;y++)for(let x=0;x<3;x++){
+        g.clearRect(0,0,48,64);g.drawImage(img,x*48,y*64,48,64,0,0,48,64);
+        const a=g.getImageData(0,0,48,64).data;let count=0;
+        for(let j=0;j<64;j++)for(let i=0;i<48;i++){const alpha=a[(j*48+i)*4+3];if(alpha!==0&&alpha!==255)return false;if(alpha){if(i===0||i===47||j===0||j===63)return false;count++;}}
+        if(count<400||count>1200)return false;frames.add(c.toDataURL());
+      }
+      if(frames.size!==12)return false;
+      const draws=[];
+      for(const d of ['down','left','right','up'])for(const actionTime of [.6,.3,.1])drawPlayer({drawImage(...a){draws.push(a.slice(1));}},{x:2,y:3,direction:d,actionTool:'axe',actionTime,moving:false},assets);
+      return draws.length===12&&draws.every((a,i)=>a.join(',')===[i%3*48,Math.floor(i/3)*64,48,64,112,134,96,128].join(','));
+    }""")
+    print('ART-03B: axe sheet 12 poses and anchored directional playback verified')
+    assert page.evaluate("""() => {
+      const s=createState(),p=new PlayerSystem(s);
+      let target;
+      for(let y=0;y<24&&!target;y++)for(let x=0;x<24;x++)if(tileAt(s,x,y).object?.type==='tree'){target={x,y};break;}
+      if(!target||!applyTool(s,'axe',target.x,target.y,true).ok)return false;
+      p.animate('axe',()=>applyTool(s,'axe',target.x,target.y));p.update(.31);
+      if(!tileAt(s,target.x,target.y).object||s.energy!==100)return false;
+      p.update(.02);p.update(1);
+      return !tileAt(s,target.x,target.y).object&&s.energy===95&&s.inventory.wood===3;
+    }""")
+    print('ART-03B: tree remains until axe impact; one reward verified')
+    assert page.evaluate("""() => {
+      const img=assets.images.get('pickaxe_sheet');if(!img||img.width!==144||img.height!==256)return false;
+      const c=document.createElement('canvas');c.width=48;c.height=64;const g=c.getContext('2d');
+      const frames=new Set();
+      for(let y=0;y<4;y++)for(let x=0;x<3;x++){
+        g.clearRect(0,0,48,64);g.drawImage(img,x*48,y*64,48,64,0,0,48,64);
+        const a=g.getImageData(0,0,48,64).data;let count=0;
+        for(let j=0;j<64;j++)for(let i=0;i<48;i++){const alpha=a[(j*48+i)*4+3];if(alpha!==0&&alpha!==255)return false;if(alpha){if(i===0||i===47||j===0||j===63)return false;count++;}}
+        if(count<400||count>1200)return false;frames.add(c.toDataURL());
+      }
+      if(frames.size!==12)return false;
+      const draws=[];
+      for(const d of ['down','left','right','up'])for(const actionTime of [.6,.3,.1])drawPlayer({drawImage(...a){draws.push(a.slice(1));}},{x:2,y:3,direction:d,actionTool:'pickaxe',actionTime,moving:false},assets);
+      return draws.length===12&&draws.every((a,i)=>a.join(',')===[i%3*48,Math.floor(i/3)*64,48,64,112,134,96,128].join(','));
+    }""")
+    print('ART-03B: pickaxe sheet 12 poses and anchored directional playback verified')
+    assert page.evaluate("""() => {
+      const s=createState(),p=new PlayerSystem(s);
+      let target;
+      for(let y=0;y<24&&!target;y++)for(let x=0;x<24;x++)if(tileAt(s,x,y).object?.type==='rock'){target={x,y};break;}
+      if(!target||!applyTool(s,'pickaxe',target.x,target.y,true).ok)return false;
+      p.animate('pickaxe',()=>applyTool(s,'pickaxe',target.x,target.y));p.update(.31);
+      if(!tileAt(s,target.x,target.y).object||s.energy!==100)return false;
+      p.update(.02);p.update(1);
+      return !tileAt(s,target.x,target.y).object&&s.energy===95&&s.inventory.stone===3;
+    }""")
+    print('ART-03B: rock remains until pickaxe impact; one reward verified')
+    assert page.evaluate("""() => {
+      const img=assets.images.get('hoe_sheet');if(!img||img.width!==144||img.height!==256)return false;
+      const c=document.createElement('canvas');c.width=48;c.height=64;const g=c.getContext('2d');
+      const frames=new Set();
+      for(let y=0;y<4;y++)for(let x=0;x<3;x++){
+        g.clearRect(0,0,48,64);g.drawImage(img,x*48,y*64,48,64,0,0,48,64);
+        const a=g.getImageData(0,0,48,64).data;let count=0;
+        for(let j=0;j<64;j++)for(let i=0;i<48;i++){const alpha=a[(j*48+i)*4+3];if(alpha!==0&&alpha!==255)return false;if(alpha){if(i===0||i===47||j===0||j===63)return false;count++;}}
+        if(count<400||count>1200)return false;frames.add(c.toDataURL());
+      }
+      if(frames.size!==12)return false;
+      const draws=[];
+      for(const d of ['down','left','right','up'])for(const actionTime of [.6,.3,.1])drawPlayer({drawImage(...a){draws.push(a.slice(1));}},{x:2,y:3,direction:d,actionTool:'hoe',actionTime,moving:false},assets);
+      return draws.length===12&&draws.every((a,i)=>a.join(',')===[i%3*48,Math.floor(i/3)*64,48,64,112,134,96,128].join(','));
+    }""")
+    print('ART-03B: hoe sheet 12 poses and anchored directional playback verified')
+    assert page.evaluate("""() => {
+      const s=createState(),p=new PlayerSystem(s),x=9,y=11;
+      if(!applyTool(s,'hoe',x,y,true).ok)return false;
+      p.animate('hoe',()=>applyTool(s,'hoe',x,y));p.update(.31);
+      if(tileAt(s,x,y).soil==='tilled'||s.energy!==100)return false;
+      p.update(.02);p.update(1);
+      return tileAt(s,x,y).soil==='tilled'&&s.energy===98&&s.skills.farming.xp===2;
+    }""")
+    print('ART-03B: soil remains untouched until hoe impact; one reward verified')
+    assert page.evaluate("""() => {
+      const img=assets.images.get('watering_can_sheet');if(!img||img.width!==144||img.height!==256)return false;
+      const c=document.createElement('canvas');c.width=48;c.height=64;const g=c.getContext('2d');
+      const frames=new Set(),poses=[];
+      for(let y=0;y<4;y++)for(let x=0;x<3;x++){
+        g.clearRect(0,0,48,64);g.drawImage(img,x*48,y*64,48,64,0,0,48,64);
+        const a=g.getImageData(0,0,48,64).data;let count=0;
+        for(let j=0;j<64;j++)for(let i=0;i<48;i++){const alpha=a[(j*48+i)*4+3];if(alpha!==0&&alpha!==255)return false;if(alpha){if(i===0||i===47||j===0||j===63)return false;count++;}}
+        if(count<400||count>1200)return false;const pose=c.toDataURL();frames.add(pose);poses.push(pose);
+      }
+      if(frames.size<8)return false;for(let row=0;row<4;row++)if(poses[row*3+1]===poses[row*3]||poses[row*3+1]===poses[row*3+2])return false;
+      const draws=[],drops=[];
+      for(const d of ['down','left','right','up'])for(const actionTime of [.6,.3,.1])drawPlayer({drawImage(...a){draws.push(a.slice(1));},save(){},restore(){},fillRect(...a){drops.push(a);}},{x:2,y:3,direction:d,actionTool:'wateringCan',actionTime,moving:false},assets);
+      return drops.length===24&&draws.length===12&&draws.every((a,i)=>a.join(',')===[i%3*48,Math.floor(i/3)*64,48,64,112,134,96,128].join(','));
+    }""")
+    print('ART-03B: watering can sheet 12 poses and anchored directional playback verified')
+    assert page.evaluate("""() => {
+      const s=createState(),p=new PlayerSystem(s),x=9,y=11;
+      if(!applyTool(s,'hoe',x,y).ok||!applyTool(s,'wateringCan',x,y,true).ok)return false;
+      p.animate('wateringCan',()=>applyTool(s,'wateringCan',x,y));p.update(.31);
+      if(tileAt(s,x,y).watered||s.energy!==98)return false;
+      p.update(.02);p.update(1);
+      return tileAt(s,x,y).watered&&s.energy===97&&s.skills.watering.xp===2;
+    }""")
+    print('ART-03B: soil remains dry until watering phase; one reward verified')
+    assert page.evaluate("""() => {
+      for(const [d,dx,dy] of [['down',0,1],['left',-1,0],['right',1,0],['up',0,-1]]){
+        const p={direction:d,actionTime:.3},drops=[];
+        drawWaterSpray({save(){},restore(){},fillRect(x,y,w,h){drops.push([x,y,w,h]);}},p,160,232);
+        if(drops.length!==6||!drops.every(a=>a[2]===2&&a[3]===4))return false;
+        const tx=160+64*dx,ty=224+64*dy;
+        if(!drops.some(([x,y])=>Math.hypot(x-tx,y-ty)<22))return false;
+      }return true;
+    }""")
+    print('ART-03B: water particles reach adjacent tile in all directions')
+    assert page.evaluate("""() => {
+      const img=assets.images.get('harvest_sheet');if(!img||img.width!==144||img.height!==256)return false;
+      const c=document.createElement('canvas');c.width=48;c.height=64;const g=c.getContext('2d');
+      const frames=new Set(),poses=[];
+      for(let y=0;y<4;y++)for(let x=0;x<3;x++){
+        g.clearRect(0,0,48,64);g.drawImage(img,x*48,y*64,48,64,0,0,48,64);
+        const a=g.getImageData(0,0,48,64).data;let count=0;
+        for(let j=0;j<64;j++)for(let i=0;i<48;i++){const alpha=a[(j*48+i)*4+3];if(alpha!==0&&alpha!==255)return false;if(alpha){if(i===0||i===47||j===0||j===63)return false;count++;}}
+        if(count<250||count>1200)return false;const pose=c.toDataURL();frames.add(pose);poses.push(pose);
+      }
+      if(frames.size<8)return false;for(let row=0;row<4;row++)if(poses[row*3+1]===poses[row*3]||poses[row*3+1]===poses[row*3+2])return false;
+      const draws=[];
+      for(const d of ['down','left','right','up'])for(const actionTime of [.6,.3,.1])drawPlayer({drawImage(...a){draws.push(a.slice(1));}},{x:2,y:3,direction:d,actionTool:'harvest',actionTime,moving:false},assets);
+      return draws.length===12&&draws.every((a,i)=>a.join(',')===[i%3*48,Math.floor(i/3)*64,48,64,112,134,96,128].join(','));
+    }""")
+    print('ART-03B: harvest sheet 12 poses and anchored directional playback verified')
+    assert page.evaluate("""() => {
+      const s=createState(),p=new PlayerSystem(s),x=9,y=11;
+      s.tileOverrides['9,11']={soil:'tilled',crop:{type:'wheat',growthDays:3,rotten:false}};
+      if(!applyTool(s,'harvest',x,y,true).ok)return false;
+      p.animate('harvest',()=>applyTool(s,'harvest',x,y));p.update(.31);
+      if(!tileAt(s,x,y).crop||s.energy!==100||s.inventory.wheat!==0)return false;
+      p.update(.02);p.update(1);
+      return !tileAt(s,x,y).crop&&s.energy===99&&s.inventory.wheat===1&&s.skills.farming.xp===10;
+    }""")
+    print('ART-03B: crop remains until picking phase; one reward verified')
+    sheet=page.evaluate("""() => {
+      const c=document.createElement('canvas');c.width=96;c.height=192;
+      const ctx=c.getContext('2d');
+      ['down','left','right','up'].forEach((d,y)=>{for(let x=0;x<3;x++)ctx.drawImage(assets.images.get('player_'+d+'_'+x),x*32,y*48);});
+      return c.toDataURL('image/png').split(',')[1];
+    }""")
+    (report/'farmer_walk_sheet.png').write_bytes(base64.b64decode(sheet))
+    assert page.evaluate("""() => {
+      const c=document.createElement('canvas');c.width=390;c.height=500;
+      const draws=[];
+      render(c.getContext('2d'),{x:12*64,y:12*64,w:1536,h:1536,zoom:1},state,false,{draw(ctx,id,x,y,w,h){if(id.startsWith('tree_'))draws.push([x,y,w,h]);return true;}},null);
+      return draws.length>0 && draws.every(([x,y,w,h])=>w===192&&h===288&&(x+96-32)%64===0&&(y+258-38)%64===0);
+    }""")
+    print('ART-02: tree render scale 3x and fixed world anchors verified')
     assert page.evaluate('Object.values(ART_DATA).every(v=>v.startsWith("data:image/png;base64,"))')
     page.screenshot(path=str(report/'preview.png'))
+    # ART-04A: two distinct house images, shared base in three seasons.
+    assert page.evaluate("""() => {
+      const keys=['spring','summer','autumn','winter'].map(s=>'house_'+s);
+      if(!keys.slice(0,3).every(k=>ART_DATA[k]===ART_DATA[keys[0]])||ART_DATA[keys[0]]===ART_DATA[keys[3]])return false;
+      const c=document.createElement('canvas');c.width=192;c.height=160;
+      const g=c.getContext('2d');
+      for(const key of keys){
+        const winter=key==='house_winter',w=winter?96:192,h=winter?96:160;const img=assets.images.get(key);if(!img||img.width!==w||img.height!==h)return false;
+        g.clearRect(0,0,192,160);g.drawImage(img,0,0);
+        const a=g.getImageData(0,0,w,h).data;
+        let x0=w,y0=h,x1=-1,y1=-1;
+        for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+          const alpha=a[(y*w+x)*4+3];if(alpha!==0&&alpha!==255)return false;
+          if(alpha){x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1);}
+        }
+        if([x0,y0,x1,y1].join(',')!==(winter?'8,17,87,86':'7,11,183,149'))return false;
+      }
+      const s=createState();
+      const world=document.createElement('canvas');world.width=1792;world.height=1792;
+      for(const [i,day] of [1,29,57,85].entries()){
+        s.day=day;const calls=[];
+        render(world.getContext('2d'),{x:896,y:896,w:1792,h:1792,zoom:1},s,false,{draw(ctx,id,x,y,w,h){if(id.startsWith('house_'))calls.push([id,x,y,w,h]);return true;}},null);
+        if(calls.length!==1||calls[0][0]!==keys[i])return false;
+        const [id,x,y,w,h]=calls[0];
+        if(x!==736||y!==(i===3?282:330)||w!==384||h!==(i===3?384:320))return false;
+        for(let xx=12;xx<=16;xx++)for(let yy=7;yy<=9;yy++)if(tileAt(s,xx,yy).landmark?.id!=='home'||walkable(s,xx,yy))return false;
+        for(let yy=7;yy<=9;yy++)if(tileAt(s,17,yy).landmark!==null)return false;
+      }
+      const calls=[];
+      render(world.getContext('2d'),{x:768,y:512,w:160,h:160,zoom:1},s,false,{draw(ctx,id,x,y,w,h){if(id.startsWith('house_'))calls.push(id);return true;}},null);
+      return calls.length===1;
+    }""")
+    print('ART-04A: 5x3 v2 sprite at 2x, legacy winter at 4x, alpha, anchors and collision verified')
+    # ART-04B: approved seasonal well pair, unchanged footprint and anchor.
+    assert page.evaluate("""() => {
+      const keys=['well_01','well_winter_01'];
+      if(ART_DATA[keys[0]]===ART_DATA[keys[1]])return false;
+      const c=document.createElement('canvas');c.width=72;c.height=80;
+      const g=c.getContext('2d');
+      for(const [i,key] of keys.entries()){
+        const img=assets.images.get(key);
+        if(!img||img.width!==72||img.height!==80)return false;
+        g.clearRect(0,0,72,80);g.drawImage(img,0,0);
+        const a=g.getImageData(0,0,72,80).data;
+        let x0=72,y0=80,x1=-1,y1=-1;
+        for(let y=0;y<80;y++)for(let x=0;x<72;x++){
+          const alpha=a[(y*72+x)*4+3];if(alpha!==0&&alpha!==255)return false;
+          if(alpha){x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1);}
+        }
+        if([x0,y0,x1,y1].join(',')!==(i?'4,16,67,73':'4,23,67,73'))return false;
+      }
+      const s=createState();
+      for(const day of [1,28,29,57,84,85,112,113]){
+        s.day=day;const calls=[];
+        render(g,{x:896,y:896,w:1792,h:1792,zoom:1},s,false,{draw(ctx,id,...args){if(keys.includes(id))calls.push([id,...args]);return true;}},null);
+        const expected=day>=85&&day<=112?'well_winter_01':'well_01';
+        if(calls.length!==1||calls[0].join(',')!==expected+',504,482,144,160')return false;
+        for(let x=8;x<=9;x++)for(let y=8;y<=9;y++)if(tileAt(s,x,y).landmark?.id!=='well'||walkable(s,x,y)||applyTool(s,'hoe',x,y).ok)return false;
+      }
+      return true;
+    }""")
+    print('ART-04B: seasonal well PNGs, winter transitions, fixed scale and four blocked tiles verified')
+    # ART-05: pixel-contour soil autotiling using the original PNGs.
+    assert page.evaluate("""() => {
+      const dry=assets.images.get('soil_dry'),wet=assets.images.get('soil_wet');
+      const pixel=(c,x,y)=>c.getContext('2d').getImageData(x,y,1,1).data;
+      const isolated=soilTexture(dry,0,0),other=soilTexture(wet,0,0);
+      if(soilTexture(dry,0,0)!==isolated)return false;
+      const a=isolated.getContext('2d').getImageData(0,0,32,32).data;
+      const b=other.getContext('2d').getImageData(0,0,32,32).data;
+      let count=0;for(let i=3;i<a.length;i+=4){if(a[i]!==b[i]||(a[i]!==0&&a[i]!==255))return false;count+=a[i]>0;}
+      if(count<550||count>900||pixel(isolated,0,0)[3]||!pixel(isolated,16,16)[3])return false;
+      const l=soilTexture(dry,2,0),r=soilTexture(wet,8,3);
+      for(let y=0;y<32;y++)if(pixel(l,31,y)[3]!==pixel(r,0,y)[3])return false;
+      if(!pixel(l,31,16)[3]||!pixel(r,0,16)[3])return false;
+      if(pixel(soilTexture(dry,6,0),31,31)[3]||!pixel(soilTexture(dry,38,0),31,31)[3])return false;
+      const s=createState();for(const [x,y] of [[10,12],[11,12],[10,13],[11,13],[12,13],[13,12]])if(!applyTool(s,'hoe',x,y).ok)return false;
+      applyTool(s,'wateringCan',11,12);applyTool(s,'wateringCan',12,13);
+      const c=document.createElement('canvas');c.width=640;c.height=480;
+      const g=c.getContext('2d');let drawn=0,original=g.drawImage.bind(g);
+      g.drawImage=(img,...args)=>{if(img instanceof HTMLCanvasElement&&img.width===32&&img.height===32)drawn++;return original(img,...args);};
+      render(g,{x:12*64,y:13*64,w:640,h:480,zoom:1},s,false,assets,null);
+      if(drawn!==6)return false;
+      window.soilPreview=c.toDataURL();return true;
+    }""")
+    (report/'soil-autotile.png').write_bytes(base64.b64decode(page.evaluate('window.soilPreview').split(',')[1]))
+    print('ART-05: original soil pixels, irregular outlines, joined dry/wet edges, inner corners, cached rendering and map comparison verified')
+    # ART-05B: nine actual painted chernozem positions, dry and wet.
+    assert page.evaluate("""() => {
+      const dry=assets.images.get('soil_chernozem_dry'),wet=assets.images.get('soil_chernozem_wet');
+      if(!dry||!wet||dry.width!==96||dry.height!==96||wet.width!==96||wet.height!==96)return false;
+      // Keep dry chernozem readable; wet is darker, but not near-black.
+      const tone=document.createElement('canvas');tone.width=tone.height=96;
+      const tg=tone.getContext('2d'),means=[];
+      for(const img of [dry,wet]){
+        tg.clearRect(0,0,96,96);tg.drawImage(img,0,0);
+        const data=tg.getImageData(0,0,96,96).data;
+        let sum=0,count=0;
+        for(let i=0;i<data.length;i+=4)if(data[i+3]){sum+=.2126*data[i]+.7152*data[i+1]+.0722*data[i+2];count++;}
+        means.push(sum/count);
+      }
+      if(means[0]<50||means[0]>67||means[1]<40||means[0]-means[1]<8)return false;
+      const masks=[6,14,12,7,15,13,3,11,9],samples=new Set();
+      const p=(c,x,y)=>Array.from(c.getContext('2d').getImageData(x,y,1,1).data);
+      for(const m of masks){
+        const d=soilAtlasTexture(dry,m,0),w=soilAtlasTexture(wet,m,0);
+        if(soilAtlasTexture(dry,m,0)!==d)return false;
+        samples.add(d.toDataURL());
+        const a=d.getContext('2d').getImageData(0,0,32,32).data,b=w.getContext('2d').getImageData(0,0,32,32).data;
+        let sd=0,sw=0;for(let i=0;i<a.length;i+=4){if(a[i+3]!==b[i+3]||a[i+3]!==0&&a[i+3]!==255)return false;if(a[i+3]){sd+=a[i]+a[i+1]+a[i+2];sw+=b[i]+b[i+1]+b[i+2];}}
+        if(sw>=sd)return false;
+      }
+      if(samples.size!==9)return false;
+      for(let y=4;y<28;y++)if(p(soilAtlasTexture(dry,2,0),31,y).join()!==p(soilAtlasTexture(dry,8,1),0,y).join())return false;
+      for(let x=4;x<28;x++)if(p(soilAtlasTexture(dry,4,2),x,31).join()!==p(soilAtlasTexture(dry,1,3),x,0).join())return false;
+      if(p(soilAtlasTexture(dry,0,0),0,0)[3]||!p(soilAtlasTexture(dry,0,0),16,16)[3])return false;
+      if(p(soilAtlasTexture(dry,6,0),31,31)[3]||!p(soilAtlasTexture(dry,38,0),31,31)[3])return false;
+      const s=createState();for(const [x,y] of [[7,11],[9,11],[10,11],[9,12],[10,12],[11,12],[12,12],[9,13],[10,13],[11,13]])if(!applyTool(s,'hoe',x,y).ok)return false;
+      applyTool(s,'wateringCan',10,12);applyTool(s,'wateringCan',11,13);
+      const c=document.createElement('canvas');c.width=640;c.height=480;const g=c.getContext('2d'),drawn=[];
+      const original=g.drawImage.bind(g);g.drawImage=(img,...args)=>{if(img instanceof HTMLCanvasElement&&img.width===32&&img.height===32)drawn.push(img);return original(img,...args);};
+      render(g,{x:10*64,y:12*64,w:640,h:480,zoom:1},s,false,assets,null);
+      if(drawn.length!==10||!drawn.includes(soilAtlasTexture(wet,soilNeighborMask(s,10,12),tileAt(s,10,12).variant&3)))return false;
+      window.chernozemPreview=c.toDataURL();return true;
+    }""")
+    (report/'chernozem-autotile.png').write_bytes(base64.b64decode(page.evaluate('window.chernozemPreview').split(',')[1]))
+    print('ART-05B: nine painted positions, wet/dry, shared seams, isolated and concave contours and actual map verified')
     # Exercise all four seasonal asset sets; this is temporary test state only.
     for day in (29,57,85,1):
         page.evaluate('(day)=>{state.day=day;updateHUD()}',day)
         page.wait_for_timeout(80)
         assert not errors,errors
+        page.screenshot(path=str(report/f'season-{day}.png'))
     assert page.locator('#energy').inner_text()=='100/100', errors
-    def tap_tile(x,y):
-        pos=page.evaluate('''([x,y])=>{const r=canvas.getBoundingClientRect();return [r.left+((x*64+32-camera.x)*camera.zoom+camera.w/2)*r.width/camera.w,r.top+((y*64+32-camera.y)*camera.zoom+camera.h/2)*r.height/camera.h]}''',[x,y])
-        page.touchscreen.tap(*pos)
-        page.wait_for_function("!player.pending && !player.moving")
+    touch=page.context.new_cdp_session(page)
+    directions={(1,0):'right',(-1,0):'left',(0,1):'down',(0,-1):'up'}
+    vectors={v:k for k,v in directions.items()}
+    def stick_step(direction, blocked=False):
+        box=page.locator('#moveStick').bounding_box()
+        dx,dy=vectors[direction]
+        point={'x':box['x']+box['width']*(.5+.32*dx),'y':box['y']+box['height']*(.5+.32*dy),'id':1}
+        touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[point]})
+        try:
+            page.wait_for_function('d=>player.direction===d',arg=direction)
+            if not blocked:
+                page.wait_for_function('player.moving')
+            else:
+                page.wait_for_timeout(70)
+                assert not page.evaluate('player.moving')
+        finally:
+            touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+        page.wait_for_function('!player.moving && controls.direction===null')
+    def reach_tile(x,y):
+        # Pathfinding is test-only route planning; each step is driven by actual touch.
+        route=page.evaluate("""([x,y])=>{
+          const q=tileAt(state,x,y),adjacent=!!(q.object||state.selectedTool)&&!(!q.object&&q.pond);
+          return {path:findPath(state,state.player,{x,y},adjacent),adjacent,pond:!!q.pond,blocked:!!q.object};
+        }""",[x,y])
+        assert route['path'] is not None, (x,y,route)
+        pos=page.evaluate('state.player')
+        for step in route['path']:
+            stick_step(directions[(step['x']-pos['x'],step['y']-pos['y'])])
+            assert page.evaluate('state.player')==step
+            pos=step
+        if route['adjacent']:
+            direction=directions[(x-pos['x'],y-pos['y'])]
+            if route['blocked']:
+                stick_step(direction,blocked=True)
+            else:
+                # The action integration fixture may already be adjacent to a walkable plot.
+                # Set facing only; all movement and button presses remain actual touch input.
+                page.evaluate('d=>{player.direction=d}',direction)
+            if not route['pond']:
+                page.locator('#actionButton').tap()
+                page.wait_for_function('!actionQueued')
+    # No tap-to-walk or tap-to-use-tool remains; joystick drives movement.
+    assert page.evaluate('canvas.getBoundingClientRect().width>canvas.getBoundingClientRect().height')
+    spawn=page.evaluate('state.player')
+    rect=page.locator('canvas').bounding_box()
+    page.touchscreen.tap(rect['x']+rect['width']*.50,rect['y']+rect['height']*.28)
+    page.wait_for_timeout(100)
+    assert page.evaluate('state.player')==spawn and page.evaluate('state.energy')==100
+    stick_step('left')
+    assert page.evaluate('state.player.x')==spawn['x']-1
+    page.wait_for_timeout(400)
+    assert page.evaluate('state.player.x')==spawn['x']-1
+    page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
+    # Secondary touch on the action button while the primary finger holds the stick.
+    page.evaluate("state.tileOverrides['9,12']={object:{type:'tree',variant:1}}")
+    page.locator('[data-tool=axe]').tap()
+    stick=page.locator('#moveStick').bounding_box()
+    button=page.locator('#actionButton').bounding_box()
+    first={'x':stick['x']+stick['width']*.18,'y':stick['y']+stick['height']*.5,'id':1}
+    second={'x':button['x']+button['width']*.5,'y':button['y']+button['height']*.5,'id':2}
+    touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[first]})
+    try:
+        page.wait_for_function("player.direction==='left' && controls.direction==='left'")
+        touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[first,second]})
+        page.wait_for_function('player.actionTime>0')
+    finally:
+        touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+    page.wait_for_function('player.actionTime===0 && state.inventory.wood===3')
+    assert page.evaluate('state.energy===95 && state.player.x===10')
+    page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
+    page.screenshot(path=str(report/'landscape-controls.png'))
+    print('Landscape: full-width map, touch joystick, release stops, map taps do not move passed')
     def new_day():
-        tap_tile(8,4);page.locator('#dayDialog').wait_for(state='visible');page.locator('#confirmDay').tap();assert page.evaluate('state.player.x===8 && state.player.y===5')
-    tap_tile(6,7);assert page.evaluate('state.player.x===6 && state.player.y===7 && state.energy===100')
-    page.locator('[data-tool=hoe]').tap();tap_tile(7,7)
+        reach_tile(12,9);page.locator('#dayDialog').wait_for(state='visible');page.locator('#confirmDay').tap();assert page.evaluate('state.player.x===12 && state.player.y===10')
+    # ART-07A: atlas, nine continuous fence cells and 2x rendering.
+    assert page.evaluate("""() => {
+      const img=assets.images.get('fence_atlas_01'),s=createState();
+      if(!img||img.width!==120||img.height!==120)return false;
+      const c=document.createElement('canvas');c.width=1792;c.height=1792;
+      const g=c.getContext('2d');g.drawImage(img,0,0);
+      const data=g.getImageData(0,0,120,120).data;
+      for(let j=0;j<3;j++)for(let i=0;i<3;i++){let count=0;for(let y=j*40;y<j*40+40;y++)for(let x=i*40;x<i*40+40;x++){const a=data[(y*120+x)*4+3];if(a!==0&&a!==255)return false;count+=a>0;}if(!count)return false;}
+      const calls=[],draw=g.drawImage.bind(g);
+      g.drawImage=(im,...args)=>{if(im===img)calls.push(args);return draw(im,...args);};
+      render(g,{x:896,y:896,w:1792,h:1792,zoom:1},s,false,assets,null);
+      if(calls.length!==9||!calls.every((a,i)=>a.join(',')===[40,0,40,40,(10+i)*64-8,236,80,80].join(',')))return false;
+      for(let x=10;x<=18;x++)if(tileAt(s,x,4).object?.type!=='fence'||walkable(s,x,4)||applyTool(s,'axe',x,4).ok)return false;
+      window.fencePreview=c.toDataURL();return true;
+    }""")
+    (report/'fence-preview.png').write_bytes(base64.b64decode(page.evaluate('window.fencePreview').split(',')[1]))
+    print('ART-07A: 9 fence cells, 9 atlas slots, alpha, fixed scale and collision passed')
+    # ART-06A: exact atlas crops, pond geometry, walkable pier and real mobile tap.
+    assert page.evaluate("""() => {
+      const img=assets.images.get('pond_atlas_01'),s=createState();
+      if(!img||img.width!==384||img.height!==320)return false;
+      const c=document.createElement('canvas');c.width=800;c.height=720;
+      const g=c.getContext('2d'),calls=[],draw=g.drawImage.bind(g);
+      g.drawImage=(im,...args)=>{if(im===img)calls.push(args);return draw(im,...args);};
+      render(g,{x:14*64,y:21*64,w:800,h:720,zoom:1},s,false,assets,null);
+      const expected=POND.rows.reduce((n,r)=>n+[...r].filter(k=>k!=='.').length,0);
+      if(calls.length!==expected||!calls.every(a=>a.length===8&&a[2]===32&&a[3]===32&&a[6]===64&&a[7]===64))return false;
+      for(const row of [17,18,19])if(!walkable(s,13,row)||!findPath(s,s.player,{x:13,y:row}))return false;
+      if(walkable(s,14,19)||applyTool(s,'hoe',13,18).ok)return false;
+      window.pondPreview=c.toDataURL();return true;
+    }""")
+    (report/'pond-preview.png').write_bytes(base64.b64decode(page.evaluate('window.pondPreview').split(',')[1]))
+    page.evaluate("state.player={x:13,y:16};player.reset(state);centerPlayer();commit()")
+    reach_tile(13,19)
+    assert page.evaluate("state.player.x===13&&state.player.y===19&&state.energy===100")
+    assert page.locator('#status').inner_text()=='Фермер на пирсе.'
+    reach_tile(14,19)
+    assert page.evaluate("state.player.x===13&&state.player.y===19")
+    assert page.locator('#status').inner_text()=='В воду и заросли нельзя зайти.'
+    page.evaluate("state=createState();player.reset(state);selectTool(null);centerPlayer();commit()")
+    print('ART-06A: exact atlas crops, collision, pier joystick walking and water blocking passed')
+    # Tap well without opening the house or shipping dialog.
+    reach_tile(9,9)
+    assert page.locator('#status').inner_text()=='Колодец.'
+    assert not page.locator('#dayDialog').is_visible()
+    assert not page.locator('#shippingDialog').is_visible()
+    assert page.evaluate('state.energy===100')
+    page.evaluate("state.player={x:10,y:12};player.reset(state);centerPlayer();commit()")
+    print('ART-04B: mobile joystick and action at well passed')
+    # Real touch axe action in a temporary test fixture next to spawn.
+    page.evaluate("""() => {
+      state.tileOverrides['9,12']={object:{type:'tree',variant:1}};
+      window.axeFramesSeen=[];
+      const original=ctx.drawImage.bind(ctx);
+      ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('axe_sheet'))window.axeFramesSeen.push(a[1]);return original(...a);};
+    }""")
+    page.locator('[data-tool=axe]').tap()
+    reach_tile(9,12)
+    page.wait_for_function('state.inventory.wood===3 && player.actionTime===0')
+    assert page.evaluate("state.energy===95 && !tileAt(state,9,12).object && [0,48,96].every(x=>window.axeFramesSeen.includes(x))")
+    print('ART-03B: actual action button touch, all three drawn axe phases, one reward passed')
+    page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
+    # Real touch pickaxe action in a temporary test fixture next to spawn.
+    page.evaluate("""() => {
+      state.tileOverrides['9,12']={object:{type:'rock',variant:1}};
+      window.pickaxeFramesSeen=[];
+      const original=ctx.drawImage.bind(ctx);
+      ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('pickaxe_sheet'))window.pickaxeFramesSeen.push(a[1]);return original(...a);};
+    }""")
+    page.locator('[data-tool=pickaxe]').tap()
+    reach_tile(9,12)
+    page.wait_for_function('state.inventory.stone===3 && player.actionTime===0')
+    assert page.evaluate("state.energy===95 && !tileAt(state,9,12).object && [0,48,96].every(x=>window.pickaxeFramesSeen.includes(x))")
+    print('ART-03B: actual action button touch, all three drawn pickaxe phases, one reward passed')
+    page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
+    reach_tile(8,11);assert page.evaluate('state.player.x===8 && state.player.y===11 && state.energy===100')
+    page.evaluate("""() => {
+      window.hoeFramesSeen=[];
+      const original=ctx.drawImage.bind(ctx);
+      ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('hoe_sheet'))window.hoeFramesSeen.push(a[1]);return original(...a);};
+    }""")
+    page.locator('[data-tool=hoe]').tap();reach_tile(9,11)
+    page.wait_for_function("tileAt(state,9,11).soil==='tilled' && player.actionTime===0")
     assert page.locator('#energy').inner_text()=='98/100'
-    page.locator('[data-tool=seed]').tap();page.locator('#seedList button').first.tap();tap_tile(7,7)
+    assert page.evaluate("state.skills.farming.xp===2 && [0,48,96].every(x=>window.hoeFramesSeen.includes(x))")
+    print('ART-03B: actual action button touch, all three drawn hoe phases, one reward passed')
+    page.locator('[data-tool=seed]').tap();page.locator('#seedList button').first.tap();reach_tile(9,11)
     assert page.locator('#seeds').inner_text()=='9'
+    page.evaluate("""() => {
+      window.wateringFramesSeen=[];window.waterDropsSeen=0;
+      const original=ctx.drawImage.bind(ctx),rect=ctx.fillRect.bind(ctx);
+      ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('watering_can_sheet'))window.wateringFramesSeen.push(a[1]);return original(...a);};
+      ctx.fillRect=(...a)=>{if(ctx.fillStyle==='#a7cbd4'||ctx.fillStyle==='#709fae')window.waterDropsSeen++;return rect(...a);};
+    }""")
     page.locator('[data-tool=wateringCan]').tap()
     for i in range(3):
         if i: page.locator('[data-tool=wateringCan]').tap()
-        tap_tile(7,7);new_day()
+        energy=page.evaluate('state.energy')
+        xp=page.evaluate('state.skills.watering.xp')
+        reach_tile(9,11)
+        page.wait_for_function("tileAt(state,9,11).watered && player.actionTime===0")
+        assert page.evaluate('state.energy')==energy-1
+        assert page.evaluate('state.skills.watering.xp')==xp+2
+        if not i:
+            assert page.evaluate("[0,48,96].every(x=>window.wateringFramesSeen.includes(x)) && window.waterDropsSeen>0")
+            print('ART-03B: actual touch watering, all three drawn phases, particles and one reward passed')
+        new_day()
     page.screenshot(path=str(report/'harvest.png'))
-    page.locator('[data-tool=harvest]').tap();tap_tile(7,7)
+    page.evaluate("""() => {
+      window.harvestFramesSeen=[];
+      const original=ctx.drawImage.bind(ctx);
+      ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('harvest_sheet'))window.harvestFramesSeen.push(a[1]);return original(...a);};
+    }""")
+    energy=page.evaluate('state.energy')
+    xp=page.evaluate('state.skills.farming.xp')
+    page.locator('[data-tool=harvest]').tap();reach_tile(9,11)
+    page.wait_for_function("!tileAt(state,9,11).crop && player.actionTime===0")
     assert page.evaluate('state.inventory.wheat')==1
-    tap_tile(9,6);page.locator('#shippingDialog').wait_for(state='visible')
+    assert page.evaluate('state.energy')==energy-1
+    assert page.evaluate('state.skills.farming.xp')==xp+10
+    assert page.evaluate("[0,48,96].every(x=>window.harvestFramesSeen.includes(x))")
+    print('ART-03B: actual touch harvest, all three drawn phases and one reward passed')
+    reach_tile(11,10);page.locator('#shippingDialog').wait_for(state='visible')
     assert page.locator('#shipFrom').inner_text().find('Пшеница')>=0
     # Drag one unit using mouse pointer; button fallback also checked.
     a=page.locator('#shipFrom .dragHandle').bounding_box();z=page.locator('#shipBox').bounding_box()
@@ -58,7 +608,7 @@ with sync_playwright() as p:
     page.locator('#inventoryToggle').tap();page.locator('#viewToggle').tap();page.locator('#grid').tap();assert page.locator('#grid').get_attribute('aria-pressed')=='true';page.locator('#grid').tap();page.locator('#closeView').tap()
     assert not errors,errors
     page.screenshot(path=str(report/'test.png'))
-    print('Browser: Embedded PNG loaded, all seasonal sets rendered; touch farming, day cycle, drag shipment, return, payout, seed purchase, backup roundtrip passed')
+    print('Browser: Embedded PNG loaded, all seasonal sets rendered; joystick and action farming, day cycle, drag shipment, return, payout, seed purchase, backup roundtrip passed')
     if '<meta name="farm-dev-enabled" content="true">' in html:
         assert page.locator('#devBadge').count()==0
         # Exercise normal and DEV on the same origin with genuine localStorage.
@@ -69,6 +619,9 @@ with sync_playwright() as p:
         dev.goto('https://farm.test/')
         dev.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
         assert dev.locator('#devBadge').count()==0
+        dev.evaluate("localStorage.setItem('farm-game-f0-v04','stable-sentinel');localStorage.setItem('dev:farm-game-f0-v04','stable-dev-sentinel');localStorage.setItem('farm-game-v03','legacy-sentinel')")
+        dev.reload()
+        assert dev.locator('#coins').inner_text()=='100'
         dev.evaluate("state.coins=777;commit()")
         dev.goto('https://farm.test/?dev=1')
         dev.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
@@ -84,7 +637,7 @@ with sync_playwright() as p:
         assert dev.evaluate('state.coins===1100 && state.inventory.wheatSeed===60 && state.inventory.wood===100 && state.day===85')
         dev.locator('#devSample').tap()
         dev.locator('#devRipen').tap()
-        assert dev.evaluate("tileAt(state,6,9).crop.growthDays===CROPS[tileAt(state,6,9).crop.type].days")
+        assert dev.evaluate("tileAt(state,8,13).crop.growthDays===CROPS[tileAt(state,8,13).crop.type].days")
         dev.locator('#devSeason0').tap()
         dev.locator('#devNextDay').tap()
         dev.locator('#devFPS').tap()
@@ -101,7 +654,7 @@ with sync_playwright() as p:
         dev.screenshot(path=str(report/'dev-menu.png'))
         dev.once('dialog',lambda d:d.accept())
         dev.locator('#devClear').tap()
-        assert dev.evaluate("tileAt(state,8,4).landmark.id==='home' && tileAt(state,9,6).landmark.id==='shipping'")
+        assert dev.evaluate("tileAt(state,12,8).landmark.id==='home' && tileAt(state,11,10).landmark.id==='shipping'")
         dev.reload()
         assert dev.locator('#coins').inner_text()=='1100'
         dev.locator('#devBadge').tap()
@@ -111,7 +664,38 @@ with sync_playwright() as p:
         dev.locator('#devExit').tap()
         dev.wait_for_url('https://farm.test/')
         assert dev.locator('#devBadge').count()==0 and dev.locator('#coins').inner_text()=='777'
+        assert dev.evaluate("localStorage.getItem('farm-game-f0-v04')==='stable-sentinel' && localStorage.getItem('dev:farm-game-f0-v04')==='stable-dev-sentinel' && localStorage.getItem('farm-game-v03')==='legacy-sentinel'")
         assert not errors,errors
         print('DEV: touch toolbox, gallery, JSON export, reset and real localStorage isolation passed')
         mobile.close()
+    if '<meta name="farm-dev-enabled" content="false">' in html:
+        stable=browser.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,device_scale_factor=1)
+        # Seed storage on a non-game page of the same origin; the old game's
+        # pagehide autosave must not overwrite the migration fixture.
+        stable.route('https://stable.test/**',lambda route: route.fulfill(status=200,content_type='text/html',body='<html></html>' if route.request.url.endswith('/seed') else html))
+        release=stable.new_page()
+        release.on('pageerror',lambda e: errors.append(str(e)))
+        original=page.evaluate("""()=>{
+          const old=createState();delete old.mapRevision;old.player={x:8,y:8};old.coins=777;old.energy=67;old.day=3;
+          old.tileOverrides={'7,7':{soil:'tilled',watered:true,crop:{type:'wheat',growthDays:2,rotten:false}}};
+          return serializeState(old);
+        }""")
+        release.goto('https://stable.test/seed')
+        release.evaluate("""raw=>{
+          localStorage.setItem('farm-game-f0-v04',raw);
+          localStorage.setItem('farm-game-art02-preview-v053','preview-sentinel');
+          localStorage.setItem('dev:farm-game-f0-v04','dev-sentinel');
+        }""",original)
+        release.goto('https://stable.test/')
+        release.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
+        assert release.evaluate("SAVE_KEY==='farm-game-f0-v04'")
+        assert release.evaluate("state.coins===777 && state.energy===67 && state.day===3 && state.mapRevision===4 && state.player.x===10 && state.player.y===12 && tileAt(state,9,11).crop.growthDays===2")
+        assert release.evaluate('localStorage.getItem(STABLE_MIGRATION_BACKUP_KEY)')==original
+        release.goto('https://stable.test/?dev=1')
+        release.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
+        assert release.locator('#devBadge').count()==0
+        assert release.evaluate("state.coins===777 && state.player.x===10 && state.player.y===12 && localStorage.getItem('farm-game-art02-preview-v053')==='preview-sentinel' && localStorage.getItem('dev:'+SAVE_KEY)==='dev-sentinel'")
+        assert not errors,errors
+        print('STABLE: old localStorage migration, backup, isolation and disabled DEV verified')
+        stable.close()
     browser.close()
