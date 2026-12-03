@@ -34,6 +34,26 @@ with sync_playwright() as p:
     }""")
     print('ART-02: 12 tree textures, dimensions, alpha and anchors verified')
     assert page.evaluate("""() => {
+      const expected=[[8,19,23,27],[6,13,27,27],[2,7,30,27]];
+      for(let i=1;i<=3;i++){
+        const image=assets.images.get('rock_0'+i);
+        if(!image || image.width!==32 || image.height!==32)return false;
+        const c=document.createElement('canvas');c.width=32;c.height=32;
+        const ctx=c.getContext('2d');ctx.drawImage(image,0,0);
+        const pixels=ctx.getImageData(0,0,32,32).data;
+        const alpha=(x,y)=>pixels[(y*32+x)*4+3];
+        let minX=32,minY=32,maxX=0,maxY=0;
+        for(let y=0;y<32;y++)for(let x=0;x<32;x++){
+          const a=alpha(x,y);
+          if(a!==0&&a!==255)return false;
+          if(a){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x+1);maxY=Math.max(maxY,y+1);}
+        }
+        if(JSON.stringify([minX,minY,maxX,maxY])!==JSON.stringify(expected[i-1])||!alpha(16,26))return false;
+      }
+      return true;
+    }""")
+    print('ART-02B: 3 rock textures, transparent borders, relative sizes and anchors verified')
+    assert page.evaluate("""() => {
       const c=document.createElement('canvas');c.width=390;c.height=500;
       const draws=[];
       render(c.getContext('2d'),{x:12*64,y:12*64,w:1536,h:1536,zoom:1},state,false,{draw(ctx,id,x,y,w,h){if(id.startsWith('tree_'))draws.push([x,y,w,h]);return true;}},null);
