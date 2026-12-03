@@ -409,20 +409,20 @@ with sync_playwright() as p:
       const c=document.createElement('canvas');c.width=800;c.height=720;
       const g=c.getContext('2d'),calls=[],draw=g.drawImage.bind(g);
       g.drawImage=(im,...args)=>{if(im===img)calls.push(args);return draw(im,...args);};
-      render(g,{x:12*64,y:29*64,w:800,h:720,zoom:1},s,false,assets,null);
+      render(g,{x:12*64,y:17*64,w:800,h:720,zoom:1},s,false,assets,null);
       const expected=POND.rows.reduce((n,r)=>n+[...r].filter(k=>k!=='.').length,0);
       if(calls.length!==expected||!calls.every(a=>a.length===8&&a[2]===32&&a[3]===32&&a[6]===64&&a[7]===64))return false;
-      for(const row of [25,26,27])if(!walkable(s,11,row)||!findPath(s,s.player,{x:11,y:row}))return false;
-      if(walkable(s,12,27)||applyTool(s,'hoe',11,26).ok)return false;
+      for(const row of [13,14,15])if(!walkable(s,11,row)||!findPath(s,s.player,{x:11,y:row}))return false;
+      if(walkable(s,12,15)||applyTool(s,'hoe',11,14).ok)return false;
       window.pondPreview=c.toDataURL();return true;
     }""")
     (report/'pond-preview.png').write_bytes(base64.b64decode(page.evaluate('window.pondPreview').split(',')[1]))
-    page.evaluate("state.player={x:11,y:24};player.reset(state);centerPlayer();commit()")
-    tap_tile(11,27)
-    assert page.evaluate("state.player.x===11&&state.player.y===27&&state.energy===100")
+    page.evaluate("state.player={x:11,y:12};player.reset(state);centerPlayer();commit()")
+    tap_tile(11,15)
+    assert page.evaluate("state.player.x===11&&state.player.y===15&&state.energy===100")
     assert page.locator('#status').inner_text()=='Фермер на пирсе.'
-    tap_tile(12,27)
-    assert page.evaluate("state.player.x===11&&state.player.y===27")
+    tap_tile(12,15)
+    assert page.evaluate("state.player.x===11&&state.player.y===15")
     assert page.locator('#status').inner_text()=='В воду и заросли нельзя зайти.'
     page.evaluate("state=createState();player.reset(state);selectTool(null);centerPlayer();commit()")
     print('ART-06A: exact atlas crops, collision, pier touch walking and water blocking passed')
