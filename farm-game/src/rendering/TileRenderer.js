@@ -25,6 +25,7 @@ export function render(ctx,camera,state,grid,assets,player){const {w,h,zoom}=cam
   const o=q.object;if(!o)continue;
   if(o.type==='tree')depth.push({y:py+38,x:px,draw:()=>sprite(ctx,assets,`tree_${season}_0${o.variant}`,px+32-32*TREE_DRAW_SCALE,py+38-86*TREE_DRAW_SCALE,64*TREE_DRAW_SCALE,96*TREE_DRAW_SCALE)});
   else if(o.type==='rock')depth.push({y:py+52,x:px,draw:()=>sprite(ctx,assets,`rock_0${o.variant}`,px,py,t,t)});
+  else if(o.type==='fence')depth.push({y:py+52,x:px,draw:()=>{const img=assets.images?.get('fence_atlas_01');if(img)ctx.drawImage(img,(o.sprite%3)*40,Math.floor(o.sprite/3)*40,40,40,px-8,py-20,80,80);}});
   else if(o.type==='shipping')depth.push({y:py+54,x:px,draw:()=>sprite(ctx,assets,'shipping_01',px,py,t,t)});
  }
  // Large buildings must render even when their bottom-right tile is outside the viewport.

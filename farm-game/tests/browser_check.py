@@ -16,7 +16,7 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 89
+    assert page.evaluate('assets.images.size') == 90
     assert page.evaluate("""() => {
       for (const season of ['spring','summer','autumn','winter']) {
         for (let i=1;i<=3;i++) {
@@ -402,6 +402,23 @@ with sync_playwright() as p:
         page.wait_for_function("!player.pending && !player.moving")
     def new_day():
         tap_tile(10,5);page.locator('#dayDialog').wait_for(state='visible');page.locator('#confirmDay').tap();assert page.evaluate('state.player.x===10 && state.player.y===6')
+    # ART-07A: atlas, nine continuous fence cells and 2x rendering.
+    assert page.evaluate("""() => {
+      const img=assets.images.get('fence_atlas_01'),s=createState();
+      if(!img||img.width!==120||img.height!==120)return false;
+      const c=document.createElement('canvas');c.width=1536;c.height=1536;
+      const g=c.getContext('2d');g.drawImage(img,0,0);
+      const data=g.getImageData(0,0,120,120).data;
+      for(let j=0;j<3;j++)for(let i=0;i<3;i++){let count=0;for(let y=j*40;y<j*40+40;y++)for(let x=i*40;x<i*40+40;x++){const a=data[(y*120+x)*4+3];if(a!==0&&a!==255)return false;count+=a>0;}if(!count)return false;}
+      const calls=[],draw=g.drawImage.bind(g);
+      g.drawImage=(im,...args)=>{if(im===img)calls.push(args);return draw(im,...args);};
+      render(g,{x:768,y:768,w:1536,h:1536,zoom:1},s,false,assets,null);
+      if(calls.length!==9||!calls.every((a,i)=>a.join(',')===[40,0,40,40,(8+i)*64-8,-20,80,80].join(',')))return false;
+      for(let x=8;x<=16;x++)if(tileAt(s,x,0).object?.type!=='fence'||walkable(s,x,0)||applyTool(s,'axe',x,0).ok)return false;
+      window.fencePreview=c.toDataURL();return true;
+    }""")
+    (report/'fence-preview.png').write_bytes(base64.b64decode(page.evaluate('window.fencePreview').split(',')[1]))
+    print('ART-07A: 9 fence cells, 9 atlas slots, alpha, fixed scale and collision passed')
     # ART-06A: exact atlas crops, pond geometry, walkable pier and real mobile tap.
     assert page.evaluate("""() => {
       const img=assets.images.get('pond_atlas_01'),s=createState();

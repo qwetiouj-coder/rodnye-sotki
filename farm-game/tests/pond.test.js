@@ -39,7 +39,7 @@ test('legacy gardens under moved pond and on removed southern land migrate witho
  let found;for(let y=12;y<22&&!found;y++)for(let x=6;x<18;x++)if(pondCell(x,y)&&!tileAt(s,x,y,true,false).object){found={x,y};break;}
  assert.ok(found);s.tileOverrides[found.x+','+found.y]={soil:'tilled',watered:true,crop:{type:'wheat',growthDays:2,rotten:false}};
  s.tileOverrides['6,34']={soil:'tilled',watered:false,crop:{type:'potato',growthDays:1,rotten:false}};
- const next=deserializeState(serializeState(s));assert.equal(next.mapRevision,2);assert.deepEqual(next.player,{x:11,y:15});assert.equal(next.coins,321);assert.equal(next.inventory.wood,8);
+ const next=deserializeState(serializeState(s));assert.equal(next.mapRevision,3);assert.deepEqual(next.player,{x:11,y:15});assert.equal(next.coins,321);assert.equal(next.inventory.wood,8);
  assert.equal(Object.keys(next.tileOverrides).length,2);assert.ok(Object.values(next.tileOverrides).some(q=>q.crop?.type==='wheat'&&q.crop.growthDays===2&&q.watered));assert.ok(Object.values(next.tileOverrides).some(q=>q.crop?.type==='potato'&&q.crop.growthDays===1));
  assert.ok(Object.keys(next.tileOverrides).every(k=>{const [x,y]=k.split(',').map(Number),q=tileAt(next,x,y);return q&&!q.pond&&!q.object;}));assert.deepEqual(deserializeState(serializeState(next)),next);
 });
