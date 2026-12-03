@@ -285,9 +285,9 @@ with sync_playwright() as p:
         s.day=day;const calls=[];
         render(world.getContext('2d'),{x:768,y:768,w:1536,h:1536,zoom:1},s,false,{draw(ctx,id,x,y,w,h){if(id.startsWith('house_'))calls.push([id,x,y,w,h]);return true;}},null);
         if(calls.length!==1||calls[0][0]!==keys[i])return false;
-        const [id,x,y,w,h]=calls[0];const scale=576/80;
-        if([x-(640-8*scale),y-(502-87*scale),w-96*scale,h-96*scale].some(v=>Math.abs(v)>1e-6))return false;
-        for(let xx=10;xx<=18;xx++)for(let yy=3;yy<=7;yy++)if(tileAt(s,xx,yy).landmark?.id!=='home'||walkable(s,xx,yy))return false;
+        const [id,x,y,w,h]=calls[0];const scale=384/80;
+        if([x-(640-8*scale),y-(374-87*scale),w-96*scale,h-96*scale].some(v=>Math.abs(v)>1e-6))return false;
+        for(let xx=10;xx<=15;xx++)for(let yy=3;yy<=5;yy++)if(tileAt(s,xx,yy).landmark?.id!=='home'||walkable(s,xx,yy))return false;
       }
       const calls=[];
       render(world.getContext('2d'),{x:640,y:256,w:160,h:160,zoom:1},s,false,{draw(ctx,id,x,y,w,h){if(id.startsWith('house_'))calls.push(id);return true;}},null);
@@ -306,7 +306,7 @@ with sync_playwright() as p:
         page.touchscreen.tap(*pos)
         page.wait_for_function("!player.pending && !player.moving")
     def new_day():
-        tap_tile(10,7);page.locator('#dayDialog').wait_for(state='visible');page.locator('#confirmDay').tap();assert page.evaluate('state.player.x===10 && state.player.y===8')
+        tap_tile(10,5);page.locator('#dayDialog').wait_for(state='visible');page.locator('#confirmDay').tap();assert page.evaluate('state.player.x===10 && state.player.y===6')
     # Real touch axe action in a temporary test fixture next to spawn.
     page.evaluate("""() => {
       state.tileOverrides['7,8']={object:{type:'tree',variant:1}};
