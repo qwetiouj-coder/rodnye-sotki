@@ -1,7 +1,7 @@
 name: ART-02 isolated preview
 on:
   push:
-    branches: [art-02-preview-v053-dev1, art-06a-pond-dev24, art-06a-pond-relocate-dev25, art-04a-izba-v2-dev26, art-07a-fence-dev27, farm-28x28-dev28]
+    branches: [art-02-preview-v053-dev1, art-06a-pond-dev24, art-06a-pond-relocate-dev25, art-04a-izba-v2-dev26, art-07a-fence-dev27, farm-28x28-dev28, landscape-controls-dev29]
 permissions:
   contents: read
 jobs:
@@ -39,6 +39,9 @@ jobs:
           cp ../reports/farmer_walk_sheet.png ../preview/
           git rev-parse HEAD > ../preview/source-commit.txt
           (cd ../preview && sha256sum *.html *.png > SHA256SUMS)
+      - name: Archive structured sources
+        run: |
+          git archive --format=zip --output=../preview/rodnye-sotki-source.zip HEAD
       - uses: actions/upload-artifact@v4
         with:
           name: art02-preview-build

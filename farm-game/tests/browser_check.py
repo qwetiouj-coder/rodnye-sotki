@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None,headless=True,args=['--no-sandbox'])
-    page=browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=1)
+    page=browser.new_page(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,device_scale_factor=1)
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     version=json.loads(Path('package.json').read_text())['version']
@@ -396,12 +396,80 @@ with sync_playwright() as p:
         assert not errors,errors
         page.screenshot(path=str(report/f'season-{day}.png'))
     assert page.locator('#energy').inner_text()=='100/100', errors
-    def tap_tile(x,y):
-        pos=page.evaluate('''([x,y])=>{const r=canvas.getBoundingClientRect();return [r.left+((x*64+32-camera.x)*camera.zoom+camera.w/2)*r.width/camera.w,r.top+((y*64+32-camera.y)*camera.zoom+camera.h/2)*r.height/camera.h]}''',[x,y])
-        page.touchscreen.tap(*pos)
-        page.wait_for_function("!player.pending && !player.moving")
+    touch=page.context.new_cdp_session(page)
+    directions={(1,0):'right',(-1,0):'left',(0,1):'down',(0,-1):'up'}
+    vectors={v:k for k,v in directions.items()}
+    def stick_step(direction, blocked=False):
+        box=page.locator('#moveStick').bounding_box()
+        dx,dy=vectors[direction]
+        point={'x':box['x']+box['width']*(.5+.32*dx),'y':box['y']+box['height']*(.5+.32*dy),'id':1}
+        touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[point]})
+        try:
+            page.wait_for_function('d=>player.direction===d',arg=direction)
+            if not blocked:
+                page.wait_for_function('player.moving')
+            else:
+                page.wait_for_timeout(70)
+                assert not page.evaluate('player.moving')
+        finally:
+            touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+        page.wait_for_function('!player.moving && controls.direction===null')
+    def reach_tile(x,y):
+        # Pathfinding is test-only route planning; each step is driven by actual touch.
+        route=page.evaluate("""([x,y])=>{
+          const q=tileAt(state,x,y),adjacent=!!(q.object||state.selectedTool)&&!(!q.object&&q.pond);
+          return {path:findPath(state,state.player,{x,y},adjacent),adjacent,pond:!!q.pond,blocked:!!q.object};
+        }""",[x,y])
+        assert route['path'] is not None, (x,y,route)
+        pos=page.evaluate('state.player')
+        for step in route['path']:
+            stick_step(directions[(step['x']-pos['x'],step['y']-pos['y'])])
+            assert page.evaluate('state.player')==step
+            pos=step
+        if route['adjacent']:
+            direction=directions[(x-pos['x'],y-pos['y'])]
+            if route['blocked']:
+                stick_step(direction,blocked=True)
+            else:
+                # The action integration fixture may already be adjacent to a walkable plot.
+                # Set facing only; all movement and button presses remain actual touch input.
+                page.evaluate('d=>{player.direction=d}',direction)
+            if not route['pond']:
+                page.locator('#actionButton').tap()
+                page.wait_for_function('!actionQueued')
+    # No tap-to-walk or tap-to-use-tool remains; joystick drives movement.
+    assert page.evaluate('canvas.getBoundingClientRect().width>canvas.getBoundingClientRect().height')
+    spawn=page.evaluate('state.player')
+    rect=page.locator('canvas').bounding_box()
+    page.touchscreen.tap(rect['x']+rect['width']*.50,rect['y']+rect['height']*.28)
+    page.wait_for_timeout(100)
+    assert page.evaluate('state.player')==spawn and page.evaluate('state.energy')==100
+    stick_step('left')
+    assert page.evaluate('state.player.x')==spawn['x']-1
+    page.wait_for_timeout(400)
+    assert page.evaluate('state.player.x')==spawn['x']-1
+    page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
+    # Secondary touch on the action button while the primary finger holds the stick.
+    page.evaluate("state.tileOverrides['9,12']={object:{type:'tree',variant:1}}")
+    page.locator('[data-tool=axe]').tap()
+    stick=page.locator('#moveStick').bounding_box()
+    button=page.locator('#actionButton').bounding_box()
+    first={'x':stick['x']+stick['width']*.18,'y':stick['y']+stick['height']*.5,'id':1}
+    second={'x':button['x']+button['width']*.5,'y':button['y']+button['height']*.5,'id':2}
+    touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[first]})
+    try:
+        page.wait_for_function("player.direction==='left' && controls.direction==='left'")
+        touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[first,second]})
+        page.wait_for_function('player.actionTime>0')
+    finally:
+        touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+    page.wait_for_function('player.actionTime===0 && state.inventory.wood===3')
+    assert page.evaluate('state.energy===95 && state.player.x===10')
+    page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
+    page.screenshot(path=str(report/'landscape-controls.png'))
+    print('Landscape: full-width map, touch joystick, release stops, map taps do not move passed')
     def new_day():
-        tap_tile(12,9);page.locator('#dayDialog').wait_for(state='visible');page.locator('#confirmDay').tap();assert page.evaluate('state.player.x===12 && state.player.y===10')
+        reach_tile(12,9);page.locator('#dayDialog').wait_for(state='visible');page.locator('#confirmDay').tap();assert page.evaluate('state.player.x===12 && state.player.y===10')
     # ART-07A: atlas, nine continuous fence cells and 2x rendering.
     assert page.evaluate("""() => {
       const img=assets.images.get('fence_atlas_01'),s=createState();
@@ -435,22 +503,22 @@ with sync_playwright() as p:
     }""")
     (report/'pond-preview.png').write_bytes(base64.b64decode(page.evaluate('window.pondPreview').split(',')[1]))
     page.evaluate("state.player={x:13,y:16};player.reset(state);centerPlayer();commit()")
-    tap_tile(13,19)
+    reach_tile(13,19)
     assert page.evaluate("state.player.x===13&&state.player.y===19&&state.energy===100")
     assert page.locator('#status').inner_text()=='Фермер на пирсе.'
-    tap_tile(14,19)
+    reach_tile(14,19)
     assert page.evaluate("state.player.x===13&&state.player.y===19")
     assert page.locator('#status').inner_text()=='В воду и заросли нельзя зайти.'
     page.evaluate("state=createState();player.reset(state);selectTool(null);centerPlayer();commit()")
-    print('ART-06A: exact atlas crops, collision, pier touch walking and water blocking passed')
+    print('ART-06A: exact atlas crops, collision, pier joystick walking and water blocking passed')
     # Tap well without opening the house or shipping dialog.
-    tap_tile(9,9)
+    reach_tile(9,9)
     assert page.locator('#status').inner_text()=='Колодец.'
     assert not page.locator('#dayDialog').is_visible()
     assert not page.locator('#shippingDialog').is_visible()
     assert page.evaluate('state.energy===100')
     page.evaluate("state.player={x:10,y:12};player.reset(state);centerPlayer();commit()")
-    print('ART-04B: mobile touch and walk to well passed')
+    print('ART-04B: mobile joystick and action at well passed')
     # Real touch axe action in a temporary test fixture next to spawn.
     page.evaluate("""() => {
       state.tileOverrides['9,12']={object:{type:'tree',variant:1}};
@@ -459,10 +527,10 @@ with sync_playwright() as p:
       ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('axe_sheet'))window.axeFramesSeen.push(a[1]);return original(...a);};
     }""")
     page.locator('[data-tool=axe]').tap()
-    tap_tile(9,12)
+    reach_tile(9,12)
     page.wait_for_function('state.inventory.wood===3 && player.actionTime===0')
     assert page.evaluate("state.energy===95 && !tileAt(state,9,12).object && [0,48,96].every(x=>window.axeFramesSeen.includes(x))")
-    print('ART-03B: actual touch input, all three drawn axe phases, one reward passed')
+    print('ART-03B: actual action button touch, all three drawn axe phases, one reward passed')
     page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
     # Real touch pickaxe action in a temporary test fixture next to spawn.
     page.evaluate("""() => {
@@ -472,23 +540,23 @@ with sync_playwright() as p:
       ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('pickaxe_sheet'))window.pickaxeFramesSeen.push(a[1]);return original(...a);};
     }""")
     page.locator('[data-tool=pickaxe]').tap()
-    tap_tile(9,12)
+    reach_tile(9,12)
     page.wait_for_function('state.inventory.stone===3 && player.actionTime===0')
     assert page.evaluate("state.energy===95 && !tileAt(state,9,12).object && [0,48,96].every(x=>window.pickaxeFramesSeen.includes(x))")
-    print('ART-03B: actual touch input, all three drawn pickaxe phases, one reward passed')
+    print('ART-03B: actual action button touch, all three drawn pickaxe phases, one reward passed')
     page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
-    tap_tile(8,11);assert page.evaluate('state.player.x===8 && state.player.y===11 && state.energy===100')
+    reach_tile(8,11);assert page.evaluate('state.player.x===8 && state.player.y===11 && state.energy===100')
     page.evaluate("""() => {
       window.hoeFramesSeen=[];
       const original=ctx.drawImage.bind(ctx);
       ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('hoe_sheet'))window.hoeFramesSeen.push(a[1]);return original(...a);};
     }""")
-    page.locator('[data-tool=hoe]').tap();tap_tile(9,11)
+    page.locator('[data-tool=hoe]').tap();reach_tile(9,11)
     page.wait_for_function("tileAt(state,9,11).soil==='tilled' && player.actionTime===0")
     assert page.locator('#energy').inner_text()=='98/100'
     assert page.evaluate("state.skills.farming.xp===2 && [0,48,96].every(x=>window.hoeFramesSeen.includes(x))")
-    print('ART-03B: actual touch input, all three drawn hoe phases, one reward passed')
-    page.locator('[data-tool=seed]').tap();page.locator('#seedList button').first.tap();tap_tile(9,11)
+    print('ART-03B: actual action button touch, all three drawn hoe phases, one reward passed')
+    page.locator('[data-tool=seed]').tap();page.locator('#seedList button').first.tap();reach_tile(9,11)
     assert page.locator('#seeds').inner_text()=='9'
     page.evaluate("""() => {
       window.wateringFramesSeen=[];window.waterDropsSeen=0;
@@ -501,7 +569,7 @@ with sync_playwright() as p:
         if i: page.locator('[data-tool=wateringCan]').tap()
         energy=page.evaluate('state.energy')
         xp=page.evaluate('state.skills.watering.xp')
-        tap_tile(9,11)
+        reach_tile(9,11)
         page.wait_for_function("tileAt(state,9,11).watered && player.actionTime===0")
         assert page.evaluate('state.energy')==energy-1
         assert page.evaluate('state.skills.watering.xp')==xp+2
@@ -517,14 +585,14 @@ with sync_playwright() as p:
     }""")
     energy=page.evaluate('state.energy')
     xp=page.evaluate('state.skills.farming.xp')
-    page.locator('[data-tool=harvest]').tap();tap_tile(9,11)
+    page.locator('[data-tool=harvest]').tap();reach_tile(9,11)
     page.wait_for_function("!tileAt(state,9,11).crop && player.actionTime===0")
     assert page.evaluate('state.inventory.wheat')==1
     assert page.evaluate('state.energy')==energy-1
     assert page.evaluate('state.skills.farming.xp')==xp+10
     assert page.evaluate("[0,48,96].every(x=>window.harvestFramesSeen.includes(x))")
     print('ART-03B: actual touch harvest, all three drawn phases and one reward passed')
-    tap_tile(11,10);page.locator('#shippingDialog').wait_for(state='visible')
+    reach_tile(11,10);page.locator('#shippingDialog').wait_for(state='visible')
     assert page.locator('#shipFrom').inner_text().find('Пшеница')>=0
     # Drag one unit using mouse pointer; button fallback also checked.
     a=page.locator('#shipFrom .dragHandle').bounding_box();z=page.locator('#shipBox').bounding_box()
@@ -540,7 +608,7 @@ with sync_playwright() as p:
     page.locator('#inventoryToggle').tap();page.locator('#viewToggle').tap();page.locator('#grid').tap();assert page.locator('#grid').get_attribute('aria-pressed')=='true';page.locator('#grid').tap();page.locator('#closeView').tap()
     assert not errors,errors
     page.screenshot(path=str(report/'test.png'))
-    print('Browser: Embedded PNG loaded, all seasonal sets rendered; touch farming, day cycle, drag shipment, return, payout, seed purchase, backup roundtrip passed')
+    print('Browser: Embedded PNG loaded, all seasonal sets rendered; joystick and action farming, day cycle, drag shipment, return, payout, seed purchase, backup roundtrip passed')
     if '<meta name="farm-dev-enabled" content="true">' in html:
         assert page.locator('#devBadge').count()==0
         # Exercise normal and DEV on the same origin with genuine localStorage.
