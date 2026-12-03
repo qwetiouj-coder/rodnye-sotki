@@ -16,7 +16,7 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 90
+    assert page.evaluate('assets.images.size') == 91
     assert page.evaluate("""() => {
       for (const season of ['spring','summer','autumn','winter']) {
         for (let i=1;i<=3;i++) {
@@ -130,7 +130,7 @@ with sync_playwright() as p:
       p.animate('axe',()=>applyTool(s,'axe',target.x,target.y));p.update(.31);
       if(!tileAt(s,target.x,target.y).object||s.energy!==100)return false;
       p.update(.02);p.update(1);
-      return !tileAt(s,target.x,target.y).object&&s.energy===95&&s.inventory.wood===3;
+      if(tileAt(s,target.x,target.y).hits!==1||s.inventory.wood!==0)return false;for(let i=1;i<8;i++)if(!applyTool(s,'axe',target.x,target.y).ok)return false;return !tileAt(s,target.x,target.y).object&&s.energy===95&&s.inventory.wood===3;
     }""")
     print('ART-03B: tree remains until axe impact; one reward verified')
     assert page.evaluate("""() => {
@@ -157,7 +157,7 @@ with sync_playwright() as p:
       p.animate('pickaxe',()=>applyTool(s,'pickaxe',target.x,target.y));p.update(.31);
       if(!tileAt(s,target.x,target.y).object||s.energy!==100)return false;
       p.update(.02);p.update(1);
-      return !tileAt(s,target.x,target.y).object&&s.energy===95&&s.inventory.stone===3;
+      if(tileAt(s,target.x,target.y).hits!==1||s.inventory.stone!==0)return false;for(let i=1;i<4;i++)if(!applyTool(s,'pickaxe',target.x,target.y).ok)return false;return !tileAt(s,target.x,target.y).object&&s.energy===95&&s.inventory.stone===3;
     }""")
     print('ART-03B: rock remains until pickaxe impact; one reward verified')
     assert page.evaluate("""() => {
@@ -397,46 +397,45 @@ with sync_playwright() as p:
         page.screenshot(path=str(report/f'season-{day}.png'))
     assert page.locator('#energy').inner_text()=='100/100', errors
     touch=page.context.new_cdp_session(page)
-    directions={(1,0):'right',(-1,0):'left',(0,1):'down',(0,-1):'up'}
+    directions={(1,0):'right',(-1,0):'left',(0,1):'down',(0,-1):'up',(1,1):'downRight',(-1,1):'downLeft',(1,-1):'upRight',(-1,-1):'upLeft'}
     vectors={v:k for k,v in directions.items()}
-    def stick_step(direction, blocked=False):
+    def stick_move(direction, duration=100):
         box=page.locator('#moveStick').bounding_box()
         dx,dy=vectors[direction]
-        point={'x':box['x']+box['width']*(.5+.32*dx),'y':box['y']+box['height']*(.5+.32*dy),'id':1}
+        point={'x':box['x']+box['width']*(.5+.30*dx),'y':box['y']+box['height']*(.5+.30*dy),'id':1}
         touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[point]})
         try:
-            page.wait_for_function('d=>player.direction===d',arg=direction)
-            if not blocked:
-                page.wait_for_function('player.moving')
-            else:
-                page.wait_for_timeout(70)
-                assert not page.evaluate('player.moving')
+            page.wait_for_function('d=>player.aim===d',arg=direction)
+            page.wait_for_timeout(duration)
         finally:
             touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
         page.wait_for_function('!player.moving && controls.direction===null')
     def reach_tile(x,y):
-        # Pathfinding is test-only route planning; each step is driven by actual touch.
+        # Legacy exact-tile scenarios use center fixtures after actual touch movement;
+        # independent free-motion tests below verify fractional positions without snapping.
         route=page.evaluate("""([x,y])=>{
           const q=tileAt(state,x,y),adjacent=!!(q.object||state.selectedTool)&&!(!q.object&&q.pond);
-          return {path:findPath(state,state.player,{x,y},adjacent),adjacent,pond:!!q.pond,blocked:!!q.object};
+          return {path:findPath(state,{x:Math.round(state.player.x),y:Math.round(state.player.y)},{x,y},adjacent),adjacent,pond:!!q.pond,blocked:!!q.object};
         }""",[x,y])
         assert route['path'] is not None, (x,y,route)
-        pos=page.evaluate('state.player')
+        pos=page.evaluate('({x:Math.round(state.player.x),y:Math.round(state.player.y)})')
         for step in route['path']:
-            stick_step(directions[(step['x']-pos['x'],step['y']-pos['y'])])
-            assert page.evaluate('state.player')==step
+            direction=directions[(step['x']-pos['x'],step['y']-pos['y'])]
+            stick_move(direction,200)
+            actual=page.evaluate('state.player')
+            dx,dy=vectors[direction]
+            assert (actual['x']-pos['x'])*dx+(actual['y']-pos['y'])*dy>.15, (pos,step,actual)
+            page.evaluate("p=>{state.player=p;player.reset(state);centerPlayer();commit()}",step)
             pos=step
         if route['adjacent']:
             direction=directions[(x-pos['x'],y-pos['y'])]
             if route['blocked']:
-                stick_step(direction,blocked=True)
-            else:
-                # The action integration fixture may already be adjacent to a walkable plot.
-                # Set facing only; all movement and button presses remain actual touch input.
-                page.evaluate('d=>{player.direction=d}',direction)
-            if not route['pond']:
-                page.locator('#actionButton').tap()
-                page.wait_for_function('!actionQueued')
+                stick_move(direction,200)
+                assert page.evaluate('canOccupy(state,player.x,player.y)')
+                page.evaluate("p=>{state.player=p;player.reset(state);centerPlayer();commit()}",pos)
+            page.evaluate('d=>{player.aim=d;player.direction=d}',direction)
+            page.locator('#actionButton').tap()
+            page.wait_for_function('!actionQueued')
     # No tap-to-walk or tap-to-use-tool remains; joystick drives movement.
     assert page.evaluate('canvas.getBoundingClientRect().width>canvas.getBoundingClientRect().height')
     spawn=page.evaluate('state.player')
@@ -444,11 +443,52 @@ with sync_playwright() as p:
     page.touchscreen.tap(rect['x']+rect['width']*.50,rect['y']+rect['height']*.28)
     page.wait_for_timeout(100)
     assert page.evaluate('state.player')==spawn and page.evaluate('state.energy')==100
-    stick_step('left')
-    assert page.evaluate('state.player.x')==spawn['x']-1
+    # Manual drag, two-finger pinch and mouse wheel cannot change the camera.
+    assert page.locator('.camera,#plus,#minus,#home').count()==0
+    camera_before=page.evaluate('[camera.x,camera.y,camera.zoom]')
+    assert camera_before[2]==.95
+    x=rect['x']+rect['width']*.50
+    y=rect['y']+rect['height']*.28
+    touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y,'id':1}]})
+    touch.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+80,'y':y+60,'id':1}]})
+    touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+    touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x-25,'y':y,'id':1},{'x':x+25,'y':y,'id':2}]})
+    touch.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x-75,'y':y,'id':1},{'x':x+75,'y':y,'id':2}]})
+    touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+    page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+50,y+25,steps=4);page.mouse.up()
+    page.mouse.wheel(0,-400)
+    page.wait_for_timeout(100)
+    assert page.evaluate('[camera.x,camera.y,camera.zoom]')==camera_before
+    assert page.evaluate('state.player')==spawn
+    stick_move('downRight',100)
+    moved=page.evaluate('state.player')
+    dx,dy=moved['x']-spawn['x'],moved['y']-spawn['y']
+    assert .05<dx<.95 and abs(dx-dy)<.00001
     page.wait_for_timeout(400)
-    assert page.evaluate('state.player.x')==spawn['x']-1
+    assert page.evaluate('state.player')==moved
+    assert page.evaluate('JSON.parse(testStorage.get(SAVE_KEY)).player.x')==moved['x']
+    print('Free movement: real diagonal touch, fractional position, immediate stop and saved coordinates')
+    # No test snapping during these collision and facing scenarios.
+    page.evaluate("state.player={x:11,y:8};player.reset(state);centerPlayer();commit()")
+    stick_move('right',600)
+    assert page.evaluate('player.x>11 && player.x<=11.320000001 && player.y===8 && canOccupy(state,player.x,player.y)')
+    assert page.evaluate("facingTile(state,player.aim).landmark.id==='home'")
+    assert page.evaluate('JSON.stringify(deserializeState(testStorage.get(SAVE_KEY)).player)===JSON.stringify(state.player)')
+    page.evaluate("state.player={x:11,y:9};player.reset(state);centerPlayer();commit()")
+    stick_move('downRight',350)
+    assert page.evaluate("Math.round(player.x)===11 && Math.round(player.y)===9 && canOccupy(state,player.x,player.y)")
+    assert page.evaluate("['home','shipping'].includes(facingTile(state,player.aim).landmark?.id)")
+    print('Audit: real touch at house wall and blocked corner; target is not behind obstacle; saved position reopens')
     page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
+    page.evaluate('state.player={x:14,y:12};player.reset(state);centerPlayer()')
+    before=page.evaluate('camera.x')
+    stick_move('left',100)
+    pos=page.evaluate('state.player.x')
+    assert 13<pos<14
+    assert abs(page.evaluate('camera.x')-(before+(pos-14)*64))<.00001
+    assert page.evaluate('camera.zoom')==.95
+    page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
+    print('Fixed camera: no controls, drag, pinch or wheel; follows farmer at original zoom')
     # Secondary touch on the action button while the primary finger holds the stick.
     page.evaluate("state.tileOverrides['9,12']={object:{type:'tree',variant:1}}")
     page.locator('[data-tool=axe]').tap()
@@ -463,13 +503,59 @@ with sync_playwright() as p:
         page.wait_for_function('player.actionTime>0')
     finally:
         touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
-    page.wait_for_function('player.actionTime===0 && state.inventory.wood===3')
-    assert page.evaluate('state.energy===95 && state.player.x===10')
+    page.wait_for_function("player.actionTime===0 && tileAt(state,9,12).hits===1")
+    assert page.evaluate('state.inventory.wood===0 && Math.round(state.player.x)===10')
     page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
     page.screenshot(path=str(report/'landscape-controls.png'))
     print('Landscape: full-width map, touch joystick, release stops, map taps do not move passed')
+    def enter_room():
+        page.evaluate('selectTool(null)')
+        reach_tile(16,10)
+        stick_move('up',200)
+        page.wait_for_function("document.getElementById('actionLabel').textContent==='Войти'")
+        page.locator('#actionButton').tap()
+        page.wait_for_function("state.activeLocation==='home'")
+        assert page.evaluate('state.player.x===4 && state.player.y===5 && camera.zoom===.95')
+    def leave_room():
+        stick_move('down',2000)
+        page.wait_for_function("document.getElementById('actionLabel').textContent==='Выйти'")
+        page.locator('#actionButton').tap()
+        page.wait_for_function("state.activeLocation==='farm'")
+        assert page.evaluate('state.player.x===16 && state.player.y===10')
     def new_day():
-        reach_tile(12,9);page.locator('#dayDialog').wait_for(state='visible');page.locator('#confirmDay').tap();assert page.evaluate('state.player.x===12 && state.player.y===10')
+        enter_room()
+        stick_move('up',2000)
+        page.wait_for_function("document.getElementById('actionLabel').textContent==='Спать'")
+        page.locator('#actionButton').tap()
+        page.locator('#dayDialog').wait_for(state='visible')
+        page.locator('#confirmDay').tap()
+        assert page.evaluate("state.activeLocation==='home' && state.player.x===4 && state.player.y===0")
+        leave_room()
+    # Dedicated uninterrupted touch interaction at the actual right-side porch.
+    page.evaluate("state.player={x:16,y:11};player.reset(state);centerPlayer();commit()")
+    stick_move('up',700)
+    assert page.evaluate("Math.round(state.player.x)===16 && Math.round(state.player.y)===10 && state.activeLocation==='farm'")
+    page.locator('#actionButton').tap()
+    page.wait_for_function("state.activeLocation==='home'")
+    assert page.evaluate("state.player.x===4 && state.player.y===5 && document.querySelectorAll('[data-tool]:disabled').length===document.querySelectorAll('[data-tool]').length")
+    assert page.evaluate("""()=>{
+      const img=assets.images.get('wood_floor_01');if(!img||img.width!==96||img.height!==96)return false;
+      const c=document.createElement('canvas');c.width=1280;c.height=720;const g=c.getContext('2d'),calls=[],draw=g.drawImage.bind(g);
+      g.drawImage=(im,...args)=>{calls.push([im,...args]);return draw(im,...args);};
+      const count=render(g,{x:288,y:192,w:1280,h:720,zoom:.95},state,false,assets,player);
+      const tiles=calls.filter(a=>a[0]===img);
+      return count===54&&tiles.length===54&&tiles.every(a=>a[3]===32&&a[4]===32&&a[7]===64&&a[8]===64)&&calls.length===55;
+    }""")
+    page.screenshot(path=str(report/'home-room.png'))
+    stick_move('upRight',140)
+    assert page.evaluate("state.activeLocation==='home' && player.x>4 && player.y<5 && canOccupy(state,player.x,player.y)")
+    assert page.evaluate("JSON.stringify(deserializeState(testStorage.get(SAVE_KEY)).player)===JSON.stringify(state.player) && deserializeState(testStorage.get(SAVE_KEY)).activeLocation==='home'")
+    # Return to the center by actual touch; a fixture only aligns the following exit test.
+    page.evaluate("state.player={x:4,y:4};player.reset(state);centerPlayer();commit()")
+    leave_room()
+    assert page.evaluate("state.energy===100 && state.day===1 && !document.querySelector('[data-tool]:disabled')")
+    page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
+    print('Home: actual porch touch, isolated 9x6 floor with 54 atlas cells, diagonal room walking, saved interior position and action exit')
     # ART-07A: atlas, nine continuous fence cells and 2x rendering.
     assert page.evaluate("""() => {
       const img=assets.images.get('fence_atlas_01'),s=createState();
@@ -503,11 +589,11 @@ with sync_playwright() as p:
     }""")
     (report/'pond-preview.png').write_bytes(base64.b64decode(page.evaluate('window.pondPreview').split(',')[1]))
     page.evaluate("state.player={x:13,y:16};player.reset(state);centerPlayer();commit()")
-    reach_tile(13,19)
-    assert page.evaluate("state.player.x===13&&state.player.y===19&&state.energy===100")
-    assert page.locator('#status').inner_text()=='Фермер на пирсе.'
-    reach_tile(14,19)
-    assert page.evaluate("state.player.x===13&&state.player.y===19")
+    stick_move('down',1500)
+    assert page.evaluate("state.player.x===13&&Math.round(state.player.y)===19&&state.energy===100&&canOccupy(state,player.x,player.y)")
+    assert page.evaluate("tileAt(state,13,Math.round(player.y)).terrain==='pier'")
+    stick_move('right',350)
+    assert page.evaluate("Math.round(state.player.x)===13&&Math.round(state.player.y)===19&&canOccupy(state,player.x,player.y)")
     assert page.locator('#status').inner_text()=='В воду и заросли нельзя зайти.'
     page.evaluate("state=createState();player.reset(state);selectTool(null);centerPlayer();commit()")
     print('ART-06A: exact atlas crops, collision, pier joystick walking and water blocking passed')
@@ -528,8 +614,19 @@ with sync_playwright() as p:
     }""")
     page.locator('[data-tool=axe]').tap()
     reach_tile(9,12)
-    page.wait_for_function('state.inventory.wood===3 && player.actionTime===0')
-    assert page.evaluate("state.energy===95 && !tileAt(state,9,12).object && [0,48,96].every(x=>window.axeFramesSeen.includes(x))")
+    page.wait_for_function("player.actionTime===0 && tileAt(state,9,12).hits===1")
+    for hit in range(2,8):
+        page.locator('#actionButton').tap()
+        page.wait_for_function("player.actionTime===0 && !actionQueued")
+        assert page.evaluate('tileAt(state,9,12).hits')==hit
+        assert page.evaluate('state.inventory.wood===0 && player.falls.length===0')
+    page.evaluate("""()=>{window.fallAngles=[];const rotate=ctx.rotate.bind(ctx);ctx.rotate=a=>{window.fallAngles.push(a);return rotate(a);}}""")
+    page.locator('#actionButton').tap()
+    page.wait_for_function("state.inventory.wood===3 && player.falls.length===1")
+    page.screenshot(path=str(report/'tree-fall.png'))
+    page.wait_for_function('player.actionTime===0 && player.falls.length===0')
+    assert page.evaluate("state.energy===95 && !tileAt(state,9,12).object && [0,48,96].every(x=>window.axeFramesSeen.includes(x)) && window.fallAngles.some(a=>Math.abs(a)>1)")
+    print('Tree durability: eight actual action touches, final reward and seasonal sprite fall rotation')
     print('ART-03B: actual action button touch, all three drawn axe phases, one reward passed')
     page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
     # Real touch pickaxe action in a temporary test fixture next to spawn.
@@ -541,6 +638,13 @@ with sync_playwright() as p:
     }""")
     page.locator('[data-tool=pickaxe]').tap()
     reach_tile(9,12)
+    page.wait_for_function("player.actionTime===0 && tileAt(state,9,12).hits===1")
+    for hit in [2,3]:
+        page.locator('#actionButton').tap()
+        page.wait_for_function("player.actionTime===0 && !actionQueued")
+        assert page.evaluate('tileAt(state,9,12).hits')==hit
+        assert page.evaluate('state.inventory.stone===0')
+    page.locator('#actionButton').tap()
     page.wait_for_function('state.inventory.stone===3 && player.actionTime===0')
     assert page.evaluate("state.energy===95 && !tileAt(state,9,12).object && [0,48,96].every(x=>window.pickaxeFramesSeen.includes(x))")
     print('ART-03B: actual action button touch, all three drawn pickaxe phases, one reward passed')
@@ -556,8 +660,18 @@ with sync_playwright() as p:
     assert page.locator('#energy').inner_text()=='98/100'
     assert page.evaluate("state.skills.farming.xp===2 && [0,48,96].every(x=>window.hoeFramesSeen.includes(x))")
     print('ART-03B: actual action button touch, all three drawn hoe phases, one reward passed')
+    page.evaluate("""() => {
+      window.plantFramesSeen=[];
+      const original=ctx.drawImage.bind(ctx);
+      ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('harvest_sheet'))window.plantFramesSeen.push(a[1]);return original(...a);};
+    }""")
     page.locator('[data-tool=seed]').tap();page.locator('#seedList button').first.tap();reach_tile(9,11)
+    page.wait_for_function("player.actionTime>0 && player.actionTool==='harvest'")
+    page.locator('#actionButton').tap()
+    page.wait_for_function("tileAt(state,9,11).crop?.type==='wheat' && player.actionTime===0")
     assert page.locator('#seeds').inner_text()=='9'
+    assert page.evaluate("state.energy===97 && state.skills.farming.xp===5 && [0,48,96].every(x=>window.plantFramesSeen.includes(x))")
+    print('Planting: actual action button, shared harvest sheet in all three phases, exactly one seed and energy spent')
     page.evaluate("""() => {
       window.wateringFramesSeen=[];window.waterDropsSeen=0;
       const original=ctx.drawImage.bind(ctx),rect=ctx.fillRect.bind(ctx);
@@ -668,4 +782,34 @@ with sync_playwright() as p:
         assert not errors,errors
         print('DEV: touch toolbox, gallery, JSON export, reset and real localStorage isolation passed')
         mobile.close()
+    if '<meta name="farm-dev-enabled" content="false">' in html:
+        stable=browser.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,device_scale_factor=1)
+        # Seed storage on a non-game page of the same origin; the old game's
+        # pagehide autosave must not overwrite the migration fixture.
+        stable.route('https://stable.test/**',lambda route: route.fulfill(status=200,content_type='text/html',body='<html></html>' if route.request.url.endswith('/seed') else html))
+        release=stable.new_page()
+        release.on('pageerror',lambda e: errors.append(str(e)))
+        original=page.evaluate("""()=>{
+          const old=createState();delete old.mapRevision;old.player={x:8,y:8};old.coins=777;old.energy=67;old.day=3;
+          old.tileOverrides={'7,7':{soil:'tilled',watered:true,crop:{type:'wheat',growthDays:2,rotten:false}}};
+          return serializeState(old);
+        }""")
+        release.goto('https://stable.test/seed')
+        release.evaluate("""raw=>{
+          localStorage.setItem('farm-game-f0-v04',raw);
+          localStorage.setItem('farm-game-art02-preview-v053','preview-sentinel');
+          localStorage.setItem('dev:farm-game-f0-v04','dev-sentinel');
+        }""",original)
+        release.goto('https://stable.test/')
+        release.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
+        assert release.evaluate("SAVE_KEY==='farm-game-f0-v04'")
+        assert release.evaluate("state.coins===777 && state.energy===67 && state.day===3 && state.mapRevision===4 && state.player.x===10 && state.player.y===12 && tileAt(state,9,11).crop.growthDays===2")
+        assert release.evaluate('localStorage.getItem(STABLE_MIGRATION_BACKUP_KEY)')==original
+        release.goto('https://stable.test/?dev=1')
+        release.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
+        assert release.locator('#devBadge').count()==0
+        assert release.evaluate("state.coins===777 && state.player.x===10 && state.player.y===12 && localStorage.getItem('farm-game-art02-preview-v053')==='preview-sentinel' && localStorage.getItem('dev:'+SAVE_KEY)==='dev-sentinel'")
+        assert not errors,errors
+        print('STABLE: old localStorage migration, backup, isolation and disabled DEV verified')
+        stable.close()
     browser.close()

@@ -1,5 +1,5 @@
-import {canSleep,sleepAtHome} from './systems/HomeSystem.js';
-import {PlayerSystem,facingTile} from './systems/PlayerSystem.js';
+import {canSleep,sleepAtHome,enterHome,exitHome,homeAction} from './systems/HomeSystem.js';
+import {PlayerSystem,facingTile,activeTileAt} from './systems/PlayerSystem.js';
 import {ControlSystem} from './systems/ControlSystem.js';
 import {CROPS,SELL_PRICES} from './config/crops.js';
 import {shippingTotal,transferShipping,buySeeds} from './systems/ShippingSystem.js';
@@ -15,7 +15,6 @@ import {tileAt} from './systems/WorldSystem.js';
 import {locationAt,isLocationOpen} from './systems/LocationSystem.js';
 import {calendarAt} from './systems/CalendarSystem.js';
 import {CameraSystem} from './systems/CameraSystem.js';
-import {InputSystem} from './systems/InputSystem.js';
 import {AssetManager} from './rendering/AssetManager.js';
 import {render} from './rendering/TileRenderer.js';
 import {devStorage,installDevPanel} from './systems/DevSystem.js';
@@ -24,7 +23,7 @@ let storage;try{storage=devStorage(window.localStorage,devEnabled);}catch{}
 const loaded=loadLocal(storage);let state=loaded.state,saveOK=loaded.ok;
 const player=new PlayerSystem(state);
 const camera=new CameraSystem(),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false}),assets=new AssetManager();let grid=false,debug=false,frames=0,last=performance.now(),fps=0;const $=id=>document.getElementById(id);
-function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const w=r.width>=r.height?CONFIG.width:CONFIG.height;camera.resize(w,w*r.height/r.width);const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(canvas.width/camera.w,0,0,canvas.height/camera.h,0,0);}
+function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const w=r.width>=r.height?CONFIG.width:CONFIG.height;camera.resize(w,w*r.height/r.width);centerPlayer();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(canvas.width/camera.w,0,0,canvas.height/camera.h,0,0);}
 new ResizeObserver(resize).observe(canvas);resize();
 function status(msg){const el=$('status');if(el.textContent!==msg)el.textContent=msg;}
 const seasonNames={spring:'Весна',summer:'Лето',autumn:'Осень',winter:'Зима'};
@@ -34,15 +33,19 @@ function updateHUD(){
  $('energyFill').style.width=`${100*state.energy/state.maxEnergy}%`;
  const cal=calendarAt(state.day);$('day').textContent=`${seasonNames[cal.season]} ${cal.seasonDay}/${CONFIG.seasonDays}`;$('day').title=`Год ${cal.year}, день ${state.day}`;
  $('saveStatus').textContent=saveOK?'✓ Локально':'⚠ Нет автосохранения';
- $('saveDetails').textContent=saveOK?'Автосохранение после действий и смены дня. Оно привязано к браузеру и адресу файла. Сделай резервную копию перед обновлением сборки.':'Автосохранение недоступно. Скопируй код резервной копии и сохрани его в заметках.';
+ $('saveDetails').textContent=saveOK?'Автосохранение при движении, после действий и смены дня. Оно привязано к браузеру и адресу файла. Сделай резервную копию перед обновлением сборки.':'Автосохранение недоступно. Скопируй код резервной копии и сохрани его в заметках.';
 }
 function commit(){saveOK=saveLocal(storage,state);updateHUD();}
+let lastInsideControls=null;
 const actionLabels={axe:['🪓','Рубить'],pickaxe:['⛏','Добыть'],hoe:['⚒','Вспахать'],wateringCan:['💧','Полить'],harvest:['🌾','Собрать']};
 function updateActionButton(){
- const tool=state.selectedTool,label=tool?.startsWith('seed:')?['🌱','Посадить']:actionLabels[tool]||['✋','Действие'];
- $('actionIcon').textContent=label[0];$('actionLabel').textContent=label[1];$('actionButton').setAttribute('aria-label',label[1]);
+ const tool=state.selectedTool,action=homeAction(state,player.aim||player.direction),inside=state.activeLocation==='home';
+ const label=action==='enter'?['🚪','Войти']:action==='exit'?['🚪','Выйти']:action==='sleep'?['🌙','Спать']:inside?['✋','Действие']:tool?.startsWith('seed:')?['🌱','Посадить']:actionLabels[tool]||['✋','Действие'];
+ if($('actionLabel').textContent!==label[1]){$('actionIcon').textContent=label[0];$('actionLabel').textContent=label[1];$('actionButton').setAttribute('aria-label',label[1]);}
+ if(lastInsideControls!==inside){lastInsideControls=inside;document.querySelectorAll('[data-tool]').forEach(t=>{t.disabled=inside;});}
 }
 function selectTool(tool){
+ if(state.activeLocation==='home')tool=null;
  if(player.actionTime>0)player.cancel();
  actionQueued=false;state.selectedTool=tool;
  document.querySelectorAll('[data-tool]').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.tool===tool||(t.dataset.tool==='seed'&&tool?.startsWith('seed:')))));
@@ -52,33 +55,38 @@ let actionQueued=false;
 const modalOpen=()=>!!document.querySelector('dialog[open]');
 function queueAction(){if(!modalOpen()&&!document.hidden&&player.actionTime<=0)actionQueued=true;}
 function performAction(){
- if(player.moving||player.actionTime>0||modalOpen())return;
- const s=facingTile(state,player.direction),tool=state.selectedTool;
+ if(player.actionTime>0||modalOpen())return;
+ const direction=player.aim||player.direction,home=homeAction(state,direction);
+ if(home==='enter'||home==='exit'){
+  const changed=home==='enter'?enterHome(state,direction):exitHome(state,direction);
+  if(changed){controls.clear();player.reset(state);player.direction=home==='enter'?'up':'down';selectTool(null);centerPlayer();commit();status(home==='enter'?'Дом · выход внизу по центру; сон у дальней стены по центру.':'Усадьба · у крыльца');}
+  return;
+ }
+ if(state.activeLocation==='home'){if(home==='sleep')openHome();else status('Дом · выход внизу по центру; сон у дальней стены по центру.');return;}
+ const s=facingTile(state,direction),tool=state.selectedTool;
  state.selectedTile=s;
  if(!s||!s.open){status('За пределами карты');return;}
  if(s.object?.type==='fence'){status('Деревянный забор.');return;}
  if(s.pond){status(s.object?'В воду и заросли нельзя зайти.':s.terrain==='pier'?'Фермер на пирсе.':'Берег пруда.');return;}
  if(s.landmark){
-  if(s.landmark.id==='home')openHome();
+  if(s.landmark.id==='home')status('Вход в дом — у крыльца справа.');
   else if(s.landmark.id==='shipping')openShipping();
   else if(s.landmark.id==='well')status('Колодец.');
   return;
  }
- if(tool==='axe'||tool==='pickaxe'||tool==='hoe'||tool==='wateringCan'||tool==='harvest'){
+ if(tool){
   const checked=applyTool(state,tool,s.x,s.y,true);if(!checked.ok){status(checked.message);return;}
   status(checked.message);
-  player.animate(tool,()=>{const result=applyTool(state,tool,s.x,s.y);if(result.ok){state.selectedTile=tileAt(state,s.x,s.y);commit();}status(result.message);});return;
+  player.animate(tool,()=>{const result=applyTool(state,tool,s.x,s.y);if(result.ok){if(result.destroyed?.type==='tree')player.fallTree(s.x,s.y,result.destroyed.variant,calendarAt(state.day).season);state.selectedTile=tileAt(state,s.x,s.y);commit();}status(result.message);});return;
  }
- if(tool){const result=applyTool(state,tool,s.x,s.y);if(result.ok){player.animate(tool);state.selectedTile=tileAt(state,s.x,s.y);commit();}status(result.message);return;}
  if(s.crop){status(`${CROPS[s.crop.type].name} · ${s.crop.rotten?'сгнило':isRipe(s.crop)?'созрело':s.crop.growthDays+'/'+CROPS[s.crop.type].days+' дней'} · ${s.watered?'полито':'сухо'}`);return;}
  status(s.object?'Осмотр: '+(s.object.type==='tree'?'дерево':'камень'):'Выбери инструмент для действия.');
 }
 const controls=new ControlSystem($('moveStick'),$('stickKnob'),$('actionButton'),queueAction,modalOpen);
-// Touching the map is camera-only; a tap cannot move the farmer or spend energy.
-new InputSystem(canvas,camera,()=>{});
+// Map input is intentionally disabled: the camera follows the farmer only.
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{
- const tool=b.dataset.tool;if(tool==='seed'){player.cancel();openSeeds();return;}if(state.selectedTool===tool){selectTool(null);status('Стик — движение. Кнопка справа — действие перед фермером.');return;}
- selectTool(tool);status(tool==='harvest'?'Сбор: повернись к растению и нажми кнопку справа.':`${b.textContent.trim()} · ${TOOL_RULES[tool].energy} ⚡ за действие.`);
+ if(state.activeLocation==='home')return;const tool=b.dataset.tool;if(tool==='seed'){player.cancel();openSeeds();return;}if(state.selectedTool===tool){selectTool(null);status('Стик — движение. Кнопка справа — действие перед фермером.');return;}
+ selectTool(tool);status(tool==='harvest'?'Сбор: повернись к растению и нажми кнопку справа.':`${b.textContent.trim()} · ${TOOL_RULES[tool].hits?TOOL_RULES[tool].hits+' ударов · '+TOOL_RULES[tool].energy+' ⚡ за объект':TOOL_RULES[tool].energy+' ⚡ за действие'}.`);
 }));
 function openSeeds(){const list=$('seedList');list.replaceChildren();for(const [id,c] of Object.entries(CROPS)){const b=document.createElement('button');b.className='wide';b.textContent=`${c.name} · ${state.inventory[c.seed]} шт. · ${c.days} дн. · ${c.seasons.map(k=>seasonNames[k]).join(', ')}`;b.onclick=()=>{selectTool('seed:'+id);$('seedDialog').close();status(`${c.name}: повернись к вспаханной грядке и нажми «Посадить»${c.seasons.includes(calendarAt(state.day).season)?'':' · Вне сезона!'}`);};list.append(b);}$('seedDialog').showModal();}
 $('closeSeed').onclick=()=>$('seedDialog').close();
@@ -97,7 +105,7 @@ $('skillsToggle').onclick=()=>{const list=$('skillsList');list.replaceChildren()
 $('closeSkills').onclick=()=>$('skillsDialog').close();
 function openHome(){if(!canSleep(state))return;player.cancel();$('daySummary').textContent=`День ${state.day} завершится. Осталось ${state.energy} энергии. К выплате ${shippingTotal(state)} монет.`;$('dayDialog').showModal();}
 $('closeDay').onclick=()=>$('dayDialog').close();
-$('confirmDay').onclick=()=>{if(!$('dayDialog').open)return;const report=sleepAtHome(state);if(!report){$('dayDialog').close();status('Подойди к дому, чтобы спать.');return;}player.reset(state);selectTool(null);centerPlayer();$('dayDialog').close();commit();status(`День ${state.day} · +${report.payout} 🪙 · созрело ${report.ripe} · сгнило ${report.rotten}`);};
+$('confirmDay').onclick=()=>{if(!$('dayDialog').open)return;const report=sleepAtHome(state);if(!report){$('dayDialog').close();status('Подойди к дальней стене комнаты, чтобы спать.');return;}player.reset(state);player.direction='up';selectTool(null);centerPlayer();$('dayDialog').close();commit();status(`День ${state.day} · +${report.payout} 🪙 · созрело ${report.ripe} · сгнило ${report.rotten}`);};
 $('viewToggle').onclick=()=>{$('inventoryDialog').close();$('viewDialog').showModal();};$('closeView').onclick=()=>$('viewDialog').close();
 $('saveToggle').onclick=()=>{$('inventoryDialog').close();$('saveText').value='';$('backupStatus').textContent='';$('saveDialog').showModal();};
 $('closeSave').onclick=()=>$('saveDialog').close();
@@ -105,9 +113,32 @@ $('exportSave').onclick=()=>{$('saveText').value=serializeState(state);$('saveTe
 $('importSave').onclick=()=>{try{const next=deserializeState($('saveText').value.trim());state=next;player.reset(state);selectTool(null);camera.reset();centerPlayer();commit();$('backupStatus').textContent=saveOK?'Прогресс восстановлен и сохранён.':'Прогресс восстановлен в памяти, автосохранение недоступно.';status('Прогресс восстановлен');}catch{$('backupStatus').textContent='Неверный или несовместимый код. Текущий прогресс не изменён.';}};
 $('resetGame').onclick=()=>$('resetDialog').showModal();$('cancelReset').onclick=()=>$('resetDialog').close();
 $('confirmReset').onclick=()=>{state=createState();player.reset(state);camera.reset();centerPlayer();selectTool(null);$('resetDialog').close();$('saveDialog').close();commit();status('Новая игра');};
-$('plus').onclick=()=>camera.zoomAt(camera.zoom*1.25);$('minus').onclick=()=>camera.zoomAt(camera.zoom/1.25);function centerPlayer(){camera.x=(player.x+.5)*64;camera.y=(player.y+.5)*64;camera.bound();}
-$('home').onclick=()=>{centerPlayer();status('Камера на фермере');};$('grid').onclick=()=>{grid=!grid;$('grid').setAttribute('aria-pressed',String(grid));};$('debugToggle').onclick=()=>{debug=!debug;$('debug').hidden=!debug;$('debugToggle').setAttribute('aria-pressed',String(debug));};
+function centerPlayer(){camera.follow(player,state.activeLocation);}
+$('grid').onclick=()=>{grid=!grid;$('grid').setAttribute('aria-pressed',String(grid));};$('debugToggle').onclick=()=>{debug=!debug;$('debug').hidden=!debug;$('debugToggle').setAttribute('aria-pressed',String(debug));};
 window.addEventListener('pagehide',()=>{controls.clear();actionQueued=false;saveLocal(storage,state);});window.addEventListener('blur',()=>{actionQueued=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden){actionQueued=false;saveLocal(storage,state);}});
 if(devEnabled)installDevPanel({state:()=>state,diagnostics:()=>({fps,zoom:camera.zoom,loaded:assets.images.size,selected:state.selectedTile?{x:state.selectedTile.x,y:state.selectedTile.y}:null}),cancel:()=>player.cancel(),commit,reset:next=>{state=next;player.reset(state);selectTool(null);camera.reset();centerPlayer();commit();},toggleFPS:()=>$('debugToggle').click(),toggleGrid:()=>$('grid').click()});
-centerPlayer();if(saveOK)saveOK=saveLocal(storage,state);updateHUD();updateActionButton();status('Стик — движение. Кнопка справа — действие перед фермером.');
-let prevFrame=performance.now();function frame(now){const dt=Math.min(.05,Math.max(0,(now-prevFrame)/1000));prevFrame=now;if(modalOpen()||document.hidden){controls.clear();actionQueued=false;}else if(!player.moving&&player.actionTime<=0){if(actionQueued){actionQueued=false;performAction();}else if(controls.direction){if(!player.step(controls.direction)){const q=facingTile(state,player.direction);if(q?.pond&&q.object)status('В воду и заросли нельзя зайти.');}}}const wasMoving=player.moving;if(player.update(dt)&&!player.moving){commit();const q=tileAt(state,state.player.x,state.player.y);if(q?.pond)status(q.terrain==='pier'?'Фермер на пирсе.':'Берег пруда.');}if(wasMoving)centerPlayer();if(!player.moving&&player.actionTime<=0)state.selectedTile=facingTile(state,player.direction);const count=render(ctx,camera,state,grid,assets,player);frames++;if(now-last>=500){fps=Math.round(frames*1000/(now-last));frames=0;last=now;if(debug){const s=state.selectedTile;$('debug').textContent=`FPS ${fps} | Z ${camera.zoom.toFixed(2)} | X ${Math.floor(camera.x/64)} Y ${Math.floor(camera.y/64)} | Тайлов ${count} | Выбор ${s?`${s.x},${s.y}`:'—'}`;}}requestAnimationFrame(frame);}requestAnimationFrame(frame);
+centerPlayer();if(saveOK)saveOK=saveLocal(storage,state);updateHUD();updateActionButton();status(state.activeLocation==='home'?'Дом · выход внизу по центру; сон у дальней стены по центру.':'Стик — движение. Кнопка справа — действие перед фермером.');
+let prevFrame=performance.now(),positionDirty=false,lastPositionSave=0;
+function frame(now){
+ const dt=Math.min(.05,Math.max(0,(now-prevFrame)/1000));prevFrame=now;
+ const blocked=modalOpen()||document.hidden;
+ if(blocked){controls.clear();actionQueued=false;}
+ const wasMoving=player.moving;player.stop();
+ if(!blocked&&player.actionTime<=0){
+  if(actionQueued){actionQueued=false;performAction();}
+  else if(controls.direction){
+   const oldX=Math.round(state.player.x),oldY=Math.round(state.player.y);
+   if(player.move(controls.direction,dt)){
+    positionDirty=true;
+    const x=Math.round(state.player.x),y=Math.round(state.player.y);
+    if(x!==oldX||y!==oldY){const q=activeTileAt(state,x,y);if(q?.pond)status(q.terrain==='pier'?'Фермер на пирсе.':'Берег пруда.');}
+   }
+   else {const q=facingTile(state,player.aim||player.direction);if(q?.pond&&q.object)status('В воду и заросли нельзя зайти.');}
+  }
+ }
+ player.update(dt);
+ if(positionDirty&&((wasMoving&&!player.moving)||now-lastPositionSave>=1000)){commit();positionDirty=false;lastPositionSave=now;}
+ centerPlayer();if(player.actionTime<=0)state.selectedTile=state.activeLocation==='home'?null:facingTile(state,player.aim||player.direction);updateActionButton();
+ const count=render(ctx,camera,state,grid,assets,player);frames++;if(now-last>=500){fps=Math.round(frames*1000/(now-last));frames=0;last=now;if(debug){const s=state.selectedTile;$('debug').textContent=`FPS ${fps} | Z ${camera.zoom.toFixed(2)} | X ${Math.floor(camera.x/64)} Y ${Math.floor(camera.y/64)} | Тайлов ${count} | Выбор ${s?`${s.x},${s.y}`:'—'}`;}}
+ requestAnimationFrame(frame);
+}requestAnimationFrame(frame);

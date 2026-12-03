@@ -6,13 +6,14 @@ import {addItem} from './InventorySystem.js';
 import {gainSkill} from './SkillSystem.js';
 export function applyTool(state,tool,x,y,checkOnly=false){
  const fail=message=>({ok:false,message});
+ if(state.activeLocation==='home')return fail('В доме инструменты не используются.');
+ if(typeof tool!=='string')return fail('Выбери инструмент.');
  const q=tileAt(state,x,y);
  if(!q||!q.open)return fail('Территория закрыта или вне карты.');
  if(q.landmark)return fail('Это особый объект.');
  if(q.pond)return fail('Здесь пруд; инструменты недоступны.');
- if(checkOnly&&tool!=='axe'&&tool!=='pickaxe'&&tool!=='hoe'&&tool!=='wateringCan'&&tool!=='harvest')return fail('Предварительная проверка недоступна.');
- if(tool.startsWith('seed:'))return plantCrop(state,tool.slice(5),x,y);
- if(tool==='seed')return plantCrop(state,'wheat',x,y);
+ if(tool.startsWith('seed:'))return plantCrop(state,tool.slice(5),x,y,checkOnly);
+ if(tool==='seed')return plantCrop(state,'wheat',x,y,checkOnly);
  if(tool==='harvest')return harvestCrop(state,x,y,checkOnly);
  const r=TOOL_RULES[tool];if(!r||!state.tools.includes(tool))return fail('Выбери инструмент.');
  let patch,message;
@@ -21,11 +22,15 @@ export function applyTool(state,tool,x,y,checkOnly=false){
  if(tool==='hoe'){if(q.object||q.terrain!=='grass'||q.crop||q.soil==='tilled')return fail('Мотыга нужна для свободной необработанной земли.');patch={soil:'tilled',watered:false,decoration:null};message='Земля вспахана';}
  if(tool==='wateringCan'){if(q.object||q.soil!=='tilled'||q.watered)return fail('Нужна сухая вспаханная земля.');patch={watered:true};message='Грядка полита';}
  if(!patch)return fail('Действие недоступно.');
- if(!hasEnergy(state,r.energy))return fail('Не хватает энергии. Заверши день.');
+ const hits=r.hits?(q.hits||0)+1:1,complete=!r.hits||hits>=r.hits;
+ const cost=r.hits?Math.floor(r.energy*hits/r.hits)-Math.floor(r.energy*(hits-1)/r.hits):r.energy;
+ if(!hasEnergy(state,r.hits?Math.max(1,cost):cost))return fail('Не хватает энергии. Заверши день.');
  if(checkOnly)return {ok:true,message:tool==='axe'?'Замах топором…':tool==='pickaxe'?'Замах киркой…':tool==='hoe'?'Замах мотыгой…':'Полив…'};
- const key=`${x},${y}`;state.tileOverrides[key]={...state.tileOverrides[key],...patch};spendEnergy(state,r.energy);
+ const key=`${x},${y}`;spendEnergy(state,cost);
+ if(!complete){state.tileOverrides[key]={...state.tileOverrides[key],hits};return {ok:true,message:`${tool==='axe'?'Дерево':'Камень'} · ${hits}/${r.hits} ударов${cost?' · −'+cost+' ⚡':''}`,hits,remaining:r.hits-hits};}
+ state.tileOverrides[key]={...state.tileOverrides[key],...patch};delete state.tileOverrides[key].hits;
  if(r.resource)addItem(state,r.resource,r.amount);
  const xp=state.skills[r.skill].level>=MAX_SKILL_LEVEL?0:r.xp;
  const leveled=gainSkill(state,r.skill,xp);
- return {ok:true,message:`${message} · −${r.energy} ⚡ ${xp?`· +${xp} XP`:``}${leveled?` · ${SKILL_NAMES[r.skill]}: ур. ${state.skills[r.skill].level}!`:''}`};
+ return {ok:true,message:`${message}${cost?' · −'+cost+' ⚡':''} ${xp?`· +${xp} XP`:``}${leveled?` · ${SKILL_NAMES[r.skill]}: ур. ${state.skills[r.skill].level}!`:''}`,destroyed:r.hits?q.object:null};
 }
