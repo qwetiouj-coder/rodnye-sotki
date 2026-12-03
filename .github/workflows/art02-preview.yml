@@ -1,0 +1,51 @@
+name: ART-02 isolated preview
+on:
+  push:
+    branches: [art-02-preview-v053-dev1]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: farm-game
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: |
+          mkdir -p ../reports
+          set -o pipefail
+          npm test | tee ../reports/unit-tests.txt
+          npm run prototype | tee ../reports/build.txt
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Mobile browser regression
+        run: |
+          set -o pipefail
+          BROWSER_REPORT=../reports python tests/browser_check.py 2>&1 | tee ../reports/browser.txt
+      - name: Save preview HTML and PNG
+        run: |
+          mkdir -p ../preview
+          version=$(node -p "require('./package.json').version")
+          cp "builds/farm_F1_v${version}.html" ../preview/
+          cp public/assets/objects/tree_*.png ../preview/
+          git rev-parse HEAD > ../preview/source-commit.txt
+          (cd ../preview && sha256sum *.html *.png > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: art02-preview-build
+          path: preview/
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art02-preview-reports
+          path: reports/
+          retention-days: 90

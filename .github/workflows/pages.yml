@@ -5,6 +5,10 @@ on:
     paths:
       - 'farm-game/**'
       - '.github/workflows/pages.yml'
+  workflow_run:
+    workflows: ['ART-02 isolated preview']
+    types: [completed]
+    branches: [art-02-preview-v053-dev1]
   workflow_dispatch:
     inputs:
       rollback_sha:
@@ -13,6 +17,7 @@ on:
         type: string
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -20,6 +25,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    if: github.event_name != 'workflow_run' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -86,17 +92,95 @@ jobs:
           name: verified-build
           path: release/
           retention-days: 90
+  compose:
+    needs: build
+    if: >-
+      ${{ always() && (needs.build.result == 'success' ||
+      (github.event_name == 'workflow_run' && needs.build.result == 'skipped' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'art-02-preview-v053-dev1' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)) }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Select verified stable and preview builds
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" == workflow_run ]]; then
+            stable=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/runs?status=success&branch=main&per_page=100" --jq '[.workflow_runs[] | select(.event=="push" or .event=="workflow_dispatch")][0].id // empty')
+          else
+            stable=$GITHUB_RUN_ID
+          fi
+          preview=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/art02-preview.yml/runs?status=success&event=push&branch=art-02-preview-v053-dev1&per_page=1" --jq '.workflow_runs[0].id // empty')
+          [[ "$stable" =~ ^[0-9]+$ && "$preview" =~ ^[0-9]+$ ]]
+          echo "stable=$stable" >> "$GITHUB_OUTPUT"
+          echo "preview=$preview" >> "$GITHUB_OUTPUT"
+          echo "Selected stable run $stable; preview run $preview"
+      - name: Download verified stable
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.select.outputs.stable }}
+          name: verified-build
+          path: stable-build
+      - name: Download verified preview
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.select.outputs.preview }}
+          name: art02-preview-build
+          path: preview-build
+      - name: Verify archives and assemble both channels
+        env:
+          STABLE_RUN: ${{ steps.select.outputs.stable }}
+          PREVIEW_RUN: ${{ steps.select.outputs.preview }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          mkdir -p _site/preview
+          for channel in stable preview; do
+            dir="$channel-build"
+            (cd "$dir" && sha256sum --strict -c SHA256SUMS)
+            files=("$dir"/farm_F1_v*.html)
+            [[ ${#files[@]} == 1 ]]
+            file="${files[0]}"
+            version="${file##*/farm_F1_v}"
+            version="${version%.html}"
+            sha=$(cat "$dir/source-commit.txt")
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+            if [[ "$channel" == stable ]]; then
+              [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+              dest=_site
+              run="$STABLE_RUN"
+            else
+              [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-dev\.[0-9]+$ ]]
+              dest=_site/preview
+              run="$PREVIEW_RUN"
+              grep -Fq "const SAVE_KEY='farm-game-art02-preview-v053'" "$file"
+            fi
+            test -s "$file"
+            cp "$file" "$dest/index.html"
+            printf '%s\n' "$version" > "$dest/version.txt"
+            printf '%s\n' "$sha" > "$dest/source-commit.txt"
+            printf '%s\n' "$run" > "$dest/build-run.txt"
+            echo "$channel: $version ($sha), verified run $run"
+          done
+          touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
   deploy:
-    needs: build
+    needs: compose
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy verified game
+      - name: Deploy verified game channels
         id: deployment
         uses: actions/deploy-pages@v4
