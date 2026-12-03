@@ -284,7 +284,10 @@ with sync_playwright() as p:
       for(const [i,day] of [1,29,57,85].entries()){
         s.day=day;const calls=[];
         render(world.getContext('2d'),{x:768,y:768,w:1536,h:1536,zoom:1},s,false,{draw(ctx,id,x,y,w,h){if(id.startsWith('house_'))calls.push([id,x,y,w,h]);return true;}},null);
-        if(calls.length!==1||calls[0].join(',')!==[keys[i],480,138,192,192].join(','))return false;
+        if(calls.length!==1||calls[0][0]!==keys[i])return false;
+        const [id,x,y,w,h]=calls[0];const scale=256/80;
+        if([x-(512-8*scale),y-(310-87*scale),w-96*scale,h-96*scale].some(v=>Math.abs(v)>1e-6))return false;
+        for(let xx=8;xx<=11;xx++)for(let yy=3;yy<=4;yy++)if(tileAt(s,xx,yy).landmark?.id!=='home'||walkable(s,xx,yy))return false;
       }
       return true;
     }""")
