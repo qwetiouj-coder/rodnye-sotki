@@ -1,7 +1,7 @@
 name: ART-02 isolated preview
 on:
   push:
-    branches: [art-02-preview-v053-dev1, art-06a-pond-dev24, art-06a-pond-relocate-dev25, art-04a-izba-v2-dev26]
+    branches: [art-02-preview-v053-dev1, art-06a-pond-dev24, art-06a-pond-relocate-dev25, art-04a-izba-v2-dev26, art-07a-fence-dev27]
 permissions:
   contents: read
 jobs:
@@ -35,7 +35,7 @@ jobs:
           mkdir -p ../preview
           version=$(node -p "require('./package.json').version")
           cp "builds/farm_F1_v${version}.html" ../preview/
-          cp public/assets/tiles/pond_atlas_01.png public/assets/tiles/soil_chernozem_*.png public/assets/objects/house_*.png public/assets/objects/well_*.png public/assets/objects/tree_*.png public/assets/objects/rock_*.png public/assets/decorations/decor_*.png public/assets/player/player_*.png public/assets/player/axe_sheet.png public/assets/player/pickaxe_sheet.png public/assets/player/hoe_sheet.png public/assets/player/watering_can_sheet.png public/assets/player/harvest_sheet.png ../preview/
+          cp public/assets/objects/fence_atlas_01.png public/assets/tiles/pond_atlas_01.png public/assets/tiles/soil_chernozem_*.png public/assets/objects/house_*.png public/assets/objects/well_*.png public/assets/objects/tree_*.png public/assets/objects/rock_*.png public/assets/decorations/decor_*.png public/assets/player/player_*.png public/assets/player/axe_sheet.png public/assets/player/pickaxe_sheet.png public/assets/player/hoe_sheet.png public/assets/player/watering_can_sheet.png public/assets/player/harvest_sheet.png ../preview/
           cp ../reports/farmer_walk_sheet.png ../preview/
           git rev-parse HEAD > ../preview/source-commit.txt
           (cd ../preview && sha256sum *.html *.png > SHA256SUMS)

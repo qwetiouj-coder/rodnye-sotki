@@ -39,6 +39,7 @@ function commit(){saveOK=saveLocal(storage,state);updateHUD();}
 function selectTool(tool){player.cancel();state.selectedTool=tool;document.querySelectorAll('[data-tool]').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.tool===tool||(t.dataset.tool==='seed'&&tool?.startsWith('seed:')))));}
 function goToTile(s,tool=state.selectedTool){
  state.selectedTile=s;
+ if(s.object?.type==='fence'){player.cancel();status('Деревянный забор.');return;}
  if(s.pond){if(s.object){player.cancel();status('В воду и заросли нельзя зайти.');return;}if(!player.go(s,false,()=>status(s.terrain==='pier'?'Фермер на пирсе.':'Берег пруда.')))status('Нет прохода к пруду.');return;}
  const adjacent=!!(s.object||tool);const action=()=>{
   if(s.landmark){if(s.landmark.id==='home')openHome();else if(s.landmark.id==='shipping')openShipping();else if(s.landmark.id==='well')status('Колодец.');return;}
