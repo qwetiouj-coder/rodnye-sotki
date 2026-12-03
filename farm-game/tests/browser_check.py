@@ -262,6 +262,33 @@ with sync_playwright() as p:
     print('ART-02: tree render scale 3x and fixed world anchors verified')
     assert page.evaluate('Object.values(ART_DATA).every(v=>v.startsWith("data:image/png;base64,"))')
     page.screenshot(path=str(report/'preview.png'))
+    # ART-04A: two distinct house images, shared base in three seasons.
+    assert page.evaluate("""() => {
+      const keys=['spring','summer','autumn','winter'].map(s=>'house_'+s);
+      if(!keys.slice(0,3).every(k=>ART_DATA[k]===ART_DATA[keys[0]])||ART_DATA[keys[0]]===ART_DATA[keys[3]])return false;
+      const c=document.createElement('canvas');c.width=96;c.height=96;
+      const g=c.getContext('2d');
+      for(const key of keys){
+        const img=assets.images.get(key);if(!img||img.width!==96||img.height!==96)return false;
+        g.clearRect(0,0,96,96);g.drawImage(img,0,0);
+        const a=g.getImageData(0,0,96,96).data;
+        let x0=96,y0=96,x1=-1,y1=-1;
+        for(let y=0;y<96;y++)for(let x=0;x<96;x++){
+          const alpha=a[(y*96+x)*4+3];if(alpha!==0&&alpha!==255)return false;
+          if(alpha){x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1);}
+        }
+        if([x0,y0,x1,y1].join(',')!=='8,17,87,86')return false;
+      }
+      const s=createState();
+      const world=document.createElement('canvas');world.width=1536;world.height=1536;
+      for(const [i,day] of [1,29,57,85].entries()){
+        s.day=day;const calls=[];
+        render(world.getContext('2d'),{x:768,y:768,w:1536,h:1536,zoom:1},s,false,{draw(ctx,id,x,y,w,h){if(id.startsWith('house_'))calls.push([id,x,y,w,h]);return true;}},null);
+        if(calls.length!==1||calls[0].join(',')!==[keys[i],480,138,192,192].join(','))return false;
+      }
+      return true;
+    }""")
+    print('ART-04A: four seasonal keys, shared base, distinct winter, alpha, fixed bounds and world render verified')
     # Exercise all four seasonal asset sets; this is temporary test state only.
     for day in (29,57,85,1):
         page.evaluate('(day)=>{state.day=day;updateHUD()}',day)
