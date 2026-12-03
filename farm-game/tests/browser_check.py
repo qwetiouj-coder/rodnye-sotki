@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import base64
 import os
 from playwright.sync_api import sync_playwright
 
@@ -74,6 +75,44 @@ with sync_playwright() as p:
       return true;
     }""")
     print('ART-02C: 16 seasonal decorations, dimensions, transparency, bounds and palette verified')
+    assert page.evaluate("""() => {
+      const c=document.createElement('canvas');c.width=32;c.height=48;
+      const ctx=c.getContext('2d');
+      for(const d of ['down','left','right','up']){
+        const frames=[];
+        for(let i=0;i<3;i++){
+          const img=assets.images.get('player_'+d+'_'+i);
+          if(!img||img.width!==32||img.height!==48)return false;
+          ctx.clearRect(0,0,32,48);ctx.drawImage(img,0,0);
+          const pixels=ctx.getImageData(0,0,32,48).data;
+          let top=48,bottom=0,minX=32,maxX=0;
+          for(let y=0;y<48;y++)for(let x=0;x<32;x++){
+            const a=pixels[(y*32+x)*4+3];
+            if(a!==0&&a!==255)return false;
+            if(a){top=Math.min(top,y);bottom=Math.max(bottom,y);minX=Math.min(minX,x);maxX=Math.max(maxX,x);}
+          }
+          if(top!==7||bottom!==42||minX<4||maxX>27)return false;
+          frames.push(Array.from(pixels));
+        }
+        if(JSON.stringify(frames[1])===JSON.stringify(frames[2]))return false;
+        for(let i=1;i<3;i++)if(JSON.stringify(frames[0].slice(0,22*32*4))!==JSON.stringify(frames[i].slice(0,22*32*4)))return false;
+        const seen=[];
+        const fake={draw(ctx,id,x,y,w,h){seen.push([id,x,y,w,h]);return true;}};
+        for(let k=0;k<4;k++)drawPlayer(ctx,{x:2,y:3,direction:d,phase:(k+.25)*Math.PI,moving:true,actionTime:0},fake);
+        drawPlayer(ctx,{x:2,y:3,direction:d,phase:0,moving:false,actionTime:0},fake);
+        if(seen.map(a=>a[0]).join(',')!==[1,0,2,0,0].map(i=>'player_'+d+'_'+i).join(','))return false;
+        if(!seen.every(a=>a[1]===128&&a[2]===148&&a[3]===64&&a[4]===96))return false;
+      }
+      return true;
+    }""")
+    print('ART-03A: 12 farmer frames, stable head and feet, 4 directional walk cycles verified')
+    sheet=page.evaluate("""() => {
+      const c=document.createElement('canvas');c.width=96;c.height=192;
+      const ctx=c.getContext('2d');
+      ['down','left','right','up'].forEach((d,y)=>{for(let x=0;x<3;x++)ctx.drawImage(assets.images.get('player_'+d+'_'+x),x*32,y*48);});
+      return c.toDataURL('image/png').split(',')[1];
+    }""")
+    (report/'farmer_walk_sheet.png').write_bytes(base64.b64decode(sheet))
     assert page.evaluate("""() => {
       const c=document.createElement('canvas');c.width=390;c.height=500;
       const draws=[];
