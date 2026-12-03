@@ -4,11 +4,12 @@ import {tileAt} from './WorldSystem.js';
 import {hasEnergy,spendEnergy} from './EnergySystem.js';
 import {addItem} from './InventorySystem.js';
 import {gainSkill} from './SkillSystem.js';
-export function applyTool(state,tool,x,y){
+export function applyTool(state,tool,x,y,checkOnly=false){
  const fail=message=>({ok:false,message});
  const q=tileAt(state,x,y);
  if(!q||!q.open)return fail('Территория закрыта или вне карты.');
  if(q.landmark)return fail('Это особый объект.');
+ if(checkOnly&&tool!=='axe')return fail('Предварительная проверка недоступна.');
  if(tool.startsWith('seed:'))return plantCrop(state,tool.slice(5),x,y);
  if(tool==='seed')return plantCrop(state,'wheat',x,y);
  if(tool==='harvest')return harvestCrop(state,x,y);
@@ -20,6 +21,7 @@ export function applyTool(state,tool,x,y){
  if(tool==='wateringCan'){if(q.object||q.soil!=='tilled'||q.watered)return fail('Нужна сухая вспаханная земля.');patch={watered:true};message='Грядка полита';}
  if(!patch)return fail('Действие недоступно.');
  if(!hasEnergy(state,r.energy))return fail('Не хватает энергии. Заверши день.');
+ if(checkOnly)return {ok:true,message:'Замах топором…'};
  const key=`${x},${y}`;state.tileOverrides[key]={...state.tileOverrides[key],...patch};spendEnergy(state,r.energy);
  if(r.resource)addItem(state,r.resource,r.amount);
  const xp=state.skills[r.skill].level>=MAX_SKILL_LEVEL?0:r.xp;

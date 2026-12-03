@@ -13,3 +13,5 @@ test('old saves spawn player and new saves retain position',()=>{const s=createS
 test('out of map rejected',()=>{const s=createState();assert.equal(findPath(s,s.player,{x:24,y:4},true),null);});
 
 test('calm walking speed: three tiles per second and phase tied to distance',()=>{const s=createState(),p=new PlayerSystem(s);let arrivals=0;assert.ok(p.go({x:7,y:8},false,()=>arrivals++));p.update(.25);assert.equal(p.x,7.25);assert.equal(p.y,8);assert.equal(p.moving,true);assert.equal(arrivals,0);assert.ok(Math.abs(p.phase-1.5*Math.PI)<1e-9);p.update(1/12);assert.equal(p.x,7);assert.equal(p.moving,false);assert.equal(arrivals,1);assert.ok(Math.abs(p.phase-2*Math.PI)<1e-9);assert.equal(s.energy,100);});
+
+test('axe windup delays impact; cancelling before impact is free',()=>{const s=createState(),p=new PlayerSystem(s);let hits=0;p.animate('axe',()=>hits++);p.update(.20);assert.equal(hits,0);p.cancel();p.update(1);assert.equal(hits,0);p.animate('axe',()=>hits++);p.update(.31);assert.equal(hits,0);p.update(.01);assert.equal(hits,1);p.update(1);assert.equal(hits,1);assert.equal(p.actionTime,0);});
