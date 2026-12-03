@@ -16,7 +16,7 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 83
+    assert page.evaluate('assets.images.size') == 84
     assert page.evaluate("""() => {
       for (const season of ['spring','summer','autumn','winter']) {
         for (let i=1;i<=3;i++) {
@@ -220,6 +220,32 @@ with sync_playwright() as p:
       }return true;
     }""")
     print('ART-03B: water particles reach adjacent tile in all directions')
+    assert page.evaluate("""() => {
+      const img=assets.images.get('harvest_sheet');if(!img||img.width!==144||img.height!==256)return false;
+      const c=document.createElement('canvas');c.width=48;c.height=64;const g=c.getContext('2d');
+      const frames=new Set(),poses=[];
+      for(let y=0;y<4;y++)for(let x=0;x<3;x++){
+        g.clearRect(0,0,48,64);g.drawImage(img,x*48,y*64,48,64,0,0,48,64);
+        const a=g.getImageData(0,0,48,64).data;let count=0;
+        for(let j=0;j<64;j++)for(let i=0;i<48;i++){const alpha=a[(j*48+i)*4+3];if(alpha!==0&&alpha!==255)return false;if(alpha){if(i===0||i===47||j===0||j===63)return false;count++;}}
+        if(count<250||count>1200)return false;const pose=c.toDataURL();frames.add(pose);poses.push(pose);
+      }
+      if(frames.size<8)return false;for(let row=0;row<4;row++)if(poses[row*3+1]===poses[row*3]||poses[row*3+1]===poses[row*3+2])return false;
+      const draws=[];
+      for(const d of ['down','left','right','up'])for(const actionTime of [.6,.3,.1])drawPlayer({drawImage(...a){draws.push(a.slice(1));}},{x:2,y:3,direction:d,actionTool:'harvest',actionTime,moving:false},assets);
+      return draws.length===12&&draws.every((a,i)=>a.join(',')===[i%3*48,Math.floor(i/3)*64,48,64,112,134,96,128].join(','));
+    }""")
+    print('ART-03B: harvest sheet 12 poses and anchored directional playback verified')
+    assert page.evaluate("""() => {
+      const s=createState(),p=new PlayerSystem(s),x=7,y=7;
+      s.tileOverrides['7,7']={soil:'tilled',crop:{type:'wheat',growthDays:3,rotten:false}};
+      if(!applyTool(s,'harvest',x,y,true).ok)return false;
+      p.animate('harvest',()=>applyTool(s,'harvest',x,y));p.update(.31);
+      if(!tileAt(s,x,y).crop||s.energy!==100||s.inventory.wheat!==0)return false;
+      p.update(.02);p.update(1);
+      return !tileAt(s,x,y).crop&&s.energy===99&&s.inventory.wheat===1&&s.skills.farming.xp===10;
+    }""")
+    print('ART-03B: crop remains until picking phase; one reward verified')
     sheet=page.evaluate("""() => {
       const c=document.createElement('canvas');c.width=96;c.height=192;
       const ctx=c.getContext('2d');
@@ -308,8 +334,20 @@ with sync_playwright() as p:
             print('ART-03B: actual touch watering, all three drawn phases, particles and one reward passed')
         new_day()
     page.screenshot(path=str(report/'harvest.png'))
+    page.evaluate("""() => {
+      window.harvestFramesSeen=[];
+      const original=ctx.drawImage.bind(ctx);
+      ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('harvest_sheet'))window.harvestFramesSeen.push(a[1]);return original(...a);};
+    }""")
+    energy=page.evaluate('state.energy')
+    xp=page.evaluate('state.skills.farming.xp')
     page.locator('[data-tool=harvest]').tap();tap_tile(7,7)
+    page.wait_for_function("!tileAt(state,7,7).crop && player.actionTime===0")
     assert page.evaluate('state.inventory.wheat')==1
+    assert page.evaluate('state.energy')==energy-1
+    assert page.evaluate('state.skills.farming.xp')==xp+10
+    assert page.evaluate("[0,48,96].every(x=>window.harvestFramesSeen.includes(x))")
+    print('ART-03B: actual touch harvest, all three drawn phases and one reward passed')
     tap_tile(9,6);page.locator('#shippingDialog').wait_for(state='visible')
     assert page.locator('#shipFrom').inner_text().find('Пшеница')>=0
     # Drag one unit using mouse pointer; button fallback also checked.
