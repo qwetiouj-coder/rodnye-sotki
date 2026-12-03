@@ -266,18 +266,18 @@ with sync_playwright() as p:
     assert page.evaluate("""() => {
       const keys=['spring','summer','autumn','winter'].map(s=>'house_'+s);
       if(!keys.slice(0,3).every(k=>ART_DATA[k]===ART_DATA[keys[0]])||ART_DATA[keys[0]]===ART_DATA[keys[3]])return false;
-      const c=document.createElement('canvas');c.width=96;c.height=96;
+      const c=document.createElement('canvas');c.width=192;c.height=160;
       const g=c.getContext('2d');
       for(const key of keys){
-        const img=assets.images.get(key);if(!img||img.width!==96||img.height!==96)return false;
-        g.clearRect(0,0,96,96);g.drawImage(img,0,0);
-        const a=g.getImageData(0,0,96,96).data;
-        let x0=96,y0=96,x1=-1,y1=-1;
-        for(let y=0;y<96;y++)for(let x=0;x<96;x++){
-          const alpha=a[(y*96+x)*4+3];if(alpha!==0&&alpha!==255)return false;
+        const winter=key==='house_winter',w=winter?96:192,h=winter?96:160;const img=assets.images.get(key);if(!img||img.width!==w||img.height!==h)return false;
+        g.clearRect(0,0,192,160);g.drawImage(img,0,0);
+        const a=g.getImageData(0,0,w,h).data;
+        let x0=w,y0=h,x1=-1,y1=-1;
+        for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+          const alpha=a[(y*w+x)*4+3];if(alpha!==0&&alpha!==255)return false;
           if(alpha){x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1);}
         }
-        if([x0,y0,x1,y1].join(',')!=='8,17,87,86')return false;
+        if([x0,y0,x1,y1].join(',')!==(winter?'8,17,87,86':'7,11,183,149'))return false;
       }
       const s=createState();
       const world=document.createElement('canvas');world.width=1536;world.height=1536;
@@ -285,8 +285,8 @@ with sync_playwright() as p:
         s.day=day;const calls=[];
         render(world.getContext('2d'),{x:768,y:768,w:1536,h:1536,zoom:1},s,false,{draw(ctx,id,x,y,w,h){if(id.startsWith('house_'))calls.push([id,x,y,w,h]);return true;}},null);
         if(calls.length!==1||calls[0][0]!==keys[i])return false;
-        const [id,x,y,w,h]=calls[0];const scale=320/80;
-        if([x-(640-8*scale),y-(374-87*scale),w-96*scale,h-96*scale].some(v=>Math.abs(v)>1e-6))return false;
+        const [id,x,y,w,h]=calls[0];
+        if(x!==608||y!==(i===3?26:74)||w!==384||h!==(i===3?384:320))return false;
         for(let xx=10;xx<=14;xx++)for(let yy=3;yy<=5;yy++)if(tileAt(s,xx,yy).landmark?.id!=='home'||walkable(s,xx,yy))return false;
         for(let yy=3;yy<=5;yy++)if(tileAt(s,15,yy).landmark!==null)return false;
       }
@@ -294,7 +294,7 @@ with sync_playwright() as p:
       render(world.getContext('2d'),{x:640,y:256,w:160,h:160,zoom:1},s,false,{draw(ctx,id,x,y,w,h){if(id.startsWith('house_'))calls.push(id);return true;}},null);
       return calls.length===1;
     }""")
-    print('ART-04A: four seasonal keys, shared base, distinct winter, alpha, fixed bounds and world render verified')
+    print('ART-04A: 5x3 v2 sprite at 2x, legacy winter at 4x, alpha, anchors and collision verified')
     # ART-04B: approved seasonal well pair, unchanged footprint and anchor.
     assert page.evaluate("""() => {
       const keys=['well_01','well_winter_01'];
