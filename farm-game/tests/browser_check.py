@@ -16,7 +16,7 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 80
+    assert page.evaluate('assets.images.size') == 81
     assert page.evaluate("""() => {
       for (const season of ['spring','summer','autumn','winter']) {
         for (let i=1;i<=3;i++) {
@@ -133,6 +133,33 @@ with sync_playwright() as p:
       return !tileAt(s,target.x,target.y).object&&s.energy===95&&s.inventory.wood===3;
     }""")
     print('ART-03B: tree remains until axe impact; one reward verified')
+    assert page.evaluate("""() => {
+      const img=assets.images.get('pickaxe_sheet');if(!img||img.width!==144||img.height!==256)return false;
+      const c=document.createElement('canvas');c.width=48;c.height=64;const g=c.getContext('2d');
+      const frames=new Set();
+      for(let y=0;y<4;y++)for(let x=0;x<3;x++){
+        g.clearRect(0,0,48,64);g.drawImage(img,x*48,y*64,48,64,0,0,48,64);
+        const a=g.getImageData(0,0,48,64).data;let count=0;
+        for(let j=0;j<64;j++)for(let i=0;i<48;i++){const alpha=a[(j*48+i)*4+3];if(alpha!==0&&alpha!==255)return false;if(alpha){if(i===0||i===47||j===0||j===63)return false;count++;}}
+        if(count<400||count>1200)return false;frames.add(c.toDataURL());
+      }
+      if(frames.size!==12)return false;
+      const draws=[];
+      for(const d of ['down','left','right','up'])for(const actionTime of [.6,.3,.1])drawPlayer({drawImage(...a){draws.push(a.slice(1));}},{x:2,y:3,direction:d,actionTool:'pickaxe',actionTime,moving:false},assets);
+      return draws.length===12&&draws.every((a,i)=>a.join(',')===[i%3*48,Math.floor(i/3)*64,48,64,112,134,96,128].join(','));
+    }""")
+    print('ART-03B: pickaxe sheet 12 poses and anchored directional playback verified')
+    assert page.evaluate("""() => {
+      const s=createState(),p=new PlayerSystem(s);
+      let target;
+      for(let y=0;y<24&&!target;y++)for(let x=0;x<24;x++)if(tileAt(s,x,y).object?.type==='rock'){target={x,y};break;}
+      if(!target||!applyTool(s,'pickaxe',target.x,target.y,true).ok)return false;
+      p.animate('pickaxe',()=>applyTool(s,'pickaxe',target.x,target.y));p.update(.31);
+      if(!tileAt(s,target.x,target.y).object||s.energy!==100)return false;
+      p.update(.02);p.update(1);
+      return !tileAt(s,target.x,target.y).object&&s.energy===95&&s.inventory.stone===3;
+    }""")
+    print('ART-03B: rock remains until pickaxe impact; one reward verified')
     sheet=page.evaluate("""() => {
       const c=document.createElement('canvas');c.width=96;c.height=192;
       const ctx=c.getContext('2d');
@@ -174,6 +201,19 @@ with sync_playwright() as p:
     page.wait_for_function('state.inventory.wood===3 && player.actionTime===0')
     assert page.evaluate("state.energy===95 && !tileAt(state,7,8).object && [0,48,96].every(x=>window.axeFramesSeen.includes(x))")
     print('ART-03B: actual touch input, all three drawn axe phases, one reward passed')
+    page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
+    # Real touch pickaxe action in a temporary test fixture next to spawn.
+    page.evaluate("""() => {
+      state.tileOverrides['7,8']={object:{type:'rock',variant:1}};
+      window.pickaxeFramesSeen=[];
+      const original=ctx.drawImage.bind(ctx);
+      ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('pickaxe_sheet'))window.pickaxeFramesSeen.push(a[1]);return original(...a);};
+    }""")
+    page.locator('[data-tool=pickaxe]').tap()
+    tap_tile(7,8)
+    page.wait_for_function('state.inventory.stone===3 && player.actionTime===0')
+    assert page.evaluate("state.energy===95 && !tileAt(state,7,8).object && [0,48,96].every(x=>window.pickaxeFramesSeen.includes(x))")
+    print('ART-03B: actual touch input, all three drawn pickaxe phases, one reward passed')
     page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
     tap_tile(6,7);assert page.evaluate('state.player.x===6 && state.player.y===7 && state.energy===100')
     page.locator('[data-tool=hoe]').tap();tap_tile(7,7)
