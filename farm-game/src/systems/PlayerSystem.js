@@ -1,6 +1,8 @@
 import {tileAt} from './WorldSystem.js';
 import {CONFIG} from '../config/game.js';
-export function walkable(state,x,y){const q=tileAt(state,x,y);return !!q?.open&&!q.object;}
+import {homeTileAt} from './HomeSystem.js';
+export function activeTileAt(state,x,y){return state.activeLocation==='home'?homeTileAt(x,y):tileAt(state,x,y);}
+export function walkable(state,x,y){const q=activeTileAt(state,x,y);return !!q?.open&&!q.object;}
 const STEP_DIRECTIONS=Object.freeze({up:[0,-1],down:[0,1],left:[-1,0],right:[1,0],upLeft:[-1,-1],upRight:[1,-1],downLeft:[-1,1],downRight:[1,1]});
 export const PLAYER_RADIUS=.18;
 export function canOccupy(state,x,y){
@@ -16,20 +18,20 @@ export function canOccupy(state,x,y){
 export function facingTile(state,direction){
  const d=STEP_DIRECTIONS[direction];if(!d)return null;
  const p=state.player,x=Math.round(p.x),y=Math.round(p.y),[dx,dy]=d;
- if(!dx||!dy)return tileAt(state,x+dx,y+dy);
+ if(!dx||!dy)return activeTileAt(state,x+dx,y+dy);
  // Select the first cell intersected by the facing ray from the actual position,
  // rather than the diagonal of a rounded tile regardless of intervening objects.
  const tx=(x+dx*.5-p.x)/dx,ty=(y+dy*.5-p.y)/dy;
- if(tx<ty-1e-8)return tileAt(state,x+dx,y);
- if(ty<tx-1e-8)return tileAt(state,x,y+dy);
+ if(tx<ty-1e-8)return activeTileAt(state,x+dx,y);
+ if(ty<tx-1e-8)return activeTileAt(state,x,y+dy);
  // At an exact corner do not reach through the two adjacent blockers.
- if(!walkable(state,x,y+dy))return tileAt(state,x,y+dy);
- if(!walkable(state,x+dx,y))return tileAt(state,x+dx,y);
- return tileAt(state,x+dx,y+dy);
+ if(!walkable(state,x,y+dy))return activeTileAt(state,x,y+dy);
+ if(!walkable(state,x+dx,y))return activeTileAt(state,x+dx,y);
+ return activeTileAt(state,x+dx,y+dy);
 }
 export function findPath(state,start,target,adjacent=false){
  const steps=[[0,1],[1,0],[0,-1],[-1,0]],key=(x,y)=>`${x},${y}`;
- if(!walkable(state,start.x,start.y)||!tileAt(state,target.x,target.y)?.open)return null;
+ if(!walkable(state,start.x,start.y)||!activeTileAt(state,target.x,target.y)?.open)return null;
  const goals=new Set((adjacent?steps.map(([dx,dy])=>({x:target.x+dx,y:target.y+dy})):[target]).filter(p=>walkable(state,p.x,p.y)).map(p=>key(p.x,p.y)));
  const queue=[{x:start.x,y:start.y}],prev=new Map([[key(start.x,start.y),null]]);
  for(let i=0;i<queue.length;i++){const p=queue[i],k=key(p.x,p.y);if(goals.has(k)){const path=[];let at=k;while(prev.get(at)!==null){const [x,y]=at.split(',').map(Number);path.unshift({x,y});at=prev.get(at);}return path;}for(const [dx,dy] of steps){const x=p.x+dx,y=p.y+dy,n=key(x,y);if(!prev.has(n)&&walkable(state,x,y)){prev.set(n,k);queue.push({x,y});}}}return null;
