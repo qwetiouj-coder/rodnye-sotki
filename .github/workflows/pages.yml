@@ -6,6 +6,11 @@ on:
       - 'farm-game/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
+    inputs:
+      rollback_sha:
+        description: 'Optional previously verified full commit SHA (restore site only)'
+        required: false
+        type: string
 permissions:
   contents: read
   pages: write
@@ -20,14 +25,42 @@ jobs:
       run:
         working-directory: farm-game
     steps:
+      - name: Validate rollback reference
+        working-directory: .
+        env:
+          ROLLBACK: ${{ inputs.rollback_sha }}
+        run: |
+          if [ -n "$ROLLBACK" ]; then [[ "$ROLLBACK" =~ ^[0-9a-f]{40}$ ]] || exit 1; fi
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.rollback_sha || github.sha }}
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
       - name: Test game logic
-        run: npm test
+        run: |
+          mkdir -p ../reports
+          set -o pipefail
+          npm test | tee ../reports/unit-tests.txt
       - name: Build standalone game and validate sprites
-        run: npm run prototype
+        run: |
+          set -o pipefail
+          npm run prototype | tee ../reports/build.txt
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Mobile browser regression
+        run: |
+          set -o pipefail
+          BROWSER_REPORT=../reports python tests/browser_check.py | tee ../reports/browser.txt
+      - name: Archive test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: reports/
+          retention-days: 90
       - name: Prepare site
         run: |
           version=$(node -p "require('./package.json').version")
@@ -35,6 +68,20 @@ jobs:
           cp "builds/farm_F1_v${version}.html" ../_site/index.html
           test -s ../_site/index.html
           printf '%s\n' "$version" > ../_site/version.txt
+      - name: Package source and standalone build
+        run: |
+          version=$(node -p "require('./package.json').version")
+          mkdir -p ../release
+          cp ../_site/index.html "../release/farm_F1_v${version}.html"
+          git rev-parse HEAD > ../release/source-commit.txt
+          cd ..
+          zip -qr "release/farm_F1_v${version}_source.zip" farm-game -x '*/node_modules/*' '*/__pycache__/*'
+          (cd release && sha256sum *.html *.zip > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-build
+          path: release/
+          retention-days: 90
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
