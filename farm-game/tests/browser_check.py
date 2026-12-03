@@ -16,7 +16,7 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 92
+    assert page.evaluate('assets.images.size') == 93
     assert page.evaluate("""() => {
       for (const season of ['spring','summer','autumn','winter']) {
         for (let i=1;i<=3;i++) {
@@ -548,10 +548,11 @@ with sync_playwright() as p:
       g.drawImage=(im,...args)=>{calls.push([im,...args]);return draw(im,...args);};
       const count=render(g,{x:288,y:192,w:1280,h:720,zoom:.95},state,false,assets,player);
       const tiles=calls.filter(a=>a[0]===img);
-      return count===54&&tiles.length===54&&tiles.every(a=>a[3]===32&&a[4]===32&&a[7]===64&&a[8]===64)&&calls.length===56&&calls.some(a=>a[0]===assets.images.get('bed_01')&&a.slice(1).join(',')==='0,0,64,128');
+      return count===54&&tiles.length===54&&tiles.every(a=>a[3]===32&&a[4]===32&&a[7]===64&&a[8]===64)&&calls.length===57&&calls.some(a=>a[0]===assets.images.get('bed_01')&&a.slice(1).join(',')==='0,0,64,128')&&calls.some(a=>a[0]===assets.images.get('stove_01')&&a.slice(1).join(',')==='384,0,192,64');
     }""")
     assert page.evaluate("assets.images.get('bed_01').width===32 && assets.images.get('bed_01').height===64 && !walkable(state,0,0) && !walkable(state,0,1) && walkable(state,1,1)")
-    page.screenshot(path=str(report/'home-room-bed.png'))
+    assert page.evaluate("assets.images.get('stove_01').width===96 && assets.images.get('stove_01').height===32 && [6,7,8].every(x=>!walkable(state,x,0)&&walkable(state,x,1))")
+    page.screenshot(path=str(report/'home-room-stove.png'))
     stick_move('upRight',140)
     assert page.evaluate("state.activeLocation==='home' && player.x>4 && player.y<5 && canOccupy(state,player.x,player.y)")
     assert page.evaluate("JSON.stringify(deserializeState(testStorage.get(SAVE_KEY)).player)===JSON.stringify(state.player) && deserializeState(testStorage.get(SAVE_KEY)).activeLocation==='home'")

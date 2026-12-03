@@ -1,10 +1,10 @@
-import {HOME_ENTRANCE,HOME_ROOM,HOME_INSIDE_DOOR,HOME_BED} from '../config/locations.js';
+import {HOME_ENTRANCE,HOME_ROOM,HOME_INSIDE_DOOR,HOME_BED,HOME_STOVE} from '../config/locations.js';
 import {tileAt} from './WorldSystem.js';
 import {finishDay} from './DaySystem.js';
 import {facingTile} from './PlayerSystem.js';
 export function homeTileAt(x,y){
  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=HOME_ROOM.w||y>=HOME_ROOM.h)return null;
- return {x,y,location:'home',open:true,terrain:'woodFloor',soil:'none',watered:false,crop:null,object:x>=HOME_BED.x&&x<HOME_BED.x+HOME_BED.w&&y>=HOME_BED.y&&y<HOME_BED.y+HOME_BED.h?{type:'bed'}:null,landmark:null,pond:null};
+ return {x,y,location:'home',open:true,terrain:'woodFloor',soil:'none',watered:false,crop:null,object:x>=HOME_BED.x&&x<HOME_BED.x+HOME_BED.w&&y>=HOME_BED.y&&y<HOME_BED.y+HOME_BED.h?{type:'bed'}:x>=HOME_STOVE.x&&x<HOME_STOVE.x+HOME_STOVE.w&&y>=HOME_STOVE.y&&y<HOME_STOVE.y+HOME_STOVE.h?{type:'stove'}:null,landmark:null,pond:null};
 }
 function atHomeSpot(state,spot){return Math.round(state.player.x)===spot.x&&Math.round(state.player.y)===spot.y;}
 const towardNorth=d=>['up','upLeft','upRight'].includes(d);

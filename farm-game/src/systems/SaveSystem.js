@@ -12,6 +12,7 @@ export const STABLE_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-map-revision-4';
 export const MOVEMENT_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-free-movement';
 export const HOME_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-home-room';
 export const BED_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-home-bed';
+export const STOVE_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-home-stove';
 const integer=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 export function serializeState(state){const {selectedTool,selectedTile,...data}=state;return JSON.stringify(data);}
 // Validate schemas 3–5; migrate v0.3 farm progress to F0.
@@ -45,9 +46,9 @@ export function deserializeState(raw){
  // Displaced gardens retain crops and water; removed trees/rocks on lost land stay credited in inventory.
  for(const a of displaced){const candidates=[];for(let y=0;y<CONFIG.farmHeight;y++)for(let x=0;x<CONFIG.farmWidth;x++){const k=`${x},${y}`,q=tileAt(clean,x,y);if(q?.open&&!q.object&&!q.landmark&&!q.pond&&!Object.hasOwn(s.tileOverrides,k))candidates.push({k,d:Math.abs(x-a.x)+Math.abs(y-a.y)});}candidates.sort((a,b)=>a.d-b.d);if(!candidates.length)throw Error('Нет свободного места для переноса грядки');s.tileOverrides[candidates[0].k]=a.out;}
  if(v.version>=4){if(!v.shipping?.items||typeof v.shipping.items!=='object'||Array.isArray(v.shipping.items)||!integer(v.shipping.lastPayout,0,10000000000))throw Error('Неверная отгрузка');for(const [id,n] of Object.entries(v.shipping.items)){if(!Object.hasOwn(SELL_PRICES,id)||!integer(n,1,100000000))throw Error('Неверный предмет');s.shipping.items[id]=n;}s.shipping.lastPayout=v.shipping.lastPayout;}s.day=v.day;s.energy=v.energy;s.coins=v.coins;
- if(v.homeRevision!==undefined&&![1,2].includes(v.homeRevision))throw Error('Неизвестная версия дома');
+ if(v.homeRevision!==undefined&&![1,2,3].includes(v.homeRevision))throw Error('Неизвестная версия дома');
  if(v.activeLocation!==undefined&&!['farm','home'].includes(v.activeLocation))throw Error('Неизвестная локация');
- if(v.activeLocation==='home'){if(v.version!==5||v.mapRevision!==4||![1,2].includes(v.homeRevision)||!v.player)throw Error('Неверное сохранение дома');s.activeLocation='home';const p=v.player;if(canOccupy(s,p.x,p.y)){s.player={x:p.x,y:p.y};return s;}const r=PLAYER_RADIUS,e=1e-8;if(v.homeRevision===1&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-.5+r-e&&p.y>=-.5+r-e&&p.x<=HOME_ROOM.w-.5-r+e&&p.y<=HOME_ROOM.h-.5-r+e){s.player={...HOME_SLEEP_SPOT};return s;}throw Error('Фермер вне комнаты или внутри мебели');}
+ if(v.activeLocation==='home'){if(v.version!==5||v.mapRevision!==4||![1,2,3].includes(v.homeRevision)||!v.player)throw Error('Неверное сохранение дома');s.activeLocation='home';const p=v.player;if(canOccupy(s,p.x,p.y)){s.player={x:p.x,y:p.y};return s;}const r=PLAYER_RADIUS,e=1e-8;if(v.homeRevision<3&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-.5+r-e&&p.y>=-.5+r-e&&p.x<=HOME_ROOM.w-.5-r+e&&p.y<=HOME_ROOM.h-.5-r+e){if(p.x>=5.5-r-e&&p.y<=.5+r+e){const target={x:Math.max(6,Math.min(8,Math.round(p.x))),y:1};if(canOccupy(s,target.x,target.y)){s.player=target;return s;}}if(v.homeRevision===1){s.player={...HOME_SLEEP_SPOT};return s;}}throw Error('Фермер вне комнаты или внутри мебели');}
  if(v.player!==undefined){const original=v.player;if(!original||(shift?(!integer(original.x,0,23)||!integer(original.y,0,legacy&&v.version===5?35:23)):(!Number.isFinite(original.x)||!Number.isFinite(original.y)||original.x<-.5||original.y<-.5||original.x>=CONFIG.farmWidth-.5||original.y>=CONFIG.farmHeight-.5)))throw Error('Неверная позиция фермера');const p={x:original.x+dx,y:original.y+dy},q=tileAt(s,Math.round(p.x),Math.round(p.y));if(legacy&&original.y>=24){const old=pondCell(p.x,p.y-12),next=tileAt(s,p.x,p.y-12);s.player=old&&(old.kind==='='||old.kind==='b')&&next?.open&&!next.object?{x:p.x,y:p.y-12}:{...HOME_DOOR};}else if((legacy&&q?.pond&&q.object)||(oldFence&&q?.object?.type==='fence'))s.player={...HOME_DOOR};else if(q?.landmark?.id==='home')s.player={...HOME_DOOR};else if(q?.landmark?.id==='well')s.player={...WELL_ACCESS};else{if(!q?.open||q.object||!canOccupy(s,p.x,p.y))throw Error('Фермер внутри препятствия');s.player={x:p.x,y:p.y};}}return s;
 }
 export function loadLocal(storage){try{const raw=storage.getItem(SAVE_KEY);return {state:raw?deserializeState(raw):createState(),message:raw?'Прогресс загружен':'Новая игра',ok:true};}catch{return {state:createState(),message:'Сохранение недоступно или повреждено. Можно импортировать копию.',ok:false};}}
@@ -69,5 +70,6 @@ export function saveLocal(storage,state){try{
   if(previous)storage.setItem(HOME_MIGRATION_BACKUP_KEY,raw);
  }
  if(raw&&!storage.getItem(BED_MIGRATION_BACKUP_KEY)){let previous=false;try{previous=JSON.parse(raw)?.homeRevision===1;}catch{}if(previous)storage.setItem(BED_MIGRATION_BACKUP_KEY,raw);}
+ if(raw&&!storage.getItem(STOVE_MIGRATION_BACKUP_KEY)){let previous=false;try{previous=JSON.parse(raw)?.homeRevision===2;}catch{}if(previous)storage.setItem(STOVE_MIGRATION_BACKUP_KEY,raw);}
  storage.setItem(SAVE_KEY,serializeState(state));return true;
 }catch{return false;}}
