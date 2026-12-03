@@ -1,7 +1,8 @@
-// Fixed four-direction virtual stick; a single pointer owns movement.
+// Eight-direction virtual stick; a single pointer owns movement.
 export function stickDirection(dx,dy,deadZone=10){
  if(!Number.isFinite(dx)||!Number.isFinite(dy)||Math.hypot(dx,dy)<=deadZone)return null;
- return Math.abs(dx)>=Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
+ const angle=Math.atan2(dy,dx);
+ return ['right','downRight','down','downLeft','left','upLeft','up','upRight'][(Math.round(angle/(Math.PI/4))+8)%8];
 }
 const CONTROL_KEYS=Object.freeze({ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'});
 export class ControlSystem{
@@ -38,5 +39,5 @@ export class ControlSystem{
   if(id!==null&&this.stick.hasPointerCapture(id))this.stick.releasePointerCapture(id);
  }
  clear(){this.resetStick();this.keys.clear();}
- get direction(){return this.pointer!==null?this.touchDirection: Array.from(this.keys.values()).at(-1)??null;}
+ get direction(){if(this.pointer!==null)return this.touchDirection;const keys=new Set(this.keys.values()),dx=Number(keys.has('right'))-Number(keys.has('left')),dy=Number(keys.has('down'))-Number(keys.has('up'));return stickDirection(dx,dy,0);}
 }

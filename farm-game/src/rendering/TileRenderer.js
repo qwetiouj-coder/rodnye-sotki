@@ -31,7 +31,13 @@ export function render(ctx,camera,state,grid,assets,player){const {w,h,zoom}=cam
  // Large buildings must render even when their bottom-right tile is outside the viewport.
  for(const l of LANDMARKS.filter(l=>l.type==='house')){const bx=l.x*t,by=l.y*t,base=by+l.h*t-10;const winter=season==='winter',scale=winter?4:2,sw=winter?96:192,sh=winter?96:160,ax=sw/2,ay=winter?87:150;depth.push({y:base,x:bx,draw:()=>sprite(ctx,assets,`house_${season}`,bx+l.w*t/2-ax*scale,base-ay*scale,sw*scale,sh*scale)});}
  for(const l of LANDMARKS.filter(l=>l.type==='well')){const bx=l.x*t,by=l.y*t,base=by+l.h*t-10;depth.push({y:base,x:bx,draw:()=>sprite(ctx,assets,season==='winter'?'well_winter_01':'well_01',bx-8,base-148,144,160)});}
+ // Falling trees reuse the approved seasonal sprite, pivoting at the trunk.
+ for(const f of player?.falls||[]){const px=f.x*t+32,py=f.y*t+38;depth.push({y:py,x:px,draw:()=>{
+  const progress=Math.min(1,f.time/.72),angle=f.side*Math.PI/2*progress*progress;
+  ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.globalAlpha=f.time<=.72?1:Math.max(0,1-(f.time-.72)/.28);
+  sprite(ctx,assets,`tree_${f.season}_0${f.variant}`,-32*TREE_DRAW_SCALE,-86*TREE_DRAW_SCALE,64*TREE_DRAW_SCALE,96*TREE_DRAW_SCALE);ctx.restore();
+ }});}
  if(player)depth.push({y:player.y*t+40,x:player.x*t,draw:()=>drawPlayer(ctx,player,assets)});
  depth.sort((a,b)=>a.y-b.y||a.x-b.x);for(const q of depth)q.draw();
- const s=state.selectedTile;if(s){ctx.strokeStyle=s.open?'#fff0ad':'#ffb0a0';ctx.lineWidth=2/zoom;const x=s.x*t+3,y=s.y*t+3,r=t-6,n=12;ctx.beginPath();for(const [a,b,dx,dy] of [[x,y,1,1],[x+r,y,-1,1],[x,y+r,1,-1],[x+r,y+r,-1,-1]]){ctx.moveTo(a+dx*n,b);ctx.lineTo(a,b);ctx.lineTo(a,b+dy*n);}ctx.stroke();}
+ const s=state.selectedTile;if(s){if(s.object&&s.hits){const max=s.object.type==='tree'?8:4;rect(ctx,s.x*t+12,s.y*t+5,40,5,'#433c32');rect(ctx,s.x*t+12,s.y*t+5,40*(max-s.hits)/max,5,'#e8d991');}ctx.strokeStyle=s.open?'#fff0ad':'#ffb0a0';ctx.lineWidth=2/zoom;const x=s.x*t+3,y=s.y*t+3,r=t-6,n=12;ctx.beginPath();for(const [a,b,dx,dy] of [[x,y,1,1],[x+r,y,-1,1],[x,y+r,1,-1],[x+r,y+r,-1,-1]]){ctx.moveTo(a+dx*n,b);ctx.lineTo(a,b);ctx.lineTo(a,b+dy*n);}ctx.stroke();}
  ctx.restore();return tiles.length;}

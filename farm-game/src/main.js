@@ -51,8 +51,8 @@ let actionQueued=false;
 const modalOpen=()=>!!document.querySelector('dialog[open]');
 function queueAction(){if(!modalOpen()&&!document.hidden&&player.actionTime<=0)actionQueued=true;}
 function performAction(){
- if(player.moving||player.actionTime>0||modalOpen())return;
- const s=facingTile(state,player.direction),tool=state.selectedTool;
+ if(player.actionTime>0||modalOpen())return;
+ const s=facingTile(state,player.aim||player.direction),tool=state.selectedTool;
  state.selectedTile=s;
  if(!s||!s.open){status('За пределами карты');return;}
  if(s.object?.type==='fence'){status('Деревянный забор.');return;}
@@ -66,7 +66,7 @@ function performAction(){
  if(tool){
   const checked=applyTool(state,tool,s.x,s.y,true);if(!checked.ok){status(checked.message);return;}
   status(checked.message);
-  player.animate(tool,()=>{const result=applyTool(state,tool,s.x,s.y);if(result.ok){state.selectedTile=tileAt(state,s.x,s.y);commit();}status(result.message);});return;
+  player.animate(tool,()=>{const result=applyTool(state,tool,s.x,s.y);if(result.ok){if(result.destroyed?.type==='tree')player.fallTree(s.x,s.y,result.destroyed.variant,calendarAt(state.day).season);state.selectedTile=tileAt(state,s.x,s.y);commit();}status(result.message);});return;
  }
  if(s.crop){status(`${CROPS[s.crop.type].name} · ${s.crop.rotten?'сгнило':isRipe(s.crop)?'созрело':s.crop.growthDays+'/'+CROPS[s.crop.type].days+' дней'} · ${s.watered?'полито':'сухо'}`);return;}
  status(s.object?'Осмотр: '+(s.object.type==='tree'?'дерево':'камень'):'Выбери инструмент для действия.');
@@ -75,7 +75,7 @@ const controls=new ControlSystem($('moveStick'),$('stickKnob'),$('actionButton')
 // Map input is intentionally disabled: the camera follows the farmer only.
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{
  const tool=b.dataset.tool;if(tool==='seed'){player.cancel();openSeeds();return;}if(state.selectedTool===tool){selectTool(null);status('Стик — движение. Кнопка справа — действие перед фермером.');return;}
- selectTool(tool);status(tool==='harvest'?'Сбор: повернись к растению и нажми кнопку справа.':`${b.textContent.trim()} · ${TOOL_RULES[tool].energy} ⚡ за действие.`);
+ selectTool(tool);status(tool==='harvest'?'Сбор: повернись к растению и нажми кнопку справа.':`${b.textContent.trim()} · ${TOOL_RULES[tool].hits?TOOL_RULES[tool].hits+' ударов · '+TOOL_RULES[tool].energy+' ⚡ за объект':TOOL_RULES[tool].energy+' ⚡ за действие'}.`);
 }));
 function openSeeds(){const list=$('seedList');list.replaceChildren();for(const [id,c] of Object.entries(CROPS)){const b=document.createElement('button');b.className='wide';b.textContent=`${c.name} · ${state.inventory[c.seed]} шт. · ${c.days} дн. · ${c.seasons.map(k=>seasonNames[k]).join(', ')}`;b.onclick=()=>{selectTool('seed:'+id);$('seedDialog').close();status(`${c.name}: повернись к вспаханной грядке и нажми «Посадить»${c.seasons.includes(calendarAt(state.day).season)?'':' · Вне сезона!'}`);};list.append(b);}$('seedDialog').showModal();}
 $('closeSeed').onclick=()=>$('seedDialog').close();
@@ -107,4 +107,22 @@ $('grid').onclick=()=>{grid=!grid;$('grid').setAttribute('aria-pressed',String(g
 window.addEventListener('pagehide',()=>{controls.clear();actionQueued=false;saveLocal(storage,state);});window.addEventListener('blur',()=>{actionQueued=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden){actionQueued=false;saveLocal(storage,state);}});
 if(devEnabled)installDevPanel({state:()=>state,diagnostics:()=>({fps,zoom:camera.zoom,loaded:assets.images.size,selected:state.selectedTile?{x:state.selectedTile.x,y:state.selectedTile.y}:null}),cancel:()=>player.cancel(),commit,reset:next=>{state=next;player.reset(state);selectTool(null);camera.reset();centerPlayer();commit();},toggleFPS:()=>$('debugToggle').click(),toggleGrid:()=>$('grid').click()});
 centerPlayer();if(saveOK)saveOK=saveLocal(storage,state);updateHUD();updateActionButton();status('Стик — движение. Кнопка справа — действие перед фермером.');
-let prevFrame=performance.now();function frame(now){const dt=Math.min(.05,Math.max(0,(now-prevFrame)/1000));prevFrame=now;if(modalOpen()||document.hidden){controls.clear();actionQueued=false;}else if(!player.moving&&player.actionTime<=0){if(actionQueued){actionQueued=false;performAction();}else if(controls.direction){if(!player.step(controls.direction)){const q=facingTile(state,player.direction);if(q?.pond&&q.object)status('В воду и заросли нельзя зайти.');}}}if(player.update(dt)&&!player.moving){commit();const q=tileAt(state,state.player.x,state.player.y);if(q?.pond)status(q.terrain==='pier'?'Фермер на пирсе.':'Берег пруда.');}centerPlayer();if(!player.moving&&player.actionTime<=0)state.selectedTile=facingTile(state,player.direction);const count=render(ctx,camera,state,grid,assets,player);frames++;if(now-last>=500){fps=Math.round(frames*1000/(now-last));frames=0;last=now;if(debug){const s=state.selectedTile;$('debug').textContent=`FPS ${fps} | Z ${camera.zoom.toFixed(2)} | X ${Math.floor(camera.x/64)} Y ${Math.floor(camera.y/64)} | Тайлов ${count} | Выбор ${s?`${s.x},${s.y}`:'—'}`;}}requestAnimationFrame(frame);}requestAnimationFrame(frame);
+let prevFrame=performance.now(),positionDirty=false,lastPositionSave=0;
+function frame(now){
+ const dt=Math.min(.05,Math.max(0,(now-prevFrame)/1000));prevFrame=now;
+ const blocked=modalOpen()||document.hidden;
+ if(blocked){controls.clear();actionQueued=false;}
+ const wasMoving=player.moving;player.stop();
+ if(!blocked&&player.actionTime<=0){
+  if(actionQueued){actionQueued=false;performAction();}
+  else if(controls.direction){
+   if(player.move(controls.direction,dt))positionDirty=true;
+   else {const q=facingTile(state,player.aim||player.direction);if(q?.pond&&q.object)status('В воду и заросли нельзя зайти.');}
+  }
+ }
+ player.update(dt);
+ if(positionDirty&&((wasMoving&&!player.moving)||now-lastPositionSave>=1000)){commit();positionDirty=false;lastPositionSave=now;const q=tileAt(state,Math.round(state.player.x),Math.round(state.player.y));if(q?.pond)status(q.terrain==='pier'?'Фермер на пирсе.':'Берег пруда.');}
+ centerPlayer();if(player.actionTime<=0)state.selectedTile=facingTile(state,player.aim||player.direction);
+ const count=render(ctx,camera,state,grid,assets,player);frames++;if(now-last>=500){fps=Math.round(frames*1000/(now-last));frames=0;last=now;if(debug){const s=state.selectedTile;$('debug').textContent=`FPS ${fps} | Z ${camera.zoom.toFixed(2)} | X ${Math.floor(camera.x/64)} Y ${Math.floor(camera.y/64)} | Тайлов ${count} | Выбор ${s?`${s.x},${s.y}`:'—'}`;}}
+ requestAnimationFrame(frame);
+}requestAnimationFrame(frame);
