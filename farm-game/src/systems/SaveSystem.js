@@ -1,10 +1,13 @@
-import {HOME_DOOR} from '../config/locations.js';
+import {CONFIG} from '../config/game.js';
+import {HOME_DOOR,WELL_ACCESS} from '../config/locations.js';
 import {CROPS,SELL_PRICES} from '../config/crops.js';
 import {createState} from '../core/GameState.js';
-import {tileAt} from './WorldSystem.js';
+import {pondCell} from '../config/pond.js';
+import {tileAt,hash} from './WorldSystem.js';
 import {skillThreshold} from './SkillSystem.js';
 import {MAX_SKILL_LEVEL} from '../config/tools.js';
 export const SAVE_KEY='farm-game-f0-v04';
+export const STABLE_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-map-revision-4';
 const integer=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 export function serializeState(state){const {selectedTool,selectedTile,...data}=state;return JSON.stringify(data);}
 // Validate schemas 3–5; migrate v0.3 farm progress to F0.
@@ -16,20 +19,36 @@ export function deserializeState(raw){
  for(const k of Object.keys(s.skills)){const a=v.skills?.[k];if(!a||!integer(a.level,1,MAX_SKILL_LEVEL)||!integer(a.xp,0,a.level===MAX_SKILL_LEVEL?0:skillThreshold(a.level)-1))throw Error('Неверный навык');s.skills[k]={level:a.level,xp:a.xp};}
  if(!v.tileOverrides||typeof v.tileOverrides!=='object'||Array.isArray(v.tileOverrides))throw Error('Неверная карта');
  const clean=createState(),displaced=[];
+ if(v.mapRevision!==undefined&&![2,3,4].includes(v.mapRevision))throw Error('Неизвестная версия карты');
+ const legacy=v.mapRevision===undefined,oldFence=legacy||v.mapRevision===2,shift=v.mapRevision!==4;
+ const dx=shift?2:0,dy=shift?4:0;
+ // Validate removed southern cells against the exact former dev.24 natural terrain.
+ const oldSouth=(x,y)=>{if(!legacy||v.version!==5||!integer(x,0,23)||!integer(y,24,35)||pondCell(x+2,y-8))return null;const n=hash(x+2,y+4),r=n%1000,clear=x>=5&&x<=18&&y<=34;return {open:true,landmark:null,object:clear?null:r<115?{type:'tree'}:r<210?{type:'rock'}:null};};
  for(const [key,p] of Object.entries(v.tileOverrides)){
   if(!/^\d+,\d+$/.test(key)||!p||typeof p!=='object'||Array.isArray(p))throw Error('Неверный тайл');
-  const [x,y]=key.split(',').map(Number),q=tileAt(clean,x,y,v.version>=5);
-  if(!q?.open||q.landmark||key!==`${x},${y}`)throw Error('Недоступный тайл');
+  const [ox,oy]=key.split(',').map(Number),x=ox+dx,y=oy+dy,now=tileAt(clean,x,y),buildingFootprint=['home','well'].includes(now?.landmark?.id),newPond=legacy&&!!now?.pond,newFence=oldFence&&now?.object?.type==='fence',south=oldSouth(ox,oy);
+  if(shift&&(!integer(ox,0,23)||(!integer(oy,0,23)&&!south)))throw Error('Недоступный тайл прежней карты');
+  const q=south||tileAt(clean,x,y,v.version>=5&&!buildingFootprint,!newPond,!newFence);
+  if(!q?.open||q.landmark||q.pond||q.object?.type==='fence'||key!==`${ox},${oy}`)throw Error('Недоступный тайл');
   const out={};
   if('object' in p){if(p.object!==null||!['tree','rock'].includes(q.object?.type))throw Error('Неверный объект');out.object=null;}
   if('soil' in p){if(p.soil!=='tilled'||(q.object&&out.object!==null))throw Error('Неверная почва');out.soil='tilled';out.decoration=null;}
   if('watered' in p){if(typeof p.watered!=='boolean'||out.soil!=='tilled')throw Error('Неверный полив');out.watered=p.watered;}
-  if('crop' in p&&v.version>=4){const c=p.crop;if(out.soil!=='tilled')throw Error('Неверная грядка');if(c===null)out.crop=null;else {if(!c||!Object.hasOwn(CROPS,c.type)||!integer(c.growthDays,0,CROPS[c.type].days)||typeof c.rotten!=='boolean')throw Error('Неверное растение');out.crop={type:c.type,growthDays:c.growthDays,rotten:c.rotten};}}if(v.version<5&&tileAt(clean,x,y).landmark?.id==='home'){if(Object.keys(out).length)displaced.push({x,y,out});}else s.tileOverrides[key]=out;
+  if('crop' in p&&v.version>=4){const c=p.crop;if(out.soil!=='tilled')throw Error('Неверная грядка');if(c===null)out.crop=null;else {if(!c||!Object.hasOwn(CROPS,c.type)||!integer(c.growthDays,0,CROPS[c.type].days)||typeof c.rotten!=='boolean')throw Error('Неверное растение');out.crop={type:c.type,growthDays:c.growthDays,rotten:c.rotten};}}if(buildingFootprint||newPond||newFence||south){if(out.soil==='tilled'){delete out.object;displaced.push({x,y,out});}}else s.tileOverrides[`${x},${y}`]=out;
  }
- // Older gardens on the new house footprint are moved to nearby unused ground.
- for(const a of displaced){const candidates=[];for(let y=0;y<24;y++)for(let x=0;x<24;x++){const k=`${x},${y}`,q=tileAt(clean,x,y);if(q?.open&&!q.object&&!q.landmark&&!Object.hasOwn(s.tileOverrides,k))candidates.push({k,d:Math.abs(x-a.x)+Math.abs(y-a.y)});}candidates.sort((a,b)=>a.d-b.d);if(!candidates.length)throw Error('Нет свободного места для переноса грядки');s.tileOverrides[candidates[0].k]=a.out;}
+ // Displaced gardens retain crops and water; removed trees/rocks on lost land stay credited in inventory.
+ for(const a of displaced){const candidates=[];for(let y=0;y<CONFIG.farmHeight;y++)for(let x=0;x<CONFIG.farmWidth;x++){const k=`${x},${y}`,q=tileAt(clean,x,y);if(q?.open&&!q.object&&!q.landmark&&!q.pond&&!Object.hasOwn(s.tileOverrides,k))candidates.push({k,d:Math.abs(x-a.x)+Math.abs(y-a.y)});}candidates.sort((a,b)=>a.d-b.d);if(!candidates.length)throw Error('Нет свободного места для переноса грядки');s.tileOverrides[candidates[0].k]=a.out;}
  if(v.version>=4){if(!v.shipping?.items||typeof v.shipping.items!=='object'||Array.isArray(v.shipping.items)||!integer(v.shipping.lastPayout,0,10000000000))throw Error('Неверная отгрузка');for(const [id,n] of Object.entries(v.shipping.items)){if(!Object.hasOwn(SELL_PRICES,id)||!integer(n,1,100000000))throw Error('Неверный предмет');s.shipping.items[id]=n;}s.shipping.lastPayout=v.shipping.lastPayout;}s.day=v.day;s.energy=v.energy;s.coins=v.coins;
- if(v.player!==undefined){const p=v.player;if(!p||!integer(p.x,0,23)||!integer(p.y,0,23))throw Error('Неверная позиция фермера');const q=tileAt(s,p.x,p.y);if(v.version<5&&q?.landmark?.id==='home')s.player={...HOME_DOOR};else{if(!q?.open||q.object)throw Error('Фермер внутри препятствия');s.player={x:p.x,y:p.y};}}return s;
+ if(v.player!==undefined){const original=v.player;if(!original||!integer(original.x,0,shift?23:CONFIG.farmWidth-1)||!integer(original.y,0,legacy&&v.version===5?35:shift?23:CONFIG.farmHeight-1))throw Error('Неверная позиция фермера');const p={x:original.x+dx,y:original.y+dy},q=tileAt(s,p.x,p.y);if(legacy&&original.y>=24){const old=pondCell(p.x,p.y-12),next=tileAt(s,p.x,p.y-12);s.player=old&&(old.kind==='='||old.kind==='b')&&next?.open&&!next.object?{x:p.x,y:p.y-12}:{...HOME_DOOR};}else if((legacy&&q?.pond&&q.object)||(oldFence&&q?.object?.type==='fence'))s.player={...HOME_DOOR};else if(q?.landmark?.id==='home')s.player={...HOME_DOOR};else if(q?.landmark?.id==='well')s.player={...WELL_ACCESS};else{if(!q?.open||q.object)throw Error('Фермер внутри препятствия');s.player={x:p.x,y:p.y};}}return s;
 }
 export function loadLocal(storage){try{const raw=storage.getItem(SAVE_KEY)||storage.getItem('farm-game-v03');return {state:raw?deserializeState(raw):createState(),message:raw?'Прогресс загружен':'Новая игра',ok:true};}catch{return {state:createState(),message:'Сохранение недоступно или повреждено. Можно импортировать копию.',ok:false};}}
-export function saveLocal(storage,state){try{storage.setItem(SAVE_KEY,serializeState(state));return true;}catch{return false;}}
+export function saveLocal(storage,state){try{
+ // Keep the exact original stable save before the first map migration or replacement.
+ // If a backup cannot be stored, do not overwrite the old save.
+ const raw=storage.getItem(SAVE_KEY)||storage.getItem('farm-game-v03');
+ if(raw&&!storage.getItem(STABLE_MIGRATION_BACKUP_KEY)){
+  let current=false;try{current=JSON.parse(raw)?.mapRevision===4;}catch{}
+  if(!current)storage.setItem(STABLE_MIGRATION_BACKUP_KEY,raw);
+ }
+ storage.setItem(SAVE_KEY,serializeState(state));return true;
+}catch{return false;}}

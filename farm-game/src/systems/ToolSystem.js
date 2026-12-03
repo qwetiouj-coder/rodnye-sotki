@@ -4,14 +4,16 @@ import {tileAt} from './WorldSystem.js';
 import {hasEnergy,spendEnergy} from './EnergySystem.js';
 import {addItem} from './InventorySystem.js';
 import {gainSkill} from './SkillSystem.js';
-export function applyTool(state,tool,x,y){
+export function applyTool(state,tool,x,y,checkOnly=false){
  const fail=message=>({ok:false,message});
  const q=tileAt(state,x,y);
  if(!q||!q.open)return fail('Территория закрыта или вне карты.');
  if(q.landmark)return fail('Это особый объект.');
+ if(q.pond)return fail('Здесь пруд; инструменты недоступны.');
+ if(checkOnly&&tool!=='axe'&&tool!=='pickaxe'&&tool!=='hoe'&&tool!=='wateringCan'&&tool!=='harvest')return fail('Предварительная проверка недоступна.');
  if(tool.startsWith('seed:'))return plantCrop(state,tool.slice(5),x,y);
  if(tool==='seed')return plantCrop(state,'wheat',x,y);
- if(tool==='harvest')return harvestCrop(state,x,y);
+ if(tool==='harvest')return harvestCrop(state,x,y,checkOnly);
  const r=TOOL_RULES[tool];if(!r||!state.tools.includes(tool))return fail('Выбери инструмент.');
  let patch,message;
  if(tool==='axe'){if(q.object?.type!=='tree')return fail('Топор нужен для дерева.');patch={object:null};message='+3 древесины';}
@@ -20,6 +22,7 @@ export function applyTool(state,tool,x,y){
  if(tool==='wateringCan'){if(q.object||q.soil!=='tilled'||q.watered)return fail('Нужна сухая вспаханная земля.');patch={watered:true};message='Грядка полита';}
  if(!patch)return fail('Действие недоступно.');
  if(!hasEnergy(state,r.energy))return fail('Не хватает энергии. Заверши день.');
+ if(checkOnly)return {ok:true,message:tool==='axe'?'Замах топором…':tool==='pickaxe'?'Замах киркой…':tool==='hoe'?'Замах мотыгой…':'Полив…'};
  const key=`${x},${y}`;state.tileOverrides[key]={...state.tileOverrides[key],...patch};spendEnergy(state,r.energy);
  if(r.resource)addItem(state,r.resource,r.amount);
  const xp=state.skills[r.skill].level>=MAX_SKILL_LEVEL?0:r.xp;
