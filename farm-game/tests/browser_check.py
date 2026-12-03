@@ -516,7 +516,7 @@ with sync_playwright() as p:
         page.wait_for_function("document.getElementById('actionLabel').textContent==='Войти'")
         page.locator('#actionButton').tap()
         page.wait_for_function("state.activeLocation==='home'")
-        assert page.evaluate('state.player.x===4 && state.player.y===5 && camera.zoom===.95')
+        assert page.evaluate('state.player.x===2 && state.player.y===2 && camera.zoom===.95')
     def leave_room():
         stick_move('down',2000)
         page.wait_for_function("document.getElementById('actionLabel').textContent==='Выйти'")
@@ -533,7 +533,7 @@ with sync_playwright() as p:
         page.locator('#dayDialog').wait_for(state='visible')
         page.locator('#confirmDay').tap()
         assert page.evaluate("state.activeLocation==='home' && canSleep(state) && canOccupy(state,player.x,player.y)")
-        stick_move('right',until='player.x>=3.9')
+        stick_move('right',until='player.x>=1.9')
         leave_room()
     # Dedicated uninterrupted touch interaction at the actual right-side porch.
     page.evaluate("state.player={x:16,y:11};player.reset(state);centerPlayer();commit()")
@@ -541,20 +541,20 @@ with sync_playwright() as p:
     assert page.evaluate("Math.round(state.player.x)===16 && Math.round(state.player.y)===10 && state.activeLocation==='farm'")
     page.locator('#actionButton').tap()
     page.wait_for_function("state.activeLocation==='home'")
-    assert page.evaluate("state.player.x===4 && state.player.y===5 && document.querySelectorAll('[data-tool]:disabled').length===document.querySelectorAll('[data-tool]').length")
+    assert page.evaluate("state.player.x===2 && state.player.y===2 && document.querySelectorAll('[data-tool]:disabled').length===document.querySelectorAll('[data-tool]').length")
     assert page.evaluate("""()=>{
       const img=assets.images.get('wood_floor_01');if(!img||img.width!==96||img.height!==96)return false;
       const c=document.createElement('canvas');c.width=1280;c.height=720;const g=c.getContext('2d'),calls=[],draw=g.drawImage.bind(g);
       g.drawImage=(im,...args)=>{calls.push([im,...args]);return draw(im,...args);};
-      const count=render(g,{x:288,y:192,w:1280,h:720,zoom:.95},state,false,assets,player);
+      const count=render(g,{x:160,y:96,w:1280,h:720,zoom:.95},state,false,assets,player);
       const tiles=calls.filter(a=>a[0]===img);
-      return count===54&&tiles.length===54&&tiles.every(a=>a[3]===32&&a[4]===32&&a[7]===64&&a[8]===64)&&calls.length===57&&calls.some(a=>a[0]===assets.images.get('bed_01')&&a.slice(1).join(',')==='0,0,64,128')&&calls.some(a=>a[0]===assets.images.get('stove_01')&&a.slice(1).join(',')==='384,0,192,64');
+      return count===15&&tiles.length===15&&tiles.every(a=>a[3]===32&&a[4]===32&&a[7]===64&&a[8]===64)&&calls.length===18&&calls.some(a=>a[0]===assets.images.get('bed_01')&&a.slice(1).join(',')==='0,0,64,128')&&calls.some(a=>a[0]===assets.images.get('stove_01')&&a.slice(1).join(',')==='192,0,128,64');
     }""")
     assert page.evaluate("assets.images.get('bed_01').width===32 && assets.images.get('bed_01').height===64 && !walkable(state,0,0) && !walkable(state,0,1) && walkable(state,1,1)")
-    assert page.evaluate("assets.images.get('stove_01').width===96 && assets.images.get('stove_01').height===32 && [6,7,8].every(x=>!walkable(state,x,0)&&walkable(state,x,1))")
+    assert page.evaluate("assets.images.get('stove_01').width===64 && assets.images.get('stove_01').height===32 && [3,4].every(x=>!walkable(state,x,0)&&walkable(state,x,1))")
     page.screenshot(path=str(report/'home-room-stove.png'))
     stick_move('upRight',140)
-    assert page.evaluate("state.activeLocation==='home' && player.x>4 && player.y<5 && canOccupy(state,player.x,player.y)")
+    assert page.evaluate("state.activeLocation==='home' && player.x>2 && player.y<2 && canOccupy(state,player.x,player.y)")
     assert page.evaluate("JSON.stringify(deserializeState(testStorage.get(SAVE_KEY)).player)===JSON.stringify(state.player) && deserializeState(testStorage.get(SAVE_KEY)).activeLocation==='home'")
     page.evaluate("state.player={x:3,y:1};player.reset(state);centerPlayer();commit()")
     stick_move('left',until="player.x<=.75 && document.getElementById('actionLabel').textContent==='Спать'")
@@ -564,11 +564,11 @@ with sync_playwright() as p:
     assert page.evaluate('state.day===1 && state.energy===100')
     print('Bed: approved 32x64 sprite, exact 1x2 footprint, real touch collision and sleep dialog passed')
     # Return to the center by actual touch; a fixture only aligns the following exit test.
-    page.evaluate("state.player={x:4,y:4};player.reset(state);centerPlayer();commit()")
+    page.evaluate("state.player={x:2,y:1};player.reset(state);centerPlayer();commit()")
     leave_room()
     assert page.evaluate("state.energy===100 && state.day===1 && !document.querySelector('[data-tool]:disabled')")
     page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
-    print('Home: actual porch touch, isolated 9x6 floor with 54 atlas cells, diagonal room walking, saved interior position and action exit')
+    print('Home: actual porch touch, isolated 5x3 floor with 15 atlas cells, diagonal room walking, saved interior position and action exit')
     # ART-07A: atlas, nine continuous fence cells and 2x rendering.
     assert page.evaluate("""() => {
       const img=assets.images.get('fence_atlas_01'),s=createState();

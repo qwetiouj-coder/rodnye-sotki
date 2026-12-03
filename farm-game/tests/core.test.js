@@ -16,4 +16,4 @@ test('fixed camera stays within world bounds after follow, rotation, and reset',
 
 test('prototype contains only farm, house, shipping and well landmarks',()=>{const s=createState();assert.equal(LOCATIONS.length,1);assert.deepEqual(LANDMARKS.map(l=>l.id).sort(),['home','shipping','well']);assert.equal(tileAt(s,11,10).object.type,'shipping');for(const [x,y] of [[-1,8],[8,-1],[0,28],[28,0]])assert.equal(tileAt(s,x,y),null);});
 
-test('camera centers smaller room without changing zoom, returns to outdoor bounds',()=>{const c=new CameraSystem();c.resize(1280,590);c.follow({x:4,y:5},'home');assert.equal(c.zoom,.95);assert.equal(c.x,288);assert.equal(c.y,192);c.follow({x:16,y:10},'farm');assert.equal(c.x,16.5*64);assert.ok(c.y>=590/2/.95);});
+test('camera centers smaller room without changing zoom, returns to outdoor bounds',()=>{const c=new CameraSystem();c.resize(1280,590);c.follow({x:2,y:2},'home');assert.equal(c.zoom,.95);assert.equal(c.x,160);assert.equal(c.y,96);c.follow({x:16,y:10},'farm');assert.equal(c.x,16.5*64);assert.ok(c.y>=590/2/.95);});

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createState} from '../src/core/GameState.js';
-import {loadLocal,saveLocal,serializeState,SAVE_KEY,STABLE_MIGRATION_BACKUP_KEY,MOVEMENT_MIGRATION_BACKUP_KEY,HOME_MIGRATION_BACKUP_KEY,BED_MIGRATION_BACKUP_KEY,STOVE_MIGRATION_BACKUP_KEY} from '../src/systems/SaveSystem.js';
+import {loadLocal,saveLocal,serializeState,SAVE_KEY,STABLE_MIGRATION_BACKUP_KEY,MOVEMENT_MIGRATION_BACKUP_KEY,HOME_MIGRATION_BACKUP_KEY,BED_MIGRATION_BACKUP_KEY,STOVE_MIGRATION_BACKUP_KEY,COMPACT_HOME_BACKUP_KEY} from '../src/systems/SaveSystem.js';
 import {tileAt} from '../src/systems/WorldSystem.js';
 const oldSave=()=>{const s=createState();delete s.mapRevision;s.player={x:8,y:8};s.coins=777;s.energy=67;s.day=3;s.tileOverrides={'7,7':{soil:'tilled',watered:true,crop:{type:'wheat',growthDays:2,rotten:false}},'10,4':{soil:'tilled',watered:false,crop:{type:'potato',growthDays:1,rotten:false}}};return serializeState(s);};
 const memory=data=>({getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)});
@@ -29,10 +29,12 @@ test('failed free-movement backup does not overwrite the old stable record',()=>
 
 test('v0.5.5 save is preserved exactly before first house-room save',()=>{
  const old=createState();delete old.homeRevision;old.coins=321;const raw=serializeState(old),data=new Map([[SAVE_KEY,raw]]),storage=memory(data);
- const result=loadLocal(storage);assert.ok(result.ok);assert.equal(result.state.activeLocation,'farm');assert.equal(result.state.coins,321);assert.ok(saveLocal(storage,result.state));assert.equal(data.get(HOME_MIGRATION_BACKUP_KEY),raw);assert.equal(result.state.homeRevision,3);
+ const result=loadLocal(storage);assert.ok(result.ok);assert.equal(result.state.activeLocation,'farm');assert.equal(result.state.coins,321);assert.ok(saveLocal(storage,result.state));assert.equal(data.get(HOME_MIGRATION_BACKUP_KEY),raw);assert.equal(result.state.homeRevision,4);
 });
 test('home backup failure leaves prior farm save untouched',()=>{const old=createState();delete old.homeRevision;const raw=serializeState(old),data=new Map([[SAVE_KEY,raw]]),storage={getItem:k=>data.get(k)||null,setItem:(k,v)=>{if(k===HOME_MIGRATION_BACKUP_KEY)throw Error('quota');data.set(k,v);}};assert.equal(saveLocal(storage,loadLocal(storage).state),false);assert.equal(data.get(SAVE_KEY),raw);});
 
 test('pre-bed indoor save is backed up exactly',()=>{const old=createState();old.homeRevision=1;old.activeLocation='home';old.player={x:0,y:0};const raw=serializeState(old),data=new Map([[SAVE_KEY,raw]]),storage=memory(data);const s=loadLocal(storage).state;assert.ok(saveLocal(storage,s));assert.equal(data.get(BED_MIGRATION_BACKUP_KEY),raw);assert.deepEqual(s.player,{x:1,y:1});});
 
-test('pre-stove indoor save is backed up and preserved on backup failure',()=>{const old=createState();old.homeRevision=2;old.activeLocation='home';old.player={x:8,y:0};const raw=serializeState(old),data=new Map([[SAVE_KEY,raw]]),storage=memory(data);const s=loadLocal(storage).state;assert.deepEqual(s.player,{x:8,y:1});assert.equal(saveLocal({getItem:storage.getItem,setItem:(k,v)=>{if(k===STOVE_MIGRATION_BACKUP_KEY)throw Error('quota');storage.setItem(k,v);}},s),false);assert.equal(data.get(SAVE_KEY),raw);assert.ok(saveLocal(storage,s));assert.equal(data.get(STOVE_MIGRATION_BACKUP_KEY),raw);});
+test('pre-stove indoor save is backed up and preserved on backup failure',()=>{const old=createState();old.homeRevision=2;old.activeLocation='home';old.player={x:8,y:0};const raw=serializeState(old),data=new Map([[SAVE_KEY,raw]]),storage=memory(data);const s=loadLocal(storage).state;assert.deepEqual(s.player,{x:4,y:1});assert.equal(saveLocal({getItem:storage.getItem,setItem:(k,v)=>{if(k===STOVE_MIGRATION_BACKUP_KEY)throw Error('quota');storage.setItem(k,v);}},s),false);assert.equal(data.get(SAVE_KEY),raw);assert.ok(saveLocal(storage,s));assert.equal(data.get(STOVE_MIGRATION_BACKUP_KEY),raw);});
+
+test('compact house migration backs up exact revision 3 save and does not overwrite on quota failure',()=>{const old=createState();old.homeRevision=3;old.activeLocation='home';old.player={x:8,y:5};old.coins=311;const raw=serializeState(old),data=new Map([[SAVE_KEY,raw]]),storage=memory(data);const s=loadLocal(storage).state;assert.deepEqual(s.player,{x:4,y:2});assert.equal(s.coins,311);assert.equal(saveLocal({getItem:storage.getItem,setItem:(k,v)=>{if(k===COMPACT_HOME_BACKUP_KEY)throw Error('quota');storage.setItem(k,v);}},s),false);assert.equal(data.get(SAVE_KEY),raw);assert.ok(saveLocal(storage,s));assert.equal(data.get(COMPACT_HOME_BACKUP_KEY),raw);});

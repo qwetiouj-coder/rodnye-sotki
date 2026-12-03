@@ -62,7 +62,7 @@ function performAction(){
  const direction=player.aim||player.direction,home=homeAction(state,direction);
  if(home==='enter'||home==='exit'){
   const changed=home==='enter'?enterHome(state,direction):exitHome(state,direction);
-  if(changed){controls.clear();player.reset(state);player.direction=home==='enter'?'up':'down';selectTool(null);centerPlayer();commit();status(home==='enter'?'Дом · выход внизу по центру; сон у дальней стены по центру.':'Усадьба · у крыльца');}
+  if(changed){controls.clear();player.reset(state);player.direction=home==='enter'?'up':'down';selectTool(null);centerPlayer();commit();status();}
   return;
  }
  if(state.activeLocation==='home'){if(home==='sleep')openHome();else status();return;}
