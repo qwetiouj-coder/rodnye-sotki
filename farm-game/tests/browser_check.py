@@ -449,6 +449,23 @@ with sync_playwright() as p:
     page.wait_for_timeout(400)
     assert page.evaluate('state.player.x')==spawn['x']-1
     page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
+    # Secondary touch on the action button while the primary finger holds the stick.
+    page.evaluate("state.tileOverrides['9,12']={object:{type:'tree',variant:1}}")
+    page.locator('[data-tool=axe]').tap()
+    stick=page.locator('#moveStick').bounding_box()
+    button=page.locator('#actionButton').bounding_box()
+    first={'x':stick['x']+stick['width']*.18,'y':stick['y']+stick['height']*.5,'id':1}
+    second={'x':button['x']+button['width']*.5,'y':button['y']+button['height']*.5,'id':2}
+    touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[first]})
+    try:
+        page.wait_for_function("player.direction==='left' && controls.direction==='left'")
+        touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[first,second]})
+        page.wait_for_function('player.actionTime>0')
+    finally:
+        touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+    page.wait_for_function('player.actionTime===0 && state.inventory.wood===3')
+    assert page.evaluate('state.energy===95 && state.player.x===10')
+    page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
     page.screenshot(path=str(report/'landscape-controls.png'))
     print('Landscape: full-width map, touch joystick, release stops, map taps do not move passed')
     def new_day():

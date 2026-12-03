@@ -21,7 +21,9 @@ export class ControlSystem{
   const stop=e=>{if(e.pointerId===this.pointer)this.resetStick();};
   for(const name of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(name,stop);
   stick.addEventListener('contextmenu',e=>e.preventDefault());
-  action.addEventListener('click',()=>{if(!blocked())onAction();});
+  // Handle the second finger independently of the primary stick pointer.
+  action.addEventListener('pointerdown',e=>{if(e.button===0&&!blocked()){e.preventDefault();onAction();}});
+  action.addEventListener('click',e=>{if(e.detail===0&&!blocked())onAction();});
   window.addEventListener('keydown',e=>{
    if(blocked()||e.target?.closest?.('input,textarea,select,[contenteditable]')||e.ctrlKey||e.altKey||e.metaKey)return;
    if(CONTROL_KEYS[e.code]){e.preventDefault();if(!this.keys.has(e.code))this.keys.set(e.code,CONTROL_KEYS[e.code]);}
