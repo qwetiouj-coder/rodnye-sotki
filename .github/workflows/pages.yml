@@ -1,0 +1,51 @@
+name: Test, build and publish farm
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'farm-game/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: farm-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: farm-game
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Test game logic
+        run: npm test
+      - name: Build standalone game and validate sprites
+        run: npm run prototype
+      - name: Prepare site
+        run: |
+          version=$(node -p "require('./package.json').version")
+          mkdir -p ../_site
+          cp "builds/farm_F1_v${version}.html" ../_site/index.html
+          test -s ../_site/index.html
+          printf '%s\n' "$version" > ../_site/version.txt
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified game
+        id: deployment
+        uses: actions/deploy-pages@v4
