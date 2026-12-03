@@ -17,7 +17,9 @@ import {CameraSystem} from './systems/CameraSystem.js';
 import {InputSystem} from './systems/InputSystem.js';
 import {AssetManager} from './rendering/AssetManager.js';
 import {render} from './rendering/TileRenderer.js';
-let storage;try{storage=window.localStorage;}catch{}
+import {devStorage,installDevPanel} from './systems/DevSystem.js';
+const devEnabled=document.querySelector('meta[name="farm-dev-enabled"]')?.content==='true'&&new URLSearchParams(location.search).get('dev')==='1';
+let storage;try{storage=devStorage(window.localStorage,devEnabled);}catch{}
 const loaded=loadLocal(storage);let state=loaded.state,saveOK=loaded.ok;
 const player=new PlayerSystem(state);
 const camera=new CameraSystem(),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false}),assets=new AssetManager();let grid=false,debug=false,frames=0,last=performance.now(),fps=0;const $=id=>document.getElementById(id);
@@ -79,5 +81,6 @@ $('confirmReset').onclick=()=>{state=createState();player.reset(state);camera.re
 $('plus').onclick=()=>camera.zoomAt(camera.zoom*1.25);$('minus').onclick=()=>camera.zoomAt(camera.zoom/1.25);function centerPlayer(){camera.x=(player.x+.5)*64;camera.y=(player.y+.5)*64;camera.bound();}
 $('home').onclick=()=>{centerPlayer();status('Камера на фермере');};$('grid').onclick=()=>{grid=!grid;$('grid').setAttribute('aria-pressed',String(grid));};$('debugToggle').onclick=()=>{debug=!debug;$('debug').hidden=!debug;$('debugToggle').setAttribute('aria-pressed',String(debug));};
 window.addEventListener('pagehide',()=>saveLocal(storage,state));document.addEventListener('visibilitychange',()=>{if(document.hidden)saveLocal(storage,state);});
+if(devEnabled)installDevPanel({state:()=>state,diagnostics:()=>({fps,zoom:camera.zoom,loaded:assets.images.size,selected:state.selectedTile?{x:state.selectedTile.x,y:state.selectedTile.y}:null}),cancel:()=>player.cancel(),commit,reset:next=>{state=next;player.reset(state);selectTool(null);camera.reset();centerPlayer();commit();},toggleFPS:()=>$('debugToggle').click(),toggleGrid:()=>$('grid').click()});
 centerPlayer();if(saveOK)saveOK=saveLocal(storage,state);updateHUD();status('Нажми на землю, чтобы идти. Для сна — домой.');
 let prevFrame=performance.now();function frame(now){const dt=Math.min(.05,Math.max(0,(now-prevFrame)/1000));prevFrame=now;const wasMoving=player.moving;if(player.update(dt)&&!player.moving)commit();if(wasMoving){const wx=(player.x+.5)*64,wy=(player.y+.5)*64;const marginX=camera.w*.32/camera.zoom,marginY=camera.h*.32/camera.zoom;if(Math.abs(wx-camera.x)>marginX)camera.x=wx-Math.sign(wx-camera.x)*marginX;if(Math.abs(wy-camera.y)>marginY)camera.y=wy-Math.sign(wy-camera.y)*marginY;camera.bound();}const count=render(ctx,camera,state,grid,assets,player);frames++;if(now-last>=500){fps=Math.round(frames*1000/(now-last));frames=0;last=now;if(debug){const s=state.selectedTile;$('debug').textContent=`FPS ${fps} | Z ${camera.zoom.toFixed(2)} | X ${Math.floor(camera.x/64)} Y ${Math.floor(camera.y/64)} | Тайлов ${count} | Выбор ${s?`${s.x},${s.y}`:'—'}`;}}requestAnimationFrame(frame);}requestAnimationFrame(frame);
