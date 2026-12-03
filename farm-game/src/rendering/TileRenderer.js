@@ -1,4 +1,5 @@
 import {drawPlayer} from './PlayerRenderer.js';
+import {drawSoilTile} from './SoilRenderer.js';
 import {CROPS} from '../config/crops.js';
 import {calendarAt} from '../systems/CalendarSystem.js';
 import {CONFIG} from '../config/game.js';
@@ -16,7 +17,7 @@ export function render(ctx,camera,state,grid,assets,player){const {w,h,zoom}=cam
  for(let y=Math.max(0,y0-1);y<Math.min(CONFIG.farmHeight,y1+5);y++)for(let x=Math.max(0,x0-2);x<Math.min(CONFIG.farmWidth,x1+4);x++){
   const q=tileAt(state,x,y);if(!q)continue;tiles.push(q);const px=x*t,py=y*t;rect(ctx,px,py,t+.5,t+.5,palettes[season]);
   sprite(ctx,assets,q.terrain==='dirt'?`dirt_0${q.variant%2+1}`:`grass_${season}_0${q.variant+1}`,px,py,t+.8,t+.8);
-  if(q.soil==='tilled')sprite(ctx,assets,q.watered?'soil_wet':'soil_dry',px,py,t,t,q.watered?'#55483b':'#7b573e');
+  if(q.soil==='tilled')drawSoilTile(ctx,assets,state,q,px,py,t);
   if(q.decoration&&q.soil!=='tilled')sprite(ctx,assets,`decor_${season}_0${q.decoration}`,px,py,t,t);
   if(grid){ctx.strokeStyle='#31432e55';ctx.lineWidth=1/zoom;ctx.strokeRect(px,py,t,t);}
   if(q.crop){const c=q.crop,d=CROPS[c.type],id=`${c.type}_${c.rotten?'rotten':Math.min(d.days,c.growthDays)}`;depth.push({y:py+52,x:px,draw:()=>{sprite(ctx,assets,id,px,py,t,t);if(!c.rotten&&c.growthDays>=d.days){rect(ctx,px+50,py+5,9,9,'#614a36');rect(ctx,px+52,py+7,5,5,'#ffdb75');}}});}
