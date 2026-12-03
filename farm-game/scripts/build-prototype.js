@@ -16,4 +16,7 @@ let html=readFileSync('index.html','utf8')
   .replace('<link rel="stylesheet" href="/src/style.css">',()=>'<style>'+readFileSync('src/style.css','utf8')+'</style>')
   .replace('<script type="module" src="/src/main.js"></script>',()=>'<script>\n'+chunks.join('\n')+'\n</script>');
 mkdirSync('builds',{recursive:true});
-writeFileSync('builds/farm_F1_v0.5.1.html',html);
+const {version}=JSON.parse(readFileSync('package.json','utf8'));
+if(!/^\d+\.\d+\.\d+$/.test(version))throw new Error('Invalid game version');
+if(html.includes('src="/src/main.js"')||html.includes('href="/src/style.css"'))throw new Error('Standalone bundling failed');
+writeFileSync('builds/farm_F1_v'+version+'.html',html);
