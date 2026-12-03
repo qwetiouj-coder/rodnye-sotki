@@ -54,6 +54,27 @@ with sync_playwright() as p:
     }""")
     print('ART-02B: 3 rock textures, transparent borders, relative sizes and anchors verified')
     assert page.evaluate("""() => {
+      for(const season of ['spring','summer','autumn','winter']){
+        for(let i=1;i<=4;i++){
+          const image=assets.images.get('decor_'+season+'_0'+i);
+          if(!image || image.width!==32 || image.height!==32)return false;
+          const c=document.createElement('canvas');c.width=32;c.height=32;
+          const ctx=c.getContext('2d');ctx.drawImage(image,0,0);
+          const pixels=ctx.getImageData(0,0,32,32).data;
+          let minX=32,minY=32,maxX=0,maxY=0,count=0;
+          const colors=new Set();
+          for(let y=0;y<32;y++)for(let x=0;x<32;x++){
+            const k=(y*32+x)*4,a=pixels[k+3];
+            if(a!==0&&a!==255)return false;
+            if(a){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x+1);maxY=Math.max(maxY,y+1);count++;colors.add(pixels[k]*65536+pixels[k+1]*256+pixels[k+2]);}
+          }
+          if(minX<8||maxX>24||minY<13||maxY!==26||count<20||colors.size>15)return false;
+        }
+      }
+      return true;
+    }""")
+    print('ART-02C: 16 seasonal decorations, dimensions, transparency, bounds and palette verified')
+    assert page.evaluate("""() => {
       const c=document.createElement('canvas');c.width=390;c.height=500;
       const draws=[];
       render(c.getContext('2d'),{x:12*64,y:12*64,w:1536,h:1536,zoom:1},state,false,{draw(ctx,id,x,y,w,h){if(id.startsWith('tree_'))draws.push([x,y,w,h]);return true;}},null);
@@ -67,6 +88,7 @@ with sync_playwright() as p:
         page.evaluate('(day)=>{state.day=day;updateHUD()}',day)
         page.wait_for_timeout(80)
         assert not errors,errors
+        page.screenshot(path=str(report/f'season-{day}.png'))
     assert page.locator('#energy').inner_text()=='100/100', errors
     def tap_tile(x,y):
         pos=page.evaluate('''([x,y])=>{const r=canvas.getBoundingClientRect();return [r.left+((x*64+32-camera.x)*camera.zoom+camera.w/2)*r.width/camera.w,r.top+((y*64+32-camera.y)*camera.zoom+camera.h/2)*r.height/camera.h]}''',[x,y])
