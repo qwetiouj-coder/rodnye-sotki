@@ -59,4 +59,59 @@ with sync_playwright() as p:
     assert not errors,errors
     page.screenshot(path=str(report/'test.png'))
     print('Browser: Embedded PNG loaded, all seasonal sets rendered; touch farming, day cycle, drag shipment, return, payout, seed purchase, backup roundtrip passed')
+    if '<meta name="farm-dev-enabled" content="true">' in html:
+        assert page.locator('#devBadge').count()==0
+        # Exercise normal and DEV on the same origin with genuine localStorage.
+        mobile=browser.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=1,accept_downloads=True)
+        mobile.route('https://farm.test/**',lambda route: route.fulfill(status=200,content_type='text/html',body=html))
+        dev=mobile.new_page()
+        dev.on('pageerror',lambda e: errors.append(str(e)))
+        dev.goto('https://farm.test/')
+        dev.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
+        assert dev.locator('#devBadge').count()==0
+        dev.evaluate("state.coins=777;commit()")
+        dev.goto('https://farm.test/?dev=1')
+        dev.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
+        assert dev.locator('#coins').inner_text()=='100'
+        dev.locator('#devBadge').tap()
+        dev.locator('#devCoins').tap()
+        dev.evaluate('state.energy=1;commit()')
+        dev.locator('#devEnergy').tap()
+        assert dev.locator('#energy').inner_text()=='100/100'
+        dev.locator('#devSeeds').tap()
+        dev.locator('#devMaterials').tap()
+        dev.locator('#devSeason3').tap()
+        assert dev.evaluate('state.coins===1100 && state.inventory.wheatSeed===60 && state.inventory.wood===100 && state.day===85')
+        dev.locator('#devSample').tap()
+        dev.locator('#devRipen').tap()
+        assert dev.evaluate("tileAt(state,6,9).crop.growthDays===CROPS[tileAt(state,6,9).crop.type].days")
+        dev.locator('#devSeason0').tap()
+        dev.locator('#devNextDay').tap()
+        dev.locator('#devFPS').tap()
+        dev.locator('#devGrid').tap()
+        dev.locator('#devGallery summary').tap()
+        dev.wait_for_function("document.querySelectorAll('.devGallery img').length===Object.keys(ART_DATA).length")
+        dev.locator('#devGallery summary').tap()
+        dev.locator('#devExport').tap()
+        report_data=json.loads(dev.locator('#devReport').input_value())
+        assert report_data['mode']=='DEV' and report_data['coins']==1100 and report_data['day']==2
+        with dev.expect_download() as download:
+            dev.locator('#devDownload').tap()
+        assert download.value.suggested_filename=='rodnye-sotki-dev-report.json'
+        dev.screenshot(path=str(report/'dev-menu.png'))
+        dev.once('dialog',lambda d:d.accept())
+        dev.locator('#devClear').tap()
+        assert dev.evaluate("tileAt(state,8,4).landmark.id==='home' && tileAt(state,9,6).landmark.id==='shipping'")
+        dev.reload()
+        assert dev.locator('#coins').inner_text()=='1100'
+        dev.locator('#devBadge').tap()
+        dev.once('dialog',lambda d:d.accept())
+        dev.locator('#devReset').tap()
+        assert dev.evaluate('state.coins===100 && state.day===1')
+        dev.locator('#devExit').tap()
+        dev.wait_for_url('https://farm.test/')
+        assert dev.locator('#devBadge').count()==0 and dev.locator('#coins').inner_text()=='777'
+        assert not errors,errors
+        print('DEV: touch toolbox, gallery, JSON export, reset and real localStorage isolation passed')
+        mobile.close()
     browser.close()
