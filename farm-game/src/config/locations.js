@@ -9,4 +9,5 @@ export const WELL_ACCESS=Object.freeze({x:9,y:10});
 export const HOME_ENTRANCE=Object.freeze({x:16,y:10});
 export const HOME_ROOM=Object.freeze({id:'home',name:'Дом',w:9,h:6,focus:[4.5,3],minX:0,minY:0,maxX:9,maxY:6});
 export const HOME_INSIDE_DOOR=Object.freeze({x:4,y:5});
-export const HOME_SLEEP_SPOT=Object.freeze({x:4,y:0});
+export const HOME_BED=Object.freeze({x:0,y:0,w:1,h:2,sprite:"bed_01"});
+export const HOME_SLEEP_SPOT=Object.freeze({x:1,y:1});

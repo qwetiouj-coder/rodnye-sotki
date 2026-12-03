@@ -16,7 +16,7 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 91
+    assert page.evaluate('assets.images.size') == 92
     assert page.evaluate("""() => {
       for (const season of ['spring','summer','autumn','winter']) {
         for (let i=1;i<=3;i++) {
@@ -399,14 +399,15 @@ with sync_playwright() as p:
     touch=page.context.new_cdp_session(page)
     directions={(1,0):'right',(-1,0):'left',(0,1):'down',(0,-1):'up',(1,1):'downRight',(-1,1):'downLeft',(1,-1):'upRight',(-1,-1):'upLeft'}
     vectors={v:k for k,v in directions.items()}
-    def stick_move(direction, duration=100):
+    def stick_move(direction, duration=100, until=None):
         box=page.locator('#moveStick').bounding_box()
         dx,dy=vectors[direction]
         point={'x':box['x']+box['width']*(.5+.30*dx),'y':box['y']+box['height']*(.5+.30*dy),'id':1}
         touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[point]})
         try:
             page.wait_for_function('d=>player.aim===d',arg=direction)
-            page.wait_for_timeout(duration)
+            if until: page.wait_for_function(until)
+            else: page.wait_for_timeout(duration)
         finally:
             touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
         page.wait_for_function('!player.moving && controls.direction===null')
@@ -524,12 +525,15 @@ with sync_playwright() as p:
         assert page.evaluate('state.player.x===16 && state.player.y===10')
     def new_day():
         enter_room()
-        stick_move('up',2000)
+        stick_move('up',until='player.y<=1.05')
+        stick_move('left',until="document.getElementById('actionLabel').textContent==='Спать' && player.x<=.75")
+        assert page.evaluate('canOccupy(state,player.x,player.y)')
         page.wait_for_function("document.getElementById('actionLabel').textContent==='Спать'")
         page.locator('#actionButton').tap()
         page.locator('#dayDialog').wait_for(state='visible')
         page.locator('#confirmDay').tap()
-        assert page.evaluate("state.activeLocation==='home' && state.player.x===4 && state.player.y===0")
+        assert page.evaluate("state.activeLocation==='home' && canSleep(state) && canOccupy(state,player.x,player.y)")
+        stick_move('right',until='player.x>=3.9')
         leave_room()
     # Dedicated uninterrupted touch interaction at the actual right-side porch.
     page.evaluate("state.player={x:16,y:11};player.reset(state);centerPlayer();commit()")
@@ -544,12 +548,20 @@ with sync_playwright() as p:
       g.drawImage=(im,...args)=>{calls.push([im,...args]);return draw(im,...args);};
       const count=render(g,{x:288,y:192,w:1280,h:720,zoom:.95},state,false,assets,player);
       const tiles=calls.filter(a=>a[0]===img);
-      return count===54&&tiles.length===54&&tiles.every(a=>a[3]===32&&a[4]===32&&a[7]===64&&a[8]===64)&&calls.length===55;
+      return count===54&&tiles.length===54&&tiles.every(a=>a[3]===32&&a[4]===32&&a[7]===64&&a[8]===64)&&calls.length===56&&calls.some(a=>a[0]===assets.images.get('bed_01')&&a.slice(1).join(',')==='0,0,64,128');
     }""")
-    page.screenshot(path=str(report/'home-room.png'))
+    assert page.evaluate("assets.images.get('bed_01').width===32 && assets.images.get('bed_01').height===64 && !walkable(state,0,0) && !walkable(state,0,1) && walkable(state,1,1)")
+    page.screenshot(path=str(report/'home-room-bed.png'))
     stick_move('upRight',140)
     assert page.evaluate("state.activeLocation==='home' && player.x>4 && player.y<5 && canOccupy(state,player.x,player.y)")
     assert page.evaluate("JSON.stringify(deserializeState(testStorage.get(SAVE_KEY)).player)===JSON.stringify(state.player) && deserializeState(testStorage.get(SAVE_KEY)).activeLocation==='home'")
+    page.evaluate("state.player={x:3,y:1};player.reset(state);centerPlayer();commit()")
+    stick_move('left',until="player.x<=.75 && document.getElementById('actionLabel').textContent==='Спать'")
+    stick_move('left',400)
+    assert page.evaluate("player.x>=.68-1e-8 && canOccupy(state,player.x,player.y) && homeAction(state,player.aim)==='sleep'")
+    page.locator('#actionButton').tap();page.locator('#dayDialog').wait_for(state='visible');page.locator('#closeDay').tap()
+    assert page.evaluate('state.day===1 && state.energy===100')
+    print('Bed: approved 32x64 sprite, exact 1x2 footprint, real touch collision and sleep dialog passed')
     # Return to the center by actual touch; a fixture only aligns the following exit test.
     page.evaluate("state.player={x:4,y:4};player.reset(state);centerPlayer();commit()")
     leave_room()

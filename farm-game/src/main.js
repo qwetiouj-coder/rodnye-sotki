@@ -59,10 +59,10 @@ function performAction(){
  const direction=player.aim||player.direction,home=homeAction(state,direction);
  if(home==='enter'||home==='exit'){
   const changed=home==='enter'?enterHome(state,direction):exitHome(state,direction);
-  if(changed){controls.clear();player.reset(state);player.direction=home==='enter'?'up':'down';selectTool(null);centerPlayer();commit();status(home==='enter'?'Дом · выход внизу по центру; сон у дальней стены по центру.':'Усадьба · у крыльца');}
+  if(changed){controls.clear();player.reset(state);player.direction=home==='enter'?'up':'down';selectTool(null);centerPlayer();commit();status(home==='enter'?'Дом · выход внизу по центру; сон у кровати в верхнем левом углу.':'Усадьба · у крыльца');}
   return;
  }
- if(state.activeLocation==='home'){if(home==='sleep')openHome();else status('Дом · выход внизу по центру; сон у дальней стены по центру.');return;}
+ if(state.activeLocation==='home'){if(home==='sleep')openHome();else status('Дом · выход внизу по центру; сон у кровати в верхнем левом углу.');return;}
  const s=facingTile(state,direction),tool=state.selectedTool;
  state.selectedTile=s;
  if(!s||!s.open){status('За пределами карты');return;}
@@ -105,7 +105,7 @@ $('skillsToggle').onclick=()=>{const list=$('skillsList');list.replaceChildren()
 $('closeSkills').onclick=()=>$('skillsDialog').close();
 function openHome(){if(!canSleep(state))return;player.cancel();$('daySummary').textContent=`День ${state.day} завершится. Осталось ${state.energy} энергии. К выплате ${shippingTotal(state)} монет.`;$('dayDialog').showModal();}
 $('closeDay').onclick=()=>$('dayDialog').close();
-$('confirmDay').onclick=()=>{if(!$('dayDialog').open)return;const report=sleepAtHome(state);if(!report){$('dayDialog').close();status('Подойди к дальней стене комнаты, чтобы спать.');return;}player.reset(state);player.direction='up';selectTool(null);centerPlayer();$('dayDialog').close();commit();status(`День ${state.day} · +${report.payout} 🪙 · созрело ${report.ripe} · сгнило ${report.rotten}`);};
+$('confirmDay').onclick=()=>{if(!$('dayDialog').open)return;const report=sleepAtHome(state);if(!report){$('dayDialog').close();status('Подойди к кровати, чтобы спать.');return;}const wakeDirection=player.direction;player.reset(state);player.direction=wakeDirection;selectTool(null);centerPlayer();$('dayDialog').close();commit();status(`День ${state.day} · +${report.payout} 🪙 · созрело ${report.ripe} · сгнило ${report.rotten}`);};
 $('viewToggle').onclick=()=>{$('inventoryDialog').close();$('viewDialog').showModal();};$('closeView').onclick=()=>$('viewDialog').close();
 $('saveToggle').onclick=()=>{$('inventoryDialog').close();$('saveText').value='';$('backupStatus').textContent='';$('saveDialog').showModal();};
 $('closeSave').onclick=()=>$('saveDialog').close();
@@ -117,7 +117,7 @@ function centerPlayer(){camera.follow(player,state.activeLocation);}
 $('grid').onclick=()=>{grid=!grid;$('grid').setAttribute('aria-pressed',String(grid));};$('debugToggle').onclick=()=>{debug=!debug;$('debug').hidden=!debug;$('debugToggle').setAttribute('aria-pressed',String(debug));};
 window.addEventListener('pagehide',()=>{controls.clear();actionQueued=false;saveLocal(storage,state);});window.addEventListener('blur',()=>{actionQueued=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden){actionQueued=false;saveLocal(storage,state);}});
 if(devEnabled)installDevPanel({state:()=>state,diagnostics:()=>({fps,zoom:camera.zoom,loaded:assets.images.size,selected:state.selectedTile?{x:state.selectedTile.x,y:state.selectedTile.y}:null}),cancel:()=>player.cancel(),commit,reset:next=>{state=next;player.reset(state);selectTool(null);camera.reset();centerPlayer();commit();},toggleFPS:()=>$('debugToggle').click(),toggleGrid:()=>$('grid').click()});
-centerPlayer();if(saveOK)saveOK=saveLocal(storage,state);updateHUD();updateActionButton();status(state.activeLocation==='home'?'Дом · выход внизу по центру; сон у дальней стены по центру.':'Стик — движение. Кнопка справа — действие перед фермером.');
+centerPlayer();if(saveOK)saveOK=saveLocal(storage,state);updateHUD();updateActionButton();status(state.activeLocation==='home'?'Дом · выход внизу по центру; сон у кровати в верхнем левом углу.':'Стик — движение. Кнопка справа — действие перед фермером.');
 let prevFrame=performance.now(),positionDirty=false,lastPositionSave=0;
 function frame(now){
  const dt=Math.min(.05,Math.max(0,(now-prevFrame)/1000));prevFrame=now;

@@ -1,8 +1,8 @@
-import {HOME_ROOM,HOME_INSIDE_DOOR,HOME_SLEEP_SPOT} from '../config/locations.js';
+import {HOME_ROOM,HOME_INSIDE_DOOR,HOME_BED} from '../config/locations.js';
 import {CONFIG} from '../config/game.js';
 import {drawPlayer} from './PlayerRenderer.js';
 import {homeAction} from '../systems/HomeSystem.js';
-// Isolated room: generated wood atlas only. Walls, furniture, lighting and decor are stage two.
+// Stage 2 begins with the approved bed; all other interior art remains deferred.
 export function renderHomeRoom(ctx,camera,state,grid,assets,player){
  const {w,h,zoom}=camera,t=CONFIG.tile,left=camera.x-w/2/zoom,top=camera.y-h/2/zoom;
  ctx.fillStyle='#24201d';ctx.fillRect(0,0,w,h);ctx.save();ctx.imageSmoothingEnabled=false;
@@ -13,8 +13,11 @@ export function renderHomeRoom(ctx,camera,state,grid,assets,player){
   if(floor)ctx.drawImage(floor,(x%3)*32,(y%3)*32,32,32,x*t,y*t,t,t);
   if(grid){ctx.strokeStyle='#30251f55';ctx.lineWidth=1/zoom;ctx.strokeRect(x*t,y*t,t,t);}
  }
- if(player)drawPlayer(ctx,player,assets);
+ const bed=HOME_BED,bedDepth=(bed.y+bed.h)*t;
+ if(player&&player.y*t+40<bedDepth)drawPlayer(ctx,player,assets);
+ assets.draw(ctx,bed.sprite,bed.x*t,bed.y*t,bed.w*t,bed.h*t);
+ if(player&&player.y*t+40>=bedDepth)drawPlayer(ctx,player,assets);
  const a=player&&homeAction(state,player.aim||player.direction);
- if(a==='exit'||a==='sleep'){const p=a==='exit'?HOME_INSIDE_DOOR:HOME_SLEEP_SPOT;ctx.strokeStyle='#fff0ad';ctx.lineWidth=2/zoom;ctx.strokeRect(p.x*t+5,p.y*t+5,t-10,t-10);}
+ if(a==='exit'||a==='sleep'){const p=a==='exit'?HOME_INSIDE_DOOR:HOME_BED;ctx.strokeStyle='#fff0ad';ctx.lineWidth=2/zoom;ctx.strokeRect(p.x*t+2,p.y*t+2,(p.w||1)*t-4,(p.h||1)*t-4);}
  ctx.restore();return HOME_ROOM.w*HOME_ROOM.h;
 }
