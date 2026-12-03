@@ -36,12 +36,13 @@ function updateHUD(){
  $('saveDetails').textContent=saveOK?'Автосохранение при движении, после действий и смены дня. Оно привязано к браузеру и адресу файла. Сделай резервную копию перед обновлением сборки.':'Автосохранение недоступно. Скопируй код резервной копии и сохрани его в заметках.';
 }
 function commit(){saveOK=saveLocal(storage,state);updateHUD();}
+let lastInsideControls=null;
 const actionLabels={axe:['🪓','Рубить'],pickaxe:['⛏','Добыть'],hoe:['⚒','Вспахать'],wateringCan:['💧','Полить'],harvest:['🌾','Собрать']};
 function updateActionButton(){
  const tool=state.selectedTool,action=homeAction(state,player.aim||player.direction),inside=state.activeLocation==='home';
  const label=action==='enter'?['🚪','Войти']:action==='exit'?['🚪','Выйти']:action==='sleep'?['🌙','Спать']:inside?['✋','Действие']:tool?.startsWith('seed:')?['🌱','Посадить']:actionLabels[tool]||['✋','Действие'];
  if($('actionLabel').textContent!==label[1]){$('actionIcon').textContent=label[0];$('actionLabel').textContent=label[1];$('actionButton').setAttribute('aria-label',label[1]);}
- document.querySelectorAll('[data-tool]').forEach(t=>{if(t.disabled!==inside)t.disabled=inside;});
+ if(lastInsideControls!==inside){lastInsideControls=inside;document.querySelectorAll('[data-tool]').forEach(t=>{t.disabled=inside;});}
 }
 function selectTool(tool){
  if(state.activeLocation==='home')tool=null;

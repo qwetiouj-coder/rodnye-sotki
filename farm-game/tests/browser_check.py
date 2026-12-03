@@ -16,7 +16,7 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 90
+    assert page.evaluate('assets.images.size') == 91
     assert page.evaluate("""() => {
       for (const season of ['spring','summer','autumn','winter']) {
         for (let i=1;i<=3;i++) {
@@ -508,8 +508,54 @@ with sync_playwright() as p:
     page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
     page.screenshot(path=str(report/'landscape-controls.png'))
     print('Landscape: full-width map, touch joystick, release stops, map taps do not move passed')
+    def enter_room():
+        page.evaluate('selectTool(null)')
+        reach_tile(16,10)
+        stick_move('up',200)
+        page.wait_for_function("document.getElementById('actionLabel').textContent==='Войти'")
+        page.locator('#actionButton').tap()
+        page.wait_for_function("state.activeLocation==='home'")
+        assert page.evaluate('state.player.x===4 && state.player.y===5 && camera.zoom===.95')
+    def leave_room():
+        stick_move('down',2000)
+        page.wait_for_function("document.getElementById('actionLabel').textContent==='Выйти'")
+        page.locator('#actionButton').tap()
+        page.wait_for_function("state.activeLocation==='farm'")
+        assert page.evaluate('state.player.x===16 && state.player.y===10')
     def new_day():
-        reach_tile(12,9);page.locator('#dayDialog').wait_for(state='visible');page.locator('#confirmDay').tap();assert page.evaluate('state.player.x===12 && state.player.y===10')
+        enter_room()
+        stick_move('up',2000)
+        page.wait_for_function("document.getElementById('actionLabel').textContent==='Спать'")
+        page.locator('#actionButton').tap()
+        page.locator('#dayDialog').wait_for(state='visible')
+        page.locator('#confirmDay').tap()
+        assert page.evaluate("state.activeLocation==='home' && state.player.x===4 && state.player.y===0")
+        leave_room()
+    # Dedicated uninterrupted touch interaction at the actual right-side porch.
+    page.evaluate("state.player={x:16,y:11};player.reset(state);centerPlayer();commit()")
+    stick_move('up',700)
+    assert page.evaluate("Math.round(state.player.x)===16 && Math.round(state.player.y)===10 && state.activeLocation==='farm'")
+    page.locator('#actionButton').tap()
+    page.wait_for_function("state.activeLocation==='home'")
+    assert page.evaluate("state.player.x===4 && state.player.y===5 && document.querySelectorAll('[data-tool]:disabled').length===document.querySelectorAll('[data-tool]').length")
+    assert page.evaluate("""()=>{
+      const img=assets.images.get('wood_floor_01');if(!img||img.width!==96||img.height!==96)return false;
+      const c=document.createElement('canvas');c.width=1280;c.height=720;const g=c.getContext('2d'),calls=[],draw=g.drawImage.bind(g);
+      g.drawImage=(im,...args)=>{calls.push([im,...args]);return draw(im,...args);};
+      const count=render(g,{x:288,y:192,w:1280,h:720,zoom:.95},state,false,assets,player);
+      const tiles=calls.filter(a=>a[0]===img);
+      return count===54&&tiles.length===54&&tiles.every(a=>a[3]===32&&a[4]===32&&a[7]===64&&a[8]===64)&&calls.length===55;
+    }""")
+    page.screenshot(path=str(report/'home-room.png'))
+    stick_move('upRight',140)
+    assert page.evaluate("state.activeLocation==='home' && player.x>4 && player.y<5 && canOccupy(state,player.x,player.y)")
+    assert page.evaluate("JSON.stringify(deserializeState(testStorage.get(SAVE_KEY)).player)===JSON.stringify(state.player) && deserializeState(testStorage.get(SAVE_KEY)).activeLocation==='home'")
+    # Return to the center by actual touch; a fixture only aligns the following exit test.
+    page.evaluate("state.player={x:4,y:4};player.reset(state);centerPlayer();commit()")
+    leave_room()
+    assert page.evaluate("state.energy===100 && state.day===1 && !document.querySelector('[data-tool]:disabled')")
+    page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
+    print('Home: actual porch touch, isolated 9x6 floor with 54 atlas cells, diagonal room walking, saved interior position and action exit')
     # ART-07A: atlas, nine continuous fence cells and 2x rendering.
     assert page.evaluate("""() => {
       const img=assets.images.get('fence_atlas_01'),s=createState();

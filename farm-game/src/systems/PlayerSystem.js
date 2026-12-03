@@ -6,7 +6,7 @@ export function walkable(state,x,y){const q=activeTileAt(state,x,y);return !!q?.
 const STEP_DIRECTIONS=Object.freeze({up:[0,-1],down:[0,1],left:[-1,0],right:[1,0],upLeft:[-1,-1],upRight:[1,-1],downLeft:[-1,1],downRight:[1,1]});
 export const PLAYER_RADIUS=.18;
 export function canOccupy(state,x,y){
- if(!Number.isFinite(x)||!Number.isFinite(y))return false;
+ if(!Number.isFinite(x)||!Number.isFinite(y)||!activeTileAt(state,Math.round(x),Math.round(y)))return false;
  const r=PLAYER_RADIUS;
  for(let ty=Math.floor(y-r+.5);ty<=Math.floor(y+r+.5);ty++)for(let tx=Math.floor(x-r+.5);tx<=Math.floor(x+r+.5);tx++){
   if(walkable(state,tx,ty))continue;
