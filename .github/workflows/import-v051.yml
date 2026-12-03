@@ -1,0 +1,40 @@
+name: Import v0.5.1 source
+on:
+  push:
+    branches: [main]
+    paths: ['farm_F1_v0.5.1_source.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and extract original source
+        run: |
+          echo '1618e6276a7eb5742df0b07d94014067bc332b5126c19d128106379eaeb7a926  farm_F1_v0.5.1_source.zip' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          with ZipFile('farm_F1_v0.5.1_source.zip') as archive:
+              for item in archive.infolist():
+                  p = PurePosixPath(item.filename)
+                  if p.is_absolute() or '..' in p.parts or not p.parts or p.parts[0] != 'farm-game':
+                      raise ValueError(item.filename)
+              if archive.testzip() is not None:
+                  raise ValueError('Corrupt archive')
+              archive.extractall('.')
+          PY
+          cp farm-game/builds/farm_F1_v0.5.1.html index.html
+      - name: Test game logic
+        working-directory: farm-game
+        run: node --test tests/*.test.js
+      - name: Commit imported source
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add farm-game index.html
+          git rm farm_F1_v0.5.1_source.zip
+          git commit -m 'Import complete v0.5.1 source and original art'
+          git push origin HEAD:main
