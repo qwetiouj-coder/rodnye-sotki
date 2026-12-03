@@ -9,10 +9,10 @@ export function applyTool(state,tool,x,y,checkOnly=false){
  const q=tileAt(state,x,y);
  if(!q||!q.open)return fail('Территория закрыта или вне карты.');
  if(q.landmark)return fail('Это особый объект.');
- if(checkOnly&&tool!=='axe'&&tool!=='pickaxe'&&tool!=='hoe'&&tool!=='wateringCan')return fail('Предварительная проверка недоступна.');
+ if(checkOnly&&tool!=='axe'&&tool!=='pickaxe'&&tool!=='hoe'&&tool!=='wateringCan'&&tool!=='harvest')return fail('Предварительная проверка недоступна.');
  if(tool.startsWith('seed:'))return plantCrop(state,tool.slice(5),x,y);
  if(tool==='seed')return plantCrop(state,'wheat',x,y);
- if(tool==='harvest')return harvestCrop(state,x,y);
+ if(tool==='harvest')return harvestCrop(state,x,y,checkOnly);
  const r=TOOL_RULES[tool];if(!r||!state.tools.includes(tool))return fail('Выбери инструмент.');
  let patch,message;
  if(tool==='axe'){if(q.object?.type!=='tree')return fail('Топор нужен для дерева.');patch={object:null};message='+3 древесины';}
