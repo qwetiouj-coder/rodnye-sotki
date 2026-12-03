@@ -4,7 +4,7 @@ import {createState} from '../core/GameState.js';
 import {tileAt} from './WorldSystem.js';
 import {skillThreshold} from './SkillSystem.js';
 import {MAX_SKILL_LEVEL} from '../config/tools.js';
-export const SAVE_KEY='farm-game-f0-v04';
+export const SAVE_KEY='farm-game-art02-preview-v053';
 const integer=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 export function serializeState(state){const {selectedTool,selectedTile,...data}=state;return JSON.stringify(data);}
 // Validate schemas 3–5; migrate v0.3 farm progress to F0.
@@ -31,5 +31,5 @@ export function deserializeState(raw){
  if(v.version>=4){if(!v.shipping?.items||typeof v.shipping.items!=='object'||Array.isArray(v.shipping.items)||!integer(v.shipping.lastPayout,0,10000000000))throw Error('Неверная отгрузка');for(const [id,n] of Object.entries(v.shipping.items)){if(!Object.hasOwn(SELL_PRICES,id)||!integer(n,1,100000000))throw Error('Неверный предмет');s.shipping.items[id]=n;}s.shipping.lastPayout=v.shipping.lastPayout;}s.day=v.day;s.energy=v.energy;s.coins=v.coins;
  if(v.player!==undefined){const p=v.player;if(!p||!integer(p.x,0,23)||!integer(p.y,0,23))throw Error('Неверная позиция фермера');const q=tileAt(s,p.x,p.y);if(v.version<5&&q?.landmark?.id==='home')s.player={...HOME_DOOR};else{if(!q?.open||q.object)throw Error('Фермер внутри препятствия');s.player={x:p.x,y:p.y};}}return s;
 }
-export function loadLocal(storage){try{const raw=storage.getItem(SAVE_KEY)||storage.getItem('farm-game-v03');return {state:raw?deserializeState(raw):createState(),message:raw?'Прогресс загружен':'Новая игра',ok:true};}catch{return {state:createState(),message:'Сохранение недоступно или повреждено. Можно импортировать копию.',ok:false};}}
+export function loadLocal(storage){try{const raw=storage.getItem(SAVE_KEY);return {state:raw?deserializeState(raw):createState(),message:raw?'Прогресс загружен':'Новая игра',ok:true};}catch{return {state:createState(),message:'Сохранение недоступно или повреждено. Можно импортировать копию.',ok:false};}}
 export function saveLocal(storage,state){try{storage.setItem(SAVE_KEY,serializeState(state));return true;}catch{return false;}}

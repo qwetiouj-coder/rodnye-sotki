@@ -4,7 +4,7 @@ import os
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as p:
-    browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
+    browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None,headless=True,args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=1)
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
@@ -15,7 +15,24 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') > 0
+    assert page.evaluate('assets.images.size') == 79
+    assert page.evaluate("""() => {
+      for (const season of ['spring','summer','autumn','winter']) {
+        for (let i=1;i<=3;i++) {
+          const image=assets.images.get('tree_'+season+'_0'+i);
+          if(!image || image.width!==64 || image.height!==96)return false;
+          const c=document.createElement('canvas');c.width=64;c.height=96;
+          const ctx=c.getContext('2d');ctx.drawImage(image,0,0);
+          const pixels=ctx.getImageData(0,0,64,96).data;
+          const alpha=(x,y)=>pixels[(y*64+x)*4+3];
+          for(let x=0;x<64;x++)if(alpha(x,0)||alpha(x,95))return false;
+          for(let y=0;y<96;y++)if(alpha(0,y)||alpha(63,y))return false;
+          if(!alpha(32,86) && !alpha(31,85) && !alpha(33,85))return false;
+          for(let k=3;k<pixels.length;k+=4)if(pixels[k]!==0&&pixels[k]!==255)return false;
+        }
+      }return true;
+    }""")
+    print('ART-02: 12 tree textures, dimensions, alpha and anchors verified')
     assert page.evaluate('Object.values(ART_DATA).every(v=>v.startsWith("data:image/png;base64,"))')
     page.screenshot(path=str(report/'preview.png'))
     # Exercise all four seasonal asset sets; this is temporary test state only.
@@ -69,6 +86,9 @@ with sync_playwright() as p:
         dev.goto('https://farm.test/')
         dev.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
         assert dev.locator('#devBadge').count()==0
+        dev.evaluate("localStorage.setItem('farm-game-f0-v04','stable-sentinel');localStorage.setItem('dev:farm-game-f0-v04','stable-dev-sentinel');localStorage.setItem('farm-game-v03','legacy-sentinel')")
+        dev.reload()
+        assert dev.locator('#coins').inner_text()=='100'
         dev.evaluate("state.coins=777;commit()")
         dev.goto('https://farm.test/?dev=1')
         dev.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
@@ -111,6 +131,7 @@ with sync_playwright() as p:
         dev.locator('#devExit').tap()
         dev.wait_for_url('https://farm.test/')
         assert dev.locator('#devBadge').count()==0 and dev.locator('#coins').inner_text()=='777'
+        assert dev.evaluate("localStorage.getItem('farm-game-f0-v04')==='stable-sentinel' && localStorage.getItem('dev:farm-game-f0-v04')==='stable-dev-sentinel' && localStorage.getItem('farm-game-v03')==='legacy-sentinel'")
         assert not errors,errors
         print('DEV: touch toolbox, gallery, JSON export, reset and real localStorage isolation passed')
         mobile.close()
