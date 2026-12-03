@@ -1,0 +1,21 @@
+// Counts remain canonical in state.inventory. Slots store unique item IDs only.
+export const ACTIVE_SLOTS=6;
+export const BACKPACK_SLOTS=24;
+export const SLOT_COUNT=ACTIVE_SLOTS+BACKPACK_SLOTS;
+export const DEFAULT_ACTIVE=['axe','pickaxe','hoe','wateringCan','wheatSeed','harvest'];
+export const SLOT_ITEMS=Object.freeze({axe:['Топор','iron_axe','axe'],pickaxe:['Кирка','iron_pickaxe','pickaxe'],hoe:['Мотыга','iron_hoe','hoe'],wateringCan:['Лейка','watering_can','wateringCan'],wheatSeed:['Семена пшеницы','wheat_seed','seed:wheat'],potatoSeed:['Семенной картофель','potato','seed:potato'],harvest:['Сбор','wheat','harvest'],wheat:['Пшеница','wheat'],potato:['Картофель','potato'],wood:['Древесина','wood'],stone:['Камень','stone'],coal:['Уголь',null]});
+export function slotCount(state,id){return Object.hasOwn(state.inventory,id)?state.inventory[id]:null;}
+export function syncSlots(state){
+ const eligible=id=>Object.hasOwn(SLOT_ITEMS,id)&&(id==='harvest'||state.tools.includes(id)||slotCount(state,id)>0);
+ const source=Array.isArray(state.inventorySlots)?state.inventorySlots:DEFAULT_ACTIVE;
+ const seen=new Set();const slots=Array.from({length:SLOT_COUNT},(_,i)=>{const id=source[i];if(!eligible(id)||seen.has(id))return null;seen.add(id);return id;});
+ // New resources go to the backpack first; active slots are never displaced.
+ for(const id of Object.keys(SLOT_ITEMS)){if(!eligible(id)||seen.has(id))continue;let i=slots.indexOf(null,ACTIVE_SLOTS);if(i<0)i=slots.indexOf(null);if(i>=0){slots[i]=id;seen.add(id);}}
+ state.inventorySlots=slots;return slots;
+}
+export function moveSlot(state,from,to){
+ const slots=syncSlots(state);
+ if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=SLOT_COUNT||to>=SLOT_COUNT||from===to||!slots[from])return false;
+ [slots[from],slots[to]]=[slots[to],slots[from]];return true;
+}
+export function activeToolAvailable(state,tool){return syncSlots(state).slice(0,ACTIVE_SLOTS).some(id=>id&&SLOT_ITEMS[id][2]===tool);}

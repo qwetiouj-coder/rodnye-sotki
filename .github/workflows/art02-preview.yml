@@ -34,6 +34,11 @@ jobs:
         run: |
           set -o pipefail
           if [ -f tests/hud_fx_browser.py ]; then BROWSER_REPORT=../reports python tests/hud_fx_browser.py 2>&1 | tee ../reports/hud-fx.txt; fi
+      - name: Inventory and home integration touch regression
+        run: |
+          set -o pipefail
+          BROWSER_REPORT=../reports python tests/inventory_browser.py 2>&1 | tee ../reports/inventory.txt
+          BROWSER_REPORT=../reports python tests/merged_browser.py 2>&1 | tee ../reports/merged.txt
       - name: Save preview HTML and PNG
         run: |
           mkdir -p ../preview
@@ -43,6 +48,8 @@ jobs:
           cp ../reports/farmer_walk_sheet.png ../preview/
           if [ -f public/assets/objects/bed_01.png ]; then cp public/assets/objects/bed_01.png ../preview/; fi
           if [ -f public/assets/tiles/wood_floor_01.png ]; then cp public/assets/tiles/wood_floor_01.png ../preview/; fi
+          if [ -f public/assets/objects/stove_01.png ]; then cp public/assets/objects/stove_01.png ../preview/; fi
+          cp public/assets/icons/*.png ../preview/
           git rev-parse HEAD > ../preview/source-commit.txt
           (cd ../preview && sha256sum *.html *.png > SHA256SUMS)
       - name: Archive structured sources
