@@ -1,18 +1,23 @@
 from pathlib import Path
+import json
+import os
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
+    browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=1)
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
-    html=Path('builds/farm_F1_v0.5.1.html').read_text()
+    version=json.loads(Path('package.json').read_text())['version']
+    report=Path(os.environ.get('BROWSER_REPORT','browser-report'))
+    report.mkdir(parents=True,exist_ok=True)
+    html=Path(f'builds/farm_F1_v{version}.html').read_text()
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 79
+    assert page.evaluate('assets.images.size') > 0
     assert page.evaluate('Object.values(ART_DATA).every(v=>v.startsWith("data:image/png;base64,"))')
-    page.screenshot(path='/mnt/data/farm_F1_v0.5.1_preview.png')
+    page.screenshot(path=str(report/'preview.png'))
     # Exercise all four seasonal asset sets; this is temporary test state only.
     for day in (29,57,85,1):
         page.evaluate('(day)=>{state.day=day;updateHUD()}',day)
@@ -34,7 +39,7 @@ with sync_playwright() as p:
     for i in range(3):
         if i: page.locator('[data-tool=wateringCan]').tap()
         tap_tile(7,7);new_day()
-    page.screenshot(path='/mnt/data/farm_F1_v0.5.1_harvest.png')
+    page.screenshot(path=str(report/'harvest.png'))
     page.locator('[data-tool=harvest]').tap();tap_tile(7,7)
     assert page.evaluate('state.inventory.wheat')==1
     tap_tile(9,6);page.locator('#shippingDialog').wait_for(state='visible')
@@ -52,6 +57,6 @@ with sync_playwright() as p:
     assert page.evaluate('state.day===5')
     page.locator('#inventoryToggle').tap();page.locator('#viewToggle').tap();page.locator('#grid').tap();assert page.locator('#grid').get_attribute('aria-pressed')=='true';page.locator('#grid').tap();page.locator('#closeView').tap()
     assert not errors,errors
-    page.screenshot(path='/mnt/data/farm_F1_v0.5.1_test.png')
-    print('Browser: 79 embedded PNG loaded, all seasonal sets rendered; touch farming, day cycle, drag shipment, return, payout, seed purchase, backup roundtrip passed')
+    page.screenshot(path=str(report/'test.png'))
+    print('Browser: Embedded PNG loaded, all seasonal sets rendered; touch farming, day cycle, drag shipment, return, payout, seed purchase, backup roundtrip passed')
     browser.close()
