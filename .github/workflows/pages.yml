@@ -176,6 +176,7 @@ jobs:
           path: _site
   deploy:
     needs: compose
+    if: ${{ always() && !cancelled() && needs.compose.result == 'success' }}
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
