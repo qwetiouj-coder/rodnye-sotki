@@ -10,9 +10,8 @@ export function applyTool(state,tool,x,y,checkOnly=false){
  if(!q||!q.open)return fail('Территория закрыта или вне карты.');
  if(q.landmark)return fail('Это особый объект.');
  if(q.pond)return fail('Здесь пруд; инструменты недоступны.');
- if(checkOnly&&tool!=='axe'&&tool!=='pickaxe'&&tool!=='hoe'&&tool!=='wateringCan'&&tool!=='harvest')return fail('Предварительная проверка недоступна.');
- if(tool.startsWith('seed:'))return plantCrop(state,tool.slice(5),x,y);
- if(tool==='seed')return plantCrop(state,'wheat',x,y);
+ if(tool.startsWith('seed:'))return plantCrop(state,tool.slice(5),x,y,checkOnly);
+ if(tool==='seed')return plantCrop(state,'wheat',x,y,checkOnly);
  if(tool==='harvest')return harvestCrop(state,x,y,checkOnly);
  const r=TOOL_RULES[tool];if(!r||!state.tools.includes(tool))return fail('Выбери инструмент.');
  let patch,message;

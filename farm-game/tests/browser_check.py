@@ -444,11 +444,36 @@ with sync_playwright() as p:
     page.touchscreen.tap(rect['x']+rect['width']*.50,rect['y']+rect['height']*.28)
     page.wait_for_timeout(100)
     assert page.evaluate('state.player')==spawn and page.evaluate('state.energy')==100
+    # Manual drag, two-finger pinch and mouse wheel cannot change the camera.
+    assert page.locator('.camera,#plus,#minus,#home').count()==0
+    camera_before=page.evaluate('[camera.x,camera.y,camera.zoom]')
+    assert camera_before[2]==.95
+    x=rect['x']+rect['width']*.50
+    y=rect['y']+rect['height']*.28
+    touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y,'id':1}]})
+    touch.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+80,'y':y+60,'id':1}]})
+    touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+    touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x-25,'y':y,'id':1},{'x':x+25,'y':y,'id':2}]})
+    touch.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x-75,'y':y,'id':1},{'x':x+75,'y':y,'id':2}]})
+    touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+    page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+50,y+25,steps=4);page.mouse.up()
+    page.mouse.wheel(0,-400)
+    page.wait_for_timeout(100)
+    assert page.evaluate('[camera.x,camera.y,camera.zoom]')==camera_before
+    assert page.evaluate('state.player')==spawn
     stick_step('left')
     assert page.evaluate('state.player.x')==spawn['x']-1
     page.wait_for_timeout(400)
     assert page.evaluate('state.player.x')==spawn['x']-1
     page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
+    page.evaluate('state.player={x:14,y:12};player.reset(state);centerPlayer()')
+    before=page.evaluate('camera.x')
+    stick_step('left')
+    assert page.evaluate('state.player.x')==13
+    assert page.evaluate('camera.x')==before-64
+    assert page.evaluate('camera.zoom')==.95
+    page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
+    print('Fixed camera: no controls, drag, pinch or wheel; follows farmer at original zoom')
     # Secondary touch on the action button while the primary finger holds the stick.
     page.evaluate("state.tileOverrides['9,12']={object:{type:'tree',variant:1}}")
     page.locator('[data-tool=axe]').tap()
@@ -556,8 +581,18 @@ with sync_playwright() as p:
     assert page.locator('#energy').inner_text()=='98/100'
     assert page.evaluate("state.skills.farming.xp===2 && [0,48,96].every(x=>window.hoeFramesSeen.includes(x))")
     print('ART-03B: actual action button touch, all three drawn hoe phases, one reward passed')
+    page.evaluate("""() => {
+      window.plantFramesSeen=[];
+      const original=ctx.drawImage.bind(ctx);
+      ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('harvest_sheet'))window.plantFramesSeen.push(a[1]);return original(...a);};
+    }""")
     page.locator('[data-tool=seed]').tap();page.locator('#seedList button').first.tap();reach_tile(9,11)
+    page.wait_for_function("player.actionTime>0 && player.actionTool==='harvest'")
+    page.locator('#actionButton').tap()
+    page.wait_for_function("tileAt(state,9,11).crop?.type==='wheat' && player.actionTime===0")
     assert page.locator('#seeds').inner_text()=='9'
+    assert page.evaluate("state.energy===97 && state.skills.farming.xp===5 && [0,48,96].every(x=>window.plantFramesSeen.includes(x))")
+    print('Planting: actual action button, shared harvest sheet in all three phases, exactly one seed and energy spent')
     page.evaluate("""() => {
       window.wateringFramesSeen=[];window.waterDropsSeen=0;
       const original=ctx.drawImage.bind(ctx),rect=ctx.fillRect.bind(ctx);
