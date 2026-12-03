@@ -98,13 +98,16 @@ export function soilAtlasTexture(image,mask,variant){
  for(let y=0;y<32;y++)for(let x=0;x<32;x++){
   if(!soilContainsPixel(mask,variant&3,x,y))continue;
   const i=(y*32+x)*4;
-  const hx=((mask&8)&&x===0)||((mask&2)&&x===31);
-  const hy=((mask&1)&&y===0)||((mask&4)&&y===31);
-  // A shared painted seam texel matches across joined tiles, even if roles differ.
-  // Endpoints at corners are canonical, avoiding a contrasting square border.
-  const sx=hx?16:x,sy=hy?16:y;
-  const src=hx||hy?center:tile,j=(sy*32+sx)*4;
-  out.data[i]=src[j];out.data[i+1]=src[j+1];out.data[i+2]=src[j+2];out.data[i+3]=255;
+  // Transition over four source pixels, rather than a hard one-pixel seam.
+  // At the joined edge the shared center sample remains identical on both sides.
+  const dx=Math.min(mask&8?x:32,mask&2?31-x:32);
+  const dy=Math.min(mask&1?y:32,mask&4?31-y:32);
+  const wx=Math.max(0,1-dx/4),wy=Math.max(0,1-dy/4);
+  const jx=(y*32+16)*4,jy=(16*32+x)*4,jxy=(16*32+16)*4;
+  for(let k=0;k<3;k++)out.data[i+k]=Math.round(
+   tile[i+k]*(1-wx)*(1-wy)+center[jx+k]*wx*(1-wy)+
+   center[jy+k]*(1-wx)*wy+center[jxy+k]*wx*wy);
+  out.data[i+3]=255;
  }
  ctx.putImageData(out,0,0);entry.variants.set(key,canvas);return canvas;
 }
