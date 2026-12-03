@@ -1,6 +1,6 @@
 import {drawPlayer} from './PlayerRenderer.js';
 import {drawSoilTile} from './SoilRenderer.js';
-import {CROPS} from '../config/crops.js';
+import {CROPS,cropFrame} from '../config/crops.js';
 import {calendarAt} from '../systems/CalendarSystem.js';
 import {CONFIG} from '../config/game.js';
 import {renderHomeRoom} from './HomeRenderer.js';
@@ -22,7 +22,7 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
   if(q.soil==='tilled')drawSoilTile(ctx,assets,state,q,px,py,t);
   if(q.decoration&&q.soil!=='tilled')sprite(ctx,assets,`decor_${season}_0${q.decoration}`,px,py,t,t);
   if(grid){ctx.strokeStyle='#31432e55';ctx.lineWidth=1/zoom;ctx.strokeRect(px,py,t,t);}
-  if(q.crop){const c=q.crop,d=CROPS[c.type],id=`${c.type}_${c.rotten?'rotten':Math.min(d.days,c.growthDays)}`;depth.push({y:py+52,x:px,draw:()=>{sprite(ctx,assets,id,px,py,t,t);if(!c.rotten&&c.growthDays>=d.days){rect(ctx,px+50,py+5,9,9,'#614a36');rect(ctx,px+52,py+7,5,5,'#ffdb75');}}});}
+  if(q.crop){const c=q.crop,d=CROPS[c.type],frame=cropFrame(c,q.watered);depth.push({y:py+52,x:px,draw:()=>{const img=assets.images?.get(`${c.type}_growth_6x32`);if(img)ctx.drawImage(img,frame*32,0,32,32,px,py,t,t);if(!c.rotten&&c.growthDays>=d.days){rect(ctx,px+50,py+5,9,9,'#614a36');rect(ctx,px+52,py+7,5,5,'#ffdb75');}}});}
   const o=q.object;if(!o)continue;
   if(o.type==='tree')depth.push({y:py+38,x:px,draw:()=>{
    const angle=player?.effects?.shakeAngle(x,y)||0,id=`tree_${season}_0${o.variant}`;

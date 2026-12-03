@@ -10,7 +10,7 @@ with sync_playwright() as p:
  def load(raw=None):
   initial=json.dumps(raw)
   shim='<script>const testStorage=new Map();if('+initial+')testStorage.set("farm-game-art02-preview-v053",'+initial+');Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
-  page.set_content(html.replace('<head>','<head>'+shim));page.wait_for_function('assets.images.size===107')
+  page.set_content(html.replace('<head>','<head>'+shim));page.wait_for_function('assets.images.size===98')
  load();page.evaluate("state.player={x:16,y:10};player.reset(state);player.direction='up';player.aim='up';commit();updateActionButton()")
  page.wait_for_function("document.getElementById('actionLabel').textContent==='Войти'");page.locator('#actionButton').tap();page.wait_for_function("state.activeLocation==='home'")
  assert page.evaluate("[...document.querySelectorAll('#hotbar button')].every(b=>b.disabled)")

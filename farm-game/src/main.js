@@ -82,7 +82,7 @@ function performAction(){
   status(checked.message);
   player.animate(tool,()=>{const result=applyTool(state,tool,s.x,s.y);if(result.ok){player.effects.hit(tool,s.x,s.y,player.x,player.y,!result.destroyed);if(result.destroyed?.type==='tree')player.fallTree(s.x,s.y,result.destroyed.variant,calendarAt(state.day).season);state.selectedTile=tileAt(state,s.x,s.y);commit();}status(result.message);});return;
  }
- if(s.crop){status(`${CROPS[s.crop.type].name} · ${s.crop.rotten?'сгнило':isRipe(s.crop)?'созрело':s.crop.growthDays+'/'+CROPS[s.crop.type].days+' дней'} · ${s.watered?'полито':'сухо'}`);return;}
+ if(s.crop){status(`${CROPS[s.crop.type].name} · ${s.crop.rotten?'засохло':isRipe(s.crop)?'созрело':s.crop.growthDays+'/'+CROPS[s.crop.type].days+' дней'} · ${s.watered?'полито':'сухо'}`);return;}
  status(s.object?'Осмотр: '+(s.object.type==='tree'?'дерево':'камень'):'Выбери инструмент для действия.');
 }
 const controls=new ControlSystem($('moveStick'),$('stickKnob'),$('actionButton'),queueAction,modalOpen);
@@ -110,7 +110,7 @@ $('skillsToggle').onclick=()=>{const list=$('skillsList');list.replaceChildren()
 $('closeSkills').onclick=()=>$('skillsDialog').close();
 function openHome(){if(!canSleep(state))return;player.cancel();$('daySummary').textContent=`День ${state.day} завершится. Осталось ${state.energy} энергии. К выплате ${shippingTotal(state)} монет.`;$('dayDialog').showModal();}
 $('closeDay').onclick=()=>$('dayDialog').close();
-$('confirmDay').onclick=()=>{if(!$('dayDialog').open)return;const report=sleepAtHome(state);if(!report){$('dayDialog').close();status('Подойди к кровати, чтобы спать.');return;}const wakeDirection=player.direction;player.reset(state);player.direction=wakeDirection;selectTool(null);centerPlayer();$('dayDialog').close();commit();status(`День ${state.day} · +${report.payout} 🪙 · созрело ${report.ripe} · сгнило ${report.rotten}`);};
+$('confirmDay').onclick=()=>{if(!$('dayDialog').open)return;const report=sleepAtHome(state);if(!report){$('dayDialog').close();status('Подойди к кровати, чтобы спать.');return;}const wakeDirection=player.direction;player.reset(state);player.direction=wakeDirection;selectTool(null);centerPlayer();$('dayDialog').close();commit();status(`День ${state.day} · +${report.payout} 🪙 · созрело ${report.ripe} · погибло ${report.rotten}`);};
 $('viewToggle').onclick=()=>{$('inventoryDialog').close();$('viewDialog').showModal();};$('closeView').onclick=()=>$('viewDialog').close();
 $('saveToggle').onclick=()=>{$('inventoryDialog').close();$('saveText').value='';$('backupStatus').textContent='';$('saveDialog').showModal();};
 $('closeSave').onclick=()=>$('saveDialog').close();

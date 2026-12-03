@@ -1,7 +1,7 @@
 import {syncSlots} from './InventoryLayout.js';
 import {CONFIG} from '../config/game.js';
 import {HOME_DOOR,WELL_ACCESS,HOME_ROOM,HOME_SLEEP_SPOT,HOME_INSIDE_DOOR} from '../config/locations.js';
-import {CROPS,SELL_PRICES} from '../config/crops.js';
+import {CROPS,SELL_PRICES,RIPE_GRACE_DAYS} from '../config/crops.js';
 import {createState} from '../core/GameState.js';
 import {pondCell} from '../config/pond.js';
 import {tileAt,hash} from './WorldSystem.js';
@@ -44,7 +44,7 @@ export function deserializeState(raw){
   if('hits' in p){const max=q.object?.type==='tree'?TOOL_RULES.axe.hits:q.object?.type==='rock'?TOOL_RULES.pickaxe.hits:0;if('object' in p||'soil' in p||!integer(p.hits,1,max-1))throw Error('Неверные повреждения');out.hits=p.hits;}
   if('soil' in p){if(p.soil!=='tilled'||(q.object&&out.object!==null))throw Error('Неверная почва');out.soil='tilled';out.decoration=null;}
   if('watered' in p){if(typeof p.watered!=='boolean'||out.soil!=='tilled')throw Error('Неверный полив');out.watered=p.watered;}
-  if('crop' in p&&v.version>=4){const c=p.crop;if(out.soil!=='tilled')throw Error('Неверная грядка');if(c===null)out.crop=null;else {if(!c||!Object.hasOwn(CROPS,c.type)||!integer(c.growthDays,0,CROPS[c.type].days)||typeof c.rotten!=='boolean')throw Error('Неверное растение');out.crop={type:c.type,growthDays:c.growthDays,rotten:c.rotten};}}if(buildingFootprint||newPond||newFence||south){if(out.soil==='tilled'){delete out.object;displaced.push({x,y,out});}}else s.tileOverrides[`${x},${y}`]=out;
+  if('crop' in p&&v.version>=4){const c=p.crop;if(out.soil!=='tilled')throw Error('Неверная грядка');if(c===null)out.crop=null;else {if(!c||!Object.hasOwn(CROPS,c.type)||!integer(c.growthDays,0,CROPS[c.type].days)||typeof c.rotten!=='boolean')throw Error('Неверное растение');out.crop={type:c.type,growthDays:c.growthDays,rotten:c.rotten};if(c.ripeDays!==undefined){if(!integer(c.ripeDays,0,RIPE_GRACE_DAYS)||(c.ripeDays>0&&c.growthDays!==CROPS[c.type].days)||(!c.rotten&&c.ripeDays>=RIPE_GRACE_DAYS))throw Error('Неверный срок урожая');out.crop.ripeDays=c.ripeDays;}}}if(buildingFootprint||newPond||newFence||south){if(out.soil==='tilled'){delete out.object;displaced.push({x,y,out});}}else s.tileOverrides[`${x},${y}`]=out;
  }
  // Displaced gardens retain crops and water; removed trees/rocks on lost land stay credited in inventory.
  for(const a of displaced){const candidates=[];for(let y=0;y<CONFIG.farmHeight;y++)for(let x=0;x<CONFIG.farmWidth;x++){const k=`${x},${y}`,q=tileAt(clean,x,y);if(q?.open&&!q.object&&!q.landmark&&!q.pond&&!Object.hasOwn(s.tileOverrides,k))candidates.push({k,d:Math.abs(x-a.x)+Math.abs(y-a.y)});}candidates.sort((a,b)=>a.d-b.d);if(!candidates.length)throw Error('Нет свободного места для переноса грядки');s.tileOverrides[candidates[0].k]=a.out;}

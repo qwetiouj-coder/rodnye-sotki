@@ -24,3 +24,26 @@ test('planting preflight is read-only and validates seed type, soil, stock, ener
  const before=serializeState(s);assert.ok(applyTool(s,'seed:wheat',...p,true).ok);assert.ok(applyTool(s,'seed',...p,true).ok);assert.ok(!applyTool(s,'seed:unknown',...p,true).ok);assert.ok(!applyTool(s,'seed:potato',...p,true).ok);assert.equal(serializeState(s),before);
  s.energy=0;assert.ok(!applyTool(s,'seed:wheat',...p,true).ok);s.energy=98;assert.ok(applyTool(s,'seed:wheat',...p).ok);const planted=serializeState(s);assert.ok(!applyTool(s,'seed:wheat',...p,true).ok);assert.equal(serializeState(s),planted);
 });
+
+// ART-09: approved atlas frames, harvest window and old-save compatibility.
+test('all six crop frames preserve the existing three/four watered-day balance',async()=>{
+ const {cropFrame}=await import('../src/config/crops.js');
+ for(const type of ['wheat','potato']){
+  const s=createState();if(type==='potato')assert.ok(buySeeds(s,type,1));plant(s,type);
+  const frames=[cropFrame(tileAt(s,...p).crop,false)];
+  for(let i=0;i<(type==='wheat'?3:4);i++){
+   assert.ok(applyTool(s,'wateringCan',...p).ok);let q=tileAt(s,...p);frames.push(cropFrame(q.crop,q.watered));
+   finishDay(s);q=tileAt(s,...p);frames.push(cropFrame(q.crop,q.watered));
+  }
+  assert.deepEqual([...new Set(frames)],[0,1,2,3,4]);
+  finishDay(s);finishDay(s);assert.equal(tileAt(s,...p).crop.rotten,false);
+  const restored=deserializeState(serializeState(s));assert.equal(tileAt(restored,...p).crop.ripeDays,2);
+  assert.equal(finishDay(restored).rotten,1);const q=tileAt(restored,...p);assert.equal(cropFrame(q.crop,q.watered),5);
+  assert.ok(applyTool(restored,'harvest',...p).ok);assert.equal(restored.inventory[type],0);
+ }
+});
+test('legacy ripe save gets full grace period, invalid age is rejected',()=>{
+ const s=createState();plant(s);s.tileOverrides['9,11'].crop.growthDays=3;
+ const restored=deserializeState(serializeState(s));assert.equal(finishDay(restored).rotten,0);assert.equal(tileAt(restored,...p).crop.ripeDays,1);
+ const v=JSON.parse(serializeState(restored));v.tileOverrides['9,11'].crop.ripeDays=4;assert.throws(()=>deserializeState(JSON.stringify(v)));
+});
