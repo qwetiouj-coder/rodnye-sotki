@@ -598,9 +598,12 @@ with sync_playwright() as p:
         page.locator('#confirmDay').tap()
         page.locator('#sleepScreen').wait_for(state='visible')
         assert page.locator('#wakeButton').is_hidden()
-        assert page.evaluate("getComputedStyle(document.getElementById('sleepScreen')).backgroundColor==='rgb(0, 0, 0)'")
+        assert page.evaluate("""()=>{const el=document.getElementById('sleepScreen'),s=getComputedStyle(el),r=el.getBoundingClientRect();return s.backgroundColor==='rgb(0, 0, 0)'&&s.color==='rgb(255, 255, 255)'&&s.borderTopWidth==='0px'&&r.left===0&&r.top===0&&Math.abs(r.width-innerWidth)<1&&Math.abs(r.height-innerHeight)<1;}""")
+        page.screenshot(path=str(report/'sleep-screen.png'))
         page.locator('#wakeButton').wait_for(state='visible')
         assert page.locator('#sleepClock').inner_text()[:2]=='05'
+        assert page.evaluate("clockLabel(state)===document.getElementById('sleepClock').textContent")
+        page.screenshot(path=str(report/'sleep-wake.png'))
         page.locator('#wakeButton').tap()
         assert page.locator('#sleepScreen').is_hidden()
         assert page.evaluate("state.activeLocation==='home' && canSleep(state) && canOccupy(state,player.x,player.y)")
