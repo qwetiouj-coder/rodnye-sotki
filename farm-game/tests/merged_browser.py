@@ -71,6 +71,28 @@ with sync_playwright() as p:
  open_rack(1);assert page.locator('#rackCapacity').inner_text()=='2/12'
  slot(30).tap();slot(4).tap();slot(31).tap();slot(3).tap()
  assert page.evaluate("state.inventory.wheatSeed===10&&state.rackStorage.rack1.every(e=>e===null)&&syncSlots(state)[3]==='wateringCan'")
+ # Partial transfer gestures: actual double touch, then a stationary long touch.
+ slot(4).tap();slot(4).tap()
+ assert page.evaluate('inventoryUI.pending===4&&inventoryUI.pendingAmount===5')
+ assert slot(4).locator('.slotPickCount').inner_text()=='5'
+ slot(30).tap()
+ assert page.evaluate('state.inventory.wheatSeed===5&&state.rackStorage.rack1[0].count===5')
+ a=slot(30).bounding_box();x,y=a['x']+a['width']/2,a['y']+a['height']/2
+ client=ctx.new_cdp_session(page);client.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+ page.wait_for_function('inventoryUI.pendingAmount===1',timeout=2900)
+ assert page.evaluate('state.rackStorage.rack1[0].count===5&&state.inventory.wheatSeed===5')
+ client.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+ assert page.evaluate('inventoryUI.pendingAmount===1')
+ slot(4).tap()
+ assert page.evaluate('state.inventory.wheatSeed===6&&state.rackStorage.rack1[0].count===4')
+ # Accelerated hold reaches all four, but closing without a target must not move anything.
+ a=slot(30).bounding_box();x,y=a['x']+a['width']/2,a['y']+a['height']/2
+ client.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+ page.wait_for_function('inventoryUI.pendingAmount===4',timeout=4500)
+ client.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+ close_rack();assert page.evaluate('state.inventory.wheatSeed===6&&state.rackStorage.rack1[0].count===4&&inventoryUI.pendingAmount===null')
+ open_rack(1);slot(30).tap();slot(4).tap()
+ assert page.evaluate('state.inventory.wheatSeed===10&&state.rackStorage.rack1.every(e=>e===null)')
  close_rack();assert not errors,errors
  print('Rack storage: 3 independent racks, 12+6+24 slots, 4 layouts, tap and drag transfer, save reload, tool restoration passed',flush=True)
  browser.close()

@@ -202,3 +202,6 @@ dialog#sleepScreen{position:fixed;inset:0;width:100%;height:100%;max-width:none;
  #inventoryDialog.rackMode{--rack-slot:min(64px,calc((100dvh - 54px)/7),calc((96vw - 84px - 5 * var(--rack-gap))/6));width:calc(6 * var(--rack-slot) + 5 * var(--rack-gap) + 84px);padding:8px 40px 10px}
  #inventoryDialog.rackMode .dialogHead{position:absolute;top:6px;right:5px;width:32px;height:32px;margin:0}
 }
+
+/* Temporary amount selection only; no permanent inventory labels. */
+.inventorySlot .slotPickCount,.slotGhost .ghostAmount{position:absolute;top:2px;left:2px;z-index:4;padding:1px 3px;border-radius:2px;background:#302116;color:#fff4d1;font-size:12px;line-height:1;font-weight:700;pointer-events:none}.inventorySlot .slotPickCount[hidden]{display:none}
