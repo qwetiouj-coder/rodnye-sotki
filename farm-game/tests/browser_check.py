@@ -942,6 +942,7 @@ with sync_playwright() as p:
         dev.once('dialog',lambda d:d.accept())
         dev.locator('#devClear').tap()
         assert dev.evaluate("tileAt(state,12,8).landmark.id==='home' && tileAt(state,11,10).landmark.id==='shipping'")
+        assert dev.evaluate("deserializeState(localStorage.getItem('dev:'+SAVE_KEY)).coins===1100")
         dev.reload()
         assert dev.locator('#coins').inner_text()=='1100'
         dev.locator('#devBadge').tap()
