@@ -769,14 +769,19 @@ with sync_playwright() as p:
       ctx.fillRect=(...a)=>{if(ctx.fillStyle==='#a7cbd4'||ctx.fillStyle==='#709fae')window.waterDropsSeen++;return rect(...a);};
     }""")
     page.locator('[data-tool=wateringCan]').tap()
+    assert page.locator('#clock').is_visible()
+    assert page.locator('#hotbar [data-tool=wateringCan] .waterTrack').get_attribute('aria-valuenow')=='12'
     for i in range(3):
         if i: page.locator('[data-tool=wateringCan]').tap()
         energy=page.evaluate('state.energy')
         xp=page.evaluate('state.skills.watering.xp')
+        water=page.evaluate('state.wateringWater')
         reach_tile(9,11)
         page.wait_for_function("tileAt(state,9,11).watered && player.actionTime===0")
         assert page.evaluate('state.energy')==energy-1
         assert page.evaluate('state.skills.watering.xp')==xp+2
+        assert page.evaluate('state.wateringWater')==water-1
+        assert page.locator('#hotbar [data-tool=wateringCan] .waterTrack').get_attribute('aria-valuenow')==str(water-1)
         if not i:
             assert page.evaluate("[0,48,96].every(x=>window.wateringFramesSeen.includes(x)) && window.waterDropsSeen>0")
             print('ART-03B: actual touch watering, all three drawn phases, particles and one reward passed')

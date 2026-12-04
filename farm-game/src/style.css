@@ -171,3 +171,6 @@ dialog:not(#devDialog) .itemRow,dialog:not(#devDialog) .skillRow,dialog:not(#dev
 #moveStick,#actionButton{background:#523824d9;border-color:#b99868;box-shadow:0 2px 0 #302116a8,inset 0 1px 0 #d9b78665}
 #stickKnob{background:linear-gradient(#ac8556,#795a3c);border-color:#edcf9f}.stickGuide{color:#edcf9f88}#actionButton:active{background:#dfc78f;color:#36291e}
 .slotGhost{background:#503827;border-color:#e8c78f}
+
+/* Compact water gauge; no changes to slot geometry or approved PNGs. */
+.inventorySlot .waterTrack{position:absolute;left:8%;right:8%;bottom:3px;height:4px;background:#243642;border:1px solid #14242e;border-radius:2px;pointer-events:none;overflow:hidden;z-index:2;display:block}.inventorySlot .waterTrack[hidden]{display:none}.inventorySlot .waterFill{display:block;height:100%;background:#79c7ec}.calendarPanel #clock{font-size:11px;line-height:1;font-variant-numeric:tabular-nums;color:#fff0ca;font-weight:700}

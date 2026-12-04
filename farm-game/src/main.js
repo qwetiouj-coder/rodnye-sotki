@@ -17,6 +17,9 @@ import {TOOL_RULES,SKILL_NAMES,MAX_SKILL_LEVEL} from './config/tools.js';
 import {loadLocal,saveLocal,serializeState,deserializeState} from './systems/SaveSystem.js';
 import {tileAt} from './systems/WorldSystem.js';
 import {locationAt,isLocationOpen} from './systems/LocationSystem.js';
+import {tickClock,clockLabel,daylight} from './systems/DaySystem.js';
+import {canRefillWater,refillWater} from './systems/WaterSystem.js';
+import {WATER_CAPACITY,DAY_START_MS} from './config/time-water.js';
 import {calendarAt} from './systems/CalendarSystem.js';
 import {CameraSystem} from './systems/CameraSystem.js';
 import {AssetManager} from './rendering/AssetManager.js';
@@ -35,7 +38,9 @@ function showItemName(name){const el=$('status');el.textContent=name;el.hidden=!
 function resourcePopup(gained){if(gained)player.lootPopups.push({...gained,age:0});}
 const seasonNames={spring:'Весна',summer:'Лето',autumn:'Осень',winter:'Зима'};
 const itemNames=Object.fromEntries(Object.entries(SLOT_ITEMS).map(([id,m])=>[id,m[0]]));
+function updateClockHUD(){const label=clockLabel(state);if($('clock').textContent!==label)$('clock').textContent=label;const light=state.activeLocation==='farm'?daylight(state):1;const filter=light>=1?'none':`brightness(${(.53+.47*light).toFixed(3)}) saturate(${(.73+.27*light).toFixed(3)})`;if(canvas.style.filter!==filter)canvas.style.filter=filter;}
 function updateHUD(){
+ updateClockHUD();
  $('energy').textContent=`${state.energy}/${state.maxEnergy}`;$('coins').textContent=state.coins;syncSlots(state);if(state.selectedTool&&!activeToolAvailable(state,state.selectedTool)){state.selectedTool=null;updateActionButton();}inventoryUI.render();
  $('energyFill').style.width=`${100*state.energy/state.maxEnergy}%`;$('energyTrack').setAttribute('aria-valuenow',String(state.energy));
  $('hp').textContent=`${state.hp}/${state.maxHp}`;$('hpFill').style.width=`${100*state.hp/state.maxHp}%`;$('hpTrack').setAttribute('aria-valuenow',String(state.hp));
@@ -48,7 +53,7 @@ const actionLabels={axe:'Рубить',pickaxe:'Добыть',hoe:'Вспаха�
 let lastActionKey=null;
 function updateActionButton(){
  const tool=state.selectedTool,action=barnAction(state,player.aim||player.direction)||homeAction(state,player.aim||player.direction),inside=state.activeLocation!=='farm';
- const special=(action==='enter'||action==='enterBarn')?['↗','Войти']:(action==='exit'||action==='exitBarn')?['↙','Выйти']:action==='sleep'?['☾','Спать']:inside?['✦','Действие']:null;
+ const special=canRefillWater(state,player.aim||player.direction)?['💧','Набрать']: (action==='enter'||action==='enterBarn')?['↗','Войти']:(action==='exit'||action==='exitBarn')?['↙','Выйти']:action==='sleep'?['☾','Спать']:inside?['✦','Действие']:null;
  const label=special?.[1]||actionLabels[tool]||(!tool&&facingTile(state,player.aim||player.direction)?.crop?'Собрать':'Действие'),id=special?null:Object.keys(SLOT_ITEMS).find(k=>SLOT_ITEMS[k][2]===tool),key=label+'|'+id;
  if(key!==lastActionKey){lastActionKey=key;if(id)renderItemIcon($('actionIcon'),id);else $('actionIcon').textContent=special?.[0]||'✦';$('actionLabel').textContent=label;$('actionButton').setAttribute('aria-label',label);}
 }
@@ -80,12 +85,12 @@ function performAction(){
  if(s.landmark){
   if(s.landmark.id==='home')status('Вход в дом — у крыльца справа.');
   else if(s.landmark.id==='shipping')openShipping();
-  else if(s.landmark.id==='well')status('Колодец.');
+  else if(s.landmark.id==='well'){if(refillWater(state,direction)){commit();showItemName('Вода: '+WATER_CAPACITY+'/'+WATER_CAPACITY);}else showItemName('Выбери лейку, чтобы набрать воду');}
   else if(s.landmark.id==='barn')status('Сарай. Вход через ворота.');
   return;
  }
  if(tool){
-  const checked=applyTool(state,tool,s.x,s.y,true);if(!checked.ok){status(checked.message);return;}
+  const checked=applyTool(state,tool,s.x,s.y,true);if(!checked.ok){if(tool==='wateringCan'&&state.wateringWater===0)showItemName('Лейка пуста — набери воду в колодце');else status(checked.message);return;}
   status(checked.message);
   player.animate(tool,()=>{const result=applyTool(state,tool,s.x,s.y);if(result.ok){player.effects.hit(tool,s.x,s.y,player.x,player.y,!result.destroyed);if(result.destroyed?.type==='tree')player.fallTree(s.x,s.y,result.destroyed.variant,calendarAt(state.day).season);state.selectedTile=tileAt(state,s.x,s.y);resourcePopup(result.gained);commit();}status(result.message);});return;
  }
@@ -115,7 +120,7 @@ $('inventoryToggle').onclick=()=>{player.cancel();controls.clear();actionQueued=
 $('closeInventory').onclick=()=>$('inventoryDialog').close();
 $('skillsToggle').onclick=()=>{const list=$('skillsList');list.replaceChildren();for(const [id,s] of Object.entries(state.skills)){const row=document.createElement('div');row.className='skillRow';const title=document.createElement('strong');title.textContent=`${SKILL_NAMES[id]} · ур. ${s.level}`;const info=document.createElement('small');const max=s.level===MAX_SKILL_LEVEL;info.textContent=max?'Максимальный уровень':`${s.xp} / ${skillThreshold(s.level)} XP`;const bar=document.createElement('div'),fill=document.createElement('div');bar.className='skillTrack';fill.style.width=`${max?100:s.xp/skillThreshold(s.level)*100}%`;bar.append(fill);row.append(title,info,bar);list.append(row);}$('inventoryDialog').close();$('skillsDialog').showModal();};
 $('closeSkills').onclick=()=>$('skillsDialog').close();
-function openHome(){if(!canSleep(state))return;player.cancel();$('daySummary').textContent=`День ${state.day} завершится. Осталось ${state.energy} энергии. К выплате ${shippingTotal(state)} монет.`;$('dayDialog').showModal();}
+function openHome(){if(!canSleep(state))return;player.cancel();$('daySummary').textContent=`Сон до 06:00, ${state.dayClockMs<DAY_START_MS?'сегодня':'завтра'}. Осталось ${state.energy} энергии. Отгрузка: ${shippingTotal(state)} монет.`;$('dayDialog').showModal();}
 $('closeDay').onclick=()=>$('dayDialog').close();
 $('confirmDay').onclick=()=>{if(!$('dayDialog').open)return;const report=sleepAtHome(state);if(!report){$('dayDialog').close();status('Подойди к кровати, чтобы спать.');return;}const wakeDirection=player.direction;player.reset(state);player.direction=wakeDirection;selectTool(null);centerPlayer();$('dayDialog').close();commit();status(`День ${state.day} · +${report.payout} 🪙 · созрело ${report.ripe} · погибло ${report.rotten}`);};
 $('viewToggle').onclick=()=>{$('inventoryDialog').close();$('viewDialog').showModal();};$('closeView').onclick=()=>$('viewDialog').close();
@@ -127,14 +132,15 @@ $('resetGame').onclick=()=>$('resetDialog').showModal();$('cancelReset').onclick
 $('confirmReset').onclick=()=>{state=createState();player.reset(state);camera.reset();centerPlayer();selectTool(null);$('resetDialog').close();$('saveDialog').close();commit();status('Новая игра');};
 function centerPlayer(){camera.follow(player,state.activeLocation);}
 $('grid').onclick=()=>{grid=!grid;$('grid').setAttribute('aria-pressed',String(grid));};$('debugToggle').onclick=()=>{debug=!debug;$('debug').hidden=!debug;$('debugToggle').setAttribute('aria-pressed',String(debug));};
-window.addEventListener('pagehide',()=>{controls.clear();actionQueued=false;saveLocal(storage,state);});window.addEventListener('blur',()=>{actionQueued=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden){actionQueued=false;saveLocal(storage,state);}});
+window.addEventListener('pagehide',()=>{controls.clear();actionQueued=false;saveLocal(storage,state);});window.addEventListener('blur',()=>{actionQueued=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden){actionQueued=false;saveLocal(storage,state);}clockWasPaused=true;});
 if(devEnabled)installDevPanel({state:()=>state,diagnostics:()=>({fps,zoom:camera.zoom,loaded:assets.images.size,selected:state.selectedTile?{x:state.selectedTile.x,y:state.selectedTile.y}:null}),cancel:()=>player.cancel(),commit,reset:next=>{state=next;player.reset(state);selectTool(null);camera.reset();centerPlayer();commit();},toggleFPS:()=>$('debugToggle').click(),toggleGrid:()=>$('grid').click()});
 centerPlayer();if(saveOK)saveOK=saveLocal(storage,state);updateHUD();updateActionButton();status();
-let prevFrame=performance.now(),positionDirty=false,lastPositionSave=0;
+let prevFrame=performance.now(),positionDirty=false,lastPositionSave=0,lastClockSave=prevFrame,clockWasPaused=true;
 function frame(now){
- const dt=Math.min(.05,Math.max(0,(now-prevFrame)/1000));prevFrame=now;
+ const elapsed=Math.max(0,now-prevFrame),dt=Math.min(.05,elapsed/1000);prevFrame=now;
  if(statusUntil&&now>=statusUntil)status();
  const blocked=modalOpen()||document.hidden;
+ if(!blocked&&!clockWasPaused){const changed=tickClock(state,elapsed);if(changed){commit();lastClockSave=now;}else if(now-lastClockSave>=5000){saveOK=saveLocal(storage,state);lastClockSave=now;}updateClockHUD();}clockWasPaused=blocked;
  if(blocked){controls.clear();actionQueued=false;}
  const wasMoving=player.moving;player.stop();
  if(!blocked&&player.actionTime<=0){
