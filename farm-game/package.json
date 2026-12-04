@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "node scripts/pack-art.js && vite build",
-    "prototype": "node scripts/pack-art.js && node scripts/build-prototype.js",
+    "build": "npm run art:verify && node scripts/pack-art.js && vite build",
+    "prototype": "npm run art:verify && node scripts/pack-art.js && node scripts/build-prototype.js && npm run art:verify:build",
     "test": "node --test tests/*.test.js",
-    "art": "node scripts/pack-art.js"
+    "art": "npm run art:verify && node scripts/pack-art.js",
+    "art:verify": "node scripts/verify-art.js source",
+    "art:verify:build": "node scripts/verify-art.js build"
   },
   "dependencies": {
     "phaser": "3.90.0"

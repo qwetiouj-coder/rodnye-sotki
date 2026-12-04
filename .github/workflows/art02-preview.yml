@@ -26,6 +26,11 @@ jobs:
       - run: |
           python -m pip install playwright==1.51.0
           python -m playwright install --with-deps chromium
+      - name: Decode and verify sprite alpha policies
+        run: |
+          set -o pipefail
+          cp builds/art-verification.json ../reports/art-verification.json
+          BROWSER_REPORT=../reports python tests/art_alpha_browser.py 2>&1 | tee ../reports/art-alpha.txt
       - name: Mobile browser regression
         run: |
           set -o pipefail

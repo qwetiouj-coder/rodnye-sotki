@@ -1,0 +1,557 @@
+{
+  "schema": 1,
+  "baselineCommit": "00b98277f909a23cb0bef28645f6d6bc237dc9c8",
+  "note": "Baseline locks existing bytes; does not imply artistic approval. New/replaced PNG entries must use APPROVED_FOR_PREVIEW or APPROVED_FINAL, sha256, approvalRef, alphaPolicy. Baseline exceptions retain original bytes.",
+  "assets": {
+    "public/assets/crops/potato_growth_6x32.png": {
+      "gitBlob": "58994459f41860e3e4f8679a708ee825cf71c435",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/crops/wheat_growth_6x32.png": {
+      "gitBlob": "1c530ca655adcd63e3463624a84e441cecc1d6e7",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/decorations/decor_autumn_01.png": {
+      "gitBlob": "415848fb72e12e7ce82463d88b8171f2636b0314",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/decorations/decor_autumn_02.png": {
+      "gitBlob": "7be06506f9d81ba847bd02cbf487a8acaaa93715",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/decorations/decor_autumn_03.png": {
+      "gitBlob": "aa61fa6d8b8f0f6d943647e7039655ca6d38d92a",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/decorations/decor_autumn_04.png": {
+      "gitBlob": "e176ed5d36e7d96ef3cbdbef0f7e29c4cb68557c",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/decorations/decor_spring_01.png": {
+      "gitBlob": "c34cc0cec1700f62c2b75efff7f694c017ea2a97",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/decorations/decor_spring_02.png": {
+      "gitBlob": "cf8a3549148741bed4ccfb7d7105b6e10335656d",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/decorations/decor_spring_03.png": {
+      "gitBlob": "110744f4465251daae89729d26b7fd72141ad8e4",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/decorations/decor_spring_04.png": {
+      "gitBlob": "74935b0a4d2ba452a469db3d10819205e46ff353",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/decorations/decor_summer_01.png": {
+      "gitBlob": "f3f1bcf4352d92390e81610d7aa3fa884de5f2eb",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/decorations/decor_summer_02.png": {
+      "gitBlob": "8b5e9a93e072e90e2103003068c4630c5ce469c2",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/decorations/decor_summer_03.png": {
+      "gitBlob": "a8fbb5802fe50077912846843fc20f63a25d1f6d",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/decorations/decor_summer_04.png": {
+      "gitBlob": "69303e5c7fff2714d5a4a8f5110210c5f30bb100",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/decorations/decor_winter_01.png": {
+      "gitBlob": "0abdbbb5eefab816f2a1af055003a394d70611ff",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/decorations/decor_winter_02.png": {
+      "gitBlob": "cd0ed02d24a1f97711cf7a370b2c4b3c1cc39b81",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/decorations/decor_winter_03.png": {
+      "gitBlob": "0d738dff2ff490479973e6b1ec387ab7604c5f57",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/decorations/decor_winter_04.png": {
+      "gitBlob": "8724b9431d6a6d995e1d4f111cff1a89e6f9c5d7",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/icons/icon_backpack.png": {
+      "gitBlob": "2229ae55670e380087821a5a1068eafc491689d1",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/icons/icon_coin.png": {
+      "gitBlob": "48f7467544fa9add58cc5e08a56a701d7a94281b",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/icons/icon_energy.png": {
+      "gitBlob": "d6407a750124c555bff02ebf12e33a74b1e75c8c",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/icons/icon_health.png": {
+      "gitBlob": "916d942a3f4de99ad7bef89f7d3547c1753f076e",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/icons/icon_iron_axe.png": {
+      "gitBlob": "504a56ae7b9c7cf0214caa0ae52feb532b897280",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/icons/icon_iron_hoe.png": {
+      "gitBlob": "1bed29bce1a5191ac7b6e6b24b15c8cbf9088186",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/icons/icon_iron_pickaxe.png": {
+      "gitBlob": "a86d1edba1edfc1025770c4ce5f79c480ee5eff7",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/icons/icon_potato.png": {
+      "gitBlob": "94709c98c7b8bccbc7240eb9efcbfef39799122e",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/icons/icon_stone.png": {
+      "gitBlob": "edf761974ff30877418b049ef1e8d819a688952b",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/icons/icon_watering_can.png": {
+      "gitBlob": "9a8704cb9fc70db3c78443127630843a8386a01a",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/icons/icon_wheat_seed.png": {
+      "gitBlob": "99985ad4eb98c3b7a92840ce60bb1a9e9edc439d",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/icons/icon_wheat.png": {
+      "gitBlob": "47acf9f65e4cc7509abfaab956e6789915322da4",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/icons/icon_wood.png": {
+      "gitBlob": "d5fa7c59722bf9f3e0694c7e00a379e3d2ee5e6e",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/barn_01.png": {
+      "gitBlob": "598ee8428fcafac1d93167d4b4d5c1bab3026351",
+      "status": "REJECTED_BASELINE",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/barn_floor_01.png": {
+      "gitBlob": "5c76b6581859078d8d545258f1d0c409c1d7d4a3",
+      "status": "REJECTED_BASELINE",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/barn_interior_atlas.png": {
+      "gitBlob": "b7084475691be4494db01ed9280f9ad2998c65f9",
+      "status": "REJECTED_BASELINE",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/barn_shelf_01.png": {
+      "gitBlob": "02e15c52d65a96ef6182aa72accd53d6aa3cd97c",
+      "status": "REJECTED_BASELINE",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/barn_winter_01.png": {
+      "gitBlob": "28775e4e0997f7a2dd1776b275ff092cb852f3c8",
+      "status": "REJECTED_BASELINE",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/bed_01.png": {
+      "gitBlob": "a6e9d46db5da872258894f7eddbc70fb3e046b1a",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/fence_atlas_01.png": {
+      "gitBlob": "a5070e0d99a25edb1dbf092664651d9f3abb13c9",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/home_interior_atlas.png": {
+      "gitBlob": "1cb915775c5b4ae6fbe17ff696d45e5de1ba2b4c",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/house_autumn.png": {
+      "gitBlob": "e499cd9325ad3d3d36c27e5de958e235f66cd514",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/house_spring.png": {
+      "gitBlob": "e499cd9325ad3d3d36c27e5de958e235f66cd514",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/house_summer.png": {
+      "gitBlob": "e499cd9325ad3d3d36c27e5de958e235f66cd514",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/house_winter.png": {
+      "gitBlob": "26fc0521440960a6cdaddc18f94eb49373704261",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/rock_01.png": {
+      "gitBlob": "83383311caa7d0c9799058c55d7796c88154981a",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/rock_02.png": {
+      "gitBlob": "a2982e101a53d876bb627edac38f317c332a2ebf",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/rock_03.png": {
+      "gitBlob": "c0e4f18f017af0d96d020a7e73c5d3f00f01c211",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/shipping_01.png": {
+      "gitBlob": "c7b55e6f52479d9f3721a9d8ae62a6ebd87f5d53",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/stove_01.png": {
+      "gitBlob": "aa136bfa29c316843314d1933f071954fd6b8446",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_autumn_01.png": {
+      "gitBlob": "7bc0b3dcb565573ab558cd3d49b70df49aea50ac",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_autumn_02.png": {
+      "gitBlob": "9b4a4007bd8fcf5dc996df4d090de3c2860f7ccc",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_autumn_03.png": {
+      "gitBlob": "8e98aebd635c11e1673f4ec73ca96506bd0d5ec3",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_spring_01.png": {
+      "gitBlob": "f755350d8eb2497267f843d4f20585a1c75d19de",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_spring_02.png": {
+      "gitBlob": "ac8ad479629f8113069a197e67857e983c56b60a",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_spring_03.png": {
+      "gitBlob": "9c5a9d4236102110bfacbd69b133f29710ad8f44",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_summer_01.png": {
+      "gitBlob": "f740a0cc0b31f54c57eb0dc0dd4039d9cb7b5c6c",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_summer_02.png": {
+      "gitBlob": "4a900fa5c4df5b42921fc53fa7d388387e8ad79e",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_summer_03.png": {
+      "gitBlob": "cdf93417a52d77c9d5cbe8c8ef989f3649c49057",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_winter_01.png": {
+      "gitBlob": "b2ae4150b82e9e7597065c9e4974d53c933210d1",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_winter_02.png": {
+      "gitBlob": "a2b4dfed4c6a6fd45942706e7416878b19312f56",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_winter_03.png": {
+      "gitBlob": "02814474ccb065631d1ef2dc84f7c210bce6e856",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/well_01.png": {
+      "gitBlob": "c9f1504613ca6df5e6b8280576fd6400fe4e18f1",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/well_winter_01.png": {
+      "gitBlob": "01325bee6e6edd175eacf4ffd394971dd81da3e5",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/player/axe_sheet.png": {
+      "gitBlob": "744c8f6a25e7bef8e03cd5bed15d9c8f42a1a518",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/player/harvest_sheet.png": {
+      "gitBlob": "73470f2f2d96bde17acc66b5a21a40097924ede3",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/player/hoe_sheet.png": {
+      "gitBlob": "509c16d532d522cc93614a14ffc79cc27528d0fd",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/player/pickaxe_sheet.png": {
+      "gitBlob": "cf2b812b3d60c151b588fa2f0d4b7e382987a298",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/player/player_down_0.png": {
+      "gitBlob": "60833cb2fe4dc3483a476a63e103a4c2e7eac754",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/player/player_down_1.png": {
+      "gitBlob": "1553bca9b17578d0c701fedc7b0d10327d190cdd",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/player/player_down_2.png": {
+      "gitBlob": "311b2343b7fc68bcde28fa3c97353b5fb10e5252",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/player/player_left_0.png": {
+      "gitBlob": "683d30db545e8ad543c4462197bfc137dfd30966",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/player/player_left_1.png": {
+      "gitBlob": "75c0872818c28f6fcab443be99ea822b7818461a",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/player/player_left_2.png": {
+      "gitBlob": "dd39537193ec4830898e72c7c7d1ab7e393039d4",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/player/player_right_0.png": {
+      "gitBlob": "f6c723613a8d962badb83375759b752195858d63",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/player/player_right_1.png": {
+      "gitBlob": "e7b2d1264735c820bd54d4dc94b4b68f50afbbb7",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/player/player_right_2.png": {
+      "gitBlob": "30d975580d2a4e3395b9cf7f93ada9563462be30",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/player/player_up_0.png": {
+      "gitBlob": "85c2fd2f646d0fca7c5ebd6f532cdf9412b407b2",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/player/player_up_1.png": {
+      "gitBlob": "490dee671ce18e28bb75aefcd91ef717e68f44ca",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/player/player_up_2.png": {
+      "gitBlob": "c2898e9c82cf511f755c092ddf4d4d9ee4e34f88",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/player/watering_can_sheet.png": {
+      "gitBlob": "de13b8f1d337c3bcc391807f4a0a958b89083bba",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/dirt_01.png": {
+      "gitBlob": "f6bcc90c8d6465f0a9d252b4b9d804112b4d1a53",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/dirt_02.png": {
+      "gitBlob": "25fd473c745a0d73c84e76738bd4652cf047e341",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/grass_autumn_01.png": {
+      "gitBlob": "b0b15d60b0a5bf1548ec544110e20c71bbc8ee0e",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/grass_autumn_02.png": {
+      "gitBlob": "2822e4233d8fd200250980c13546d1e27ae0c091",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/grass_autumn_03.png": {
+      "gitBlob": "36d3efc140bacea213b71bdafb236c7f67ae1e09",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/grass_autumn_04.png": {
+      "gitBlob": "ef53d1cefd21a676eaeee8f9a8bcf1b57e2464d6",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/grass_spring_01.png": {
+      "gitBlob": "5874057fb1f423214684ed3be6bb0f82139c3fa1",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/grass_spring_02.png": {
+      "gitBlob": "c758e0102d98e6ac9dd03397f2c73193229b57c5",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/grass_spring_03.png": {
+      "gitBlob": "dcf35c697d625ae2f2e2dbb65cfef7abf0643ab5",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/grass_spring_04.png": {
+      "gitBlob": "12e1268a5b99ab199ace5637fd4bfdd8aea5af7b",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/grass_summer_01.png": {
+      "gitBlob": "697d797b8a23312abe663e04c9d41f6d9be08816",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/grass_summer_02.png": {
+      "gitBlob": "871f3564dd937287ba08254cd5d68a39421d303f",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/grass_summer_03.png": {
+      "gitBlob": "5fc57b26174a6c02936cd8c069e58de1d319158b",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/grass_summer_04.png": {
+      "gitBlob": "ada494fb2d5b526848081af86d4a028cd2e1ad31",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/grass_winter_01.png": {
+      "gitBlob": "3c4f768c2000b15b404e3b8e9fd46826c7855056",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/grass_winter_02.png": {
+      "gitBlob": "7d68404ff8405c3dde92c23a21e6a3d0aa04adc3",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/grass_winter_03.png": {
+      "gitBlob": "5cc20708e381f560bda567f9d3c1eed4e362f6c8",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/grass_winter_04.png": {
+      "gitBlob": "6cf9785781e5f99bc7348d53f1a98a8308c36ecc",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/path_autumn_atlas.png": {
+      "gitBlob": "7f2e99b497269562959160b66d9ed4fbfe7d4b25",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/path_spring_atlas.png": {
+      "gitBlob": "727d3d012233258239211b17879e17b8ee1322db",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/path_summer_atlas.png": {
+      "gitBlob": "5ba361dbfeecf93b749aece06b79c105a218aef3",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/path_winter_atlas.png": {
+      "gitBlob": "56e56324f4a7e8b0cc6e611c642fbf3674ce23f9",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/pond_atlas_01.png": {
+      "gitBlob": "f0527d49b1b05e1b2a306b157bac4e9fddcc5a75",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/pond_autumn_atlas.png": {
+      "gitBlob": "12965a2ed87682b03156a4b2b8f7edeba3e67892",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/pond_spring_atlas.png": {
+      "gitBlob": "6c98d251f6593e908c678616c7a3eca7d0ddfe0e",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/pond_winter_atlas.png": {
+      "gitBlob": "66812e66515a65fa6ad4bdf11e6ed80af829c4a4",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/soil_chernozem_dry.png": {
+      "gitBlob": "6817808c479554e6675055c54b8ba68ad4a893d5",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/soil_chernozem_wet.png": {
+      "gitBlob": "a3a5938570907a7f5d3ad18cb46391cc80fc2b59",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/soil_dry.png": {
+      "gitBlob": "d7a7016a8ba95aa7eaa6464b67fb7f7ad55439b2",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/soil_wet.png": {
+      "gitBlob": "a5f9339dcf38639810516a43c0730440b576d7e1",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/tiles/wood_floor_01.png": {
+      "gitBlob": "ea2b5dd681bdbb1dc92675f143b0ea2f39f96240",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    }
+  }
+}
