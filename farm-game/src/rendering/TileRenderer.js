@@ -3,6 +3,7 @@ import {drawSoilTile} from './SoilRenderer.js';
 import {CROPS,cropFrame} from '../config/crops.js';
 import {calendarAt} from '../systems/CalendarSystem.js';
 import {CONFIG} from '../config/game.js';
+import {drawSnowAir} from './SnowRenderer.js';
 import {drawRainSplashes,drawRainAir} from './RainRenderer.js';
 import {renderHomeRoom} from './HomeRenderer.js';
 import {renderBarnRoom} from './BarnRenderer.js';
@@ -63,4 +64,4 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
  if(player?.effects?.particles.length){ctx.save();for(const p of player.effects.particles){ctx.globalAlpha=Math.min(1,(1-p.age/p.life)*2);rect(ctx,Math.round(p.x/2)*2,Math.round(p.y/2)*2,p.size,p.size,p.color);}ctx.restore();}
  const s=state.selectedTile;if(s){if(s.object&&s.hits){const max=s.object.type==='tree'?treeHits(s.object):4;rect(ctx,s.x*t+12,s.y*t+5,40,5,'#433c32');rect(ctx,s.x*t+12,s.y*t+5,40*(max-s.hits)/max,5,'#e8d991');}ctx.strokeStyle=s.open?'#fff0ad':'#ffb0a0';ctx.lineWidth=2/zoom;const x=s.x*t+3,y=s.y*t+3,r=t-6,n=12;ctx.beginPath();for(const [a,b,dx,dy] of [[x,y,1,1],[x+r,y,-1,1],[x,y+r,1,-1],[x+r,y+r,-1,-1]]){ctx.moveTo(a+dx*n,b);ctx.lineTo(a,b);ctx.lineTo(a,b+dy*n);}ctx.stroke();}
  if(player?.lootPopups?.length){ctx.save();ctx.font='bold 16px system-ui';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#352519';ctx.fillStyle='#fff0c4';for(const [i,n] of player.lootPopups.entries()){const x=player.x*t+32,y=player.y*t-55-n.age*18-i*22;ctx.globalAlpha=Math.min(1,(1.8-n.age)*3);sprite(ctx,assets,'icon_'+n.id,x-24,y-12,24,24);ctx.strokeText('+'+n.count,x+3,y);ctx.fillText('+'+n.count,x+3,y);}ctx.restore();}
- ctx.restore();drawRainAir(ctx,state,w,h,rainNow);return tiles.length;}
+ ctx.restore();drawRainAir(ctx,state,w,h,rainNow);drawSnowAir(ctx,state,w,h,rainNow);return tiles.length;}

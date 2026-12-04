@@ -943,6 +943,19 @@ with sync_playwright() as p:
         dev.locator('#devMaterials').tap()
         dev.locator('#devSeason3').tap()
         assert dev.evaluate('state.coins===1100 && state.inventory.wheatSeed===60 && state.inventory.wood===100 && state.day===85')
+        # Winter weather: real DEV touches and actual rendered pixel particles.
+        dev.locator('#devHour12').tap()
+        for kind in ['flurries','snowfall','blizzard']:
+            dev.locator('#devWeather_'+kind).tap()
+            assert dev.locator('#devDialog').is_hidden()
+            assert dev.evaluate("weatherAt(state)===state.weatherOverride.type && state.day===85")
+            assert dev.evaluate("weatherAt(state)")==kind
+            assert dev.evaluate("""()=>{const c=document.createElement('canvas');c.width=1280;c.height=720;const g=c.getContext('2d');let n=0;const fill=g.fillRect.bind(g);g.fillRect=(...args)=>{n++;return fill(...args)};drawSnowAir(g,state,1280,720,1000);return n>=WEATHER_TYPES[weatherAt(state)].flakes&&g.getImageData(0,0,1280,720).data.some((v,i)=>i%4===3&&v>0)}""")
+            dev.screenshot(path=str(report/('winter-'+kind+'.png')))
+            dev.locator('#devBadge').tap()
+        dev.locator('#devWeather_auto').tap()
+        assert dev.evaluate('state.weatherOverride===null')
+        dev.locator('#devBadge').tap()
         dev.locator('#devSample').tap()
         dev.locator('#devRipen').tap()
         assert dev.evaluate("tileAt(state,8,13).crop.growthDays===CROPS[tileAt(state,8,13).crop.type].days")
