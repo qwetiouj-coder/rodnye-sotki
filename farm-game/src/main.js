@@ -85,7 +85,7 @@ function performAction(){
  if(s.landmark){
   if(s.landmark.id==='home')status('Вход в дом — у крыльца справа.');
   else if(s.landmark.id==='shipping')openShipping();
-  else if(s.landmark.id==='well'){if(refillWater(state,direction)){commit();showItemName('Вода: '+WATER_CAPACITY+'/'+WATER_CAPACITY);}else showItemName('Выбери лейку, чтобы набрать воду');}
+  else if(s.landmark.id==='well'){if(refillWater(state,direction)){commit();showItemName('Вода: '+WATER_CAPACITY+'/'+WATER_CAPACITY);}else status();}
   else if(s.landmark.id==='barn')status('Сарай. Вход через ворота.');
   return;
  }

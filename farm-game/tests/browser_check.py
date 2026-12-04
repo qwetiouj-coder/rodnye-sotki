@@ -689,8 +689,18 @@ with sync_playwright() as p:
     assert not page.locator('#dayDialog').is_visible()
     assert not page.locator('#shippingDialog').is_visible()
     assert page.evaluate('state.energy===100')
+    # Refill the selected watering can via the actual touch action; no energy cost.
+    page.evaluate("state.wateringWater=2;commit()")
+    page.locator('#hotbar [data-tool=wateringCan]').tap()
+    page.wait_for_function("document.getElementById('actionLabel').textContent==='Набрать'")
+    page.locator('#actionButton').tap()
+    page.wait_for_function("state.wateringWater===12 && !actionQueued")
+    assert page.locator('#hotbar [data-tool=wateringCan] .waterTrack').get_attribute('aria-valuenow')=='12'
+    assert page.evaluate("state.energy===100 && deserializeState(testStorage.get(SAVE_KEY)).wateringWater===12")
+    page.locator('#hotbar [data-tool=wateringCan]').tap()
+    assert page.locator('#status').is_hidden()
     page.evaluate("state.player={x:10,y:12};player.reset(state);centerPlayer();commit()")
-    print('ART-04B: mobile joystick and action at well passed')
+    print('ART-04B: mobile joystick, silent unselected well and actual touch refill passed')
     # Real touch axe action in a temporary test fixture next to spawn.
     page.evaluate("""() => {
       state.tileOverrides['9,12']={object:{type:'tree',variant:1}};
