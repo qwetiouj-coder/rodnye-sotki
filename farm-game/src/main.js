@@ -122,7 +122,13 @@ function openShipping(){$('shipMessage').textContent='';renderShipping();$('ship
 $('closeShipping').onclick=()=>$('shippingDialog').close();
 function openRack(id){if(!id||!state.rackStorage[id])return;player.cancel();controls.clear();actionQueued=false;inventoryUI.cancel();inventoryUI.setRack(id);$('inventoryDialog').showModal();inventoryUI.render();}
 $('inventoryToggle').onclick=()=>{player.cancel();controls.clear();actionQueued=false;inventoryUI.setRack(null);inventoryUI.cancel();$('inventoryDialog').showModal();inventoryUI.render();};
-$('closeInventory').onclick=()=>$('inventoryDialog').close();
+function closeInventory(){const dialog=$('inventoryDialog');if(!dialog.open)return;inventoryUI.cancel();dialog.close();inventoryUI.setRack(null);}
+const closeInventoryButton=$('closeInventory');
+let inventoryClosePointer=null;
+closeInventoryButton.addEventListener('pointerdown',e=>{if(e.button!==0||inventoryClosePointer!==null)return;e.preventDefault();inventoryClosePointer=e.pointerId;closeInventoryButton.setPointerCapture(e.pointerId);});
+closeInventoryButton.addEventListener('pointerup',e=>{if(e.pointerId!==inventoryClosePointer)return;e.preventDefault();inventoryClosePointer=null;const r=closeInventoryButton.getBoundingClientRect();if(closeInventoryButton.hasPointerCapture(e.pointerId))closeInventoryButton.releasePointerCapture(e.pointerId);if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)closeInventory();});
+for(const event of ['pointercancel','lostpointercapture'])closeInventoryButton.addEventListener(event,e=>{if(e.pointerId===inventoryClosePointer)inventoryClosePointer=null;});
+closeInventoryButton.onclick=()=>closeInventory();
 $('skillsToggle').onclick=()=>{const list=$('skillsList');list.replaceChildren();for(const [id,s] of Object.entries(state.skills)){const row=document.createElement('div');row.className='skillRow';const title=document.createElement('strong');title.textContent=`${SKILL_NAMES[id]} · ур. ${s.level}`;const info=document.createElement('small');const max=s.level===MAX_SKILL_LEVEL;info.textContent=max?'Максимальный уровень':`${s.xp} / ${skillThreshold(s.level)} XP`;const bar=document.createElement('div'),fill=document.createElement('div');bar.className='skillTrack';fill.style.width=`${max?100:s.xp/skillThreshold(s.level)*100}%`;bar.append(fill);row.append(title,info,bar);list.append(row);}$('inventoryDialog').close();$('skillsDialog').showModal();};
 $('closeSkills').onclick=()=>$('skillsDialog').close();
 function openHome(){if(!canSleep(state))return;player.cancel();$('daySummary').textContent=`Сон 7 часов. ${clockLabel(state)} → ${clockLabel({dayClockMs:(state.dayClockMs+SLEEP_MS)%DAY_MS})}. Осталось ${state.energy} энергии.`;$('dayDialog').showModal();}

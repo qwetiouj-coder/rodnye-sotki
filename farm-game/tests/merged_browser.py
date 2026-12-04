@@ -31,6 +31,10 @@ with sync_playwright() as p:
   page.evaluate("(x)=>{state.player={x,y:1};player.reset(state);player.direction='up';player.aim='up';commit();updateActionButton()}",x)
   page.wait_for_function("document.getElementById('actionLabel').textContent==='Открыть'")
   page.locator('#actionButton').tap();page.locator('#rackSection').wait_for(state='visible')
+ def close_rack():
+  page.locator('#closeInventory').tap()
+  assert page.locator('#inventoryDialog').is_hidden(),page.evaluate("({open:document.getElementById('inventoryDialog').open,rack:inventoryUI.rackId,drag:!!inventoryUI.drag})")
+  assert page.evaluate('inventoryUI.rackId===null&&inventoryUI.pending===null&&inventoryUI.drag===null')
  open_rack(1)
  assert page.locator('#rackSlots button').count()==12 and page.locator('#activeSlots button').count()==6 and page.locator('#inventoryList button').count()==24
  for w,h in [(844,390),(568,320),(390,844),(320,568)]:
@@ -52,15 +56,15 @@ with sync_playwright() as p:
  for i in range(1,7):client.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+(u-x)*i/6,'y':y+(v-y)*i/6}]})
  client.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
  assert page.evaluate("state.rackStorage.rack1[1].id==='wateringCan'&&!syncSlots(state).includes('wateringCan')")
- page.locator('#closeInventory').tap();page.wait_for_function('inventoryUI.rackId===null')
+ close_rack()
  open_rack(3);assert page.locator('#rackCapacity').inner_text()=='0/12'
- page.locator('#closeInventory').tap();page.wait_for_function('inventoryUI.rackId===null')
+ close_rack()
  open_rack(5);assert page.locator('#rackCapacity').inner_text()=='0/12'
- page.locator('#closeInventory').tap();page.wait_for_function('inventoryUI.rackId===null')
+ close_rack()
  raw=page.evaluate('testStorage.get(SAVE_KEY)');page.close();page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)));load(raw)
  open_rack(1);assert page.locator('#rackCapacity').inner_text()=='2/12'
  slot(30).tap();slot(4).tap();slot(31).tap();slot(3).tap()
  assert page.evaluate("state.inventory.wheatSeed===10&&state.rackStorage.rack1.every(e=>e===null)&&syncSlots(state)[3]==='wateringCan'")
- page.locator('#closeInventory').tap();page.wait_for_function('inventoryUI.rackId===null');assert not errors,errors
+ close_rack();assert not errors,errors
  print('Rack storage: 3 independent racks, 12+6+24 slots, 4 layouts, tap and drag transfer, save reload, tool restoration passed',flush=True)
  browser.close()
