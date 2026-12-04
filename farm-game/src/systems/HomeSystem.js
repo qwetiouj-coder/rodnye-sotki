@@ -1,6 +1,6 @@
 import {HOME_ENTRANCE,HOME_ROOM,HOME_INSIDE_DOOR,HOME_BED,HOME_STOVE} from '../config/locations.js';
 import {tileAt} from './WorldSystem.js';
-import {sleepUntilMorning} from './DaySystem.js';
+import {sleepSevenHours} from './DaySystem.js';
 import {facingTile} from './PlayerSystem.js';
 export function homeTileAt(x,y){
  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=HOME_ROOM.w||y>=HOME_ROOM.h)return null;
@@ -14,5 +14,5 @@ export function canExitHome(state,direction){return state.activeLocation==='home
 export function canSleep(state){if(state.activeLocation!=='home')return false;const x=Math.round(state.player.x),y=Math.round(state.player.y);return [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>homeTileAt(x+dx,y+dy)?.object?.type==='bed')&&!homeTileAt(x,y)?.object;}
 export function enterHome(state,direction){if(!canEnterHome(state,direction))return false;state.activeLocation='home';state.player={...HOME_INSIDE_DOOR};state.selectedTile=null;state.selectedTool=null;return true;}
 export function exitHome(state,direction){if(!canExitHome(state,direction))return false;state.activeLocation='farm';state.player={...HOME_ENTRANCE};state.selectedTile=null;state.selectedTool=null;return true;}
-export function sleepAtHome(state){if(!canSleep(state))return null;const report=sleepUntilMorning(state);state.selectedTile=null;return report;}
+export function sleepAtHome(state){if(!canSleep(state))return null;const report=sleepSevenHours(state);state.selectedTile=null;return report;}
 export function homeAction(state,direction){if(canEnterHome(state,direction))return 'enter';if(canExitHome(state,direction))return 'exit';if(canSleep(state)&&facingTile(state,direction)?.object?.type==='bed')return 'sleep';return null;}

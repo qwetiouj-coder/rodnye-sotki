@@ -20,13 +20,14 @@ import {locationAt,isLocationOpen} from './systems/LocationSystem.js';
 import {isFatigued} from './systems/EnergySystem.js';
 import {tickClock,clockLabel,daylight} from './systems/DaySystem.js';
 import {canRefillWater,refillWater} from './systems/WaterSystem.js';
-import {DAY_START_MS} from './config/time-water.js';
+import {DAY_MS,SLEEP_MS} from './config/time-water.js';
 import {calendarAt} from './systems/CalendarSystem.js';
 import {CameraSystem} from './systems/CameraSystem.js';
 import {AssetManager} from './rendering/AssetManager.js';
 import {render} from './rendering/TileRenderer.js';
 import {devStorage,installDevPanel} from './systems/DevSystem.js';
 const devEnabled=document.querySelector('meta[name="farm-dev-enabled"]')?.content==='true'&&new URLSearchParams(location.search).get('dev')==='1';
+let devClockSpeed=1,sleepAnimation=null;
 let storage;try{storage=devStorage(window.localStorage,devEnabled);}catch{}
 const loaded=loadLocal(storage);let state=loaded.state,saveOK=loaded.ok;
 const player=new PlayerSystem(state);
@@ -39,7 +40,7 @@ function showItemName(name){const el=$('status');el.textContent=name;el.hidden=!
 function resourcePopup(gained){if(gained)player.lootPopups.push({...gained,age:0});}
 const seasonNames={spring:'Весна',summer:'Лето',autumn:'Осень',winter:'Зима'};
 const itemNames=Object.fromEntries(Object.entries(SLOT_ITEMS).map(([id,m])=>[id,m[0]]));
-function updateClockHUD(){const tired=isFatigued(state);if($('fatigueIcon').hidden===tired){$('fatigueIcon').hidden=!tired;$('normalEnergyIcon').hidden=tired;$('energyTrack').setAttribute('aria-label',tired?'Энергия — переутомление, расход ×3':'Энергия');}const label=clockLabel(state);if($('clock').textContent!==label)$('clock').textContent=label;const light=state.activeLocation==='farm'?daylight(state):1;const filter=light>=1?'none':`brightness(${(.53+.47*light).toFixed(3)}) saturate(${(.73+.27*light).toFixed(3)})`;if(canvas.style.filter!==filter)canvas.style.filter=filter;}
+function updateClockHUD(){const tired=isFatigued(state);if($('fatigueIcon').hidden===tired){$('fatigueIcon').hidden=!tired;$('normalEnergyIcon').hidden=tired;$('energyTrack').setAttribute('aria-label',tired?'Энергия — переутомление, расход ×3':'Энергия');}const label=clockLabel(state);if($('clock').textContent!==label)$('clock').textContent=label;const light=state.activeLocation==='farm'?daylight(state):1;const filter=light>=1?'none':`brightness(${(.24+.76*light).toFixed(3)}) saturate(${(.62+.38*light).toFixed(3)})`;if(canvas.style.filter!==filter)canvas.style.filter=filter;}
 function updateHUD(){
  updateClockHUD();
  $('energy').textContent=`${state.energy}/${state.maxEnergy}`;$('coins').textContent=state.coins;syncSlots(state);if(state.selectedTool&&!activeToolAvailable(state,state.selectedTool)){state.selectedTool=null;updateActionButton();}inventoryUI.render();
@@ -121,9 +122,12 @@ $('inventoryToggle').onclick=()=>{player.cancel();controls.clear();actionQueued=
 $('closeInventory').onclick=()=>$('inventoryDialog').close();
 $('skillsToggle').onclick=()=>{const list=$('skillsList');list.replaceChildren();for(const [id,s] of Object.entries(state.skills)){const row=document.createElement('div');row.className='skillRow';const title=document.createElement('strong');title.textContent=`${SKILL_NAMES[id]} · ур. ${s.level}`;const info=document.createElement('small');const max=s.level===MAX_SKILL_LEVEL;info.textContent=max?'Максимальный уровень':`${s.xp} / ${skillThreshold(s.level)} XP`;const bar=document.createElement('div'),fill=document.createElement('div');bar.className='skillTrack';fill.style.width=`${max?100:s.xp/skillThreshold(s.level)*100}%`;bar.append(fill);row.append(title,info,bar);list.append(row);}$('inventoryDialog').close();$('skillsDialog').showModal();};
 $('closeSkills').onclick=()=>$('skillsDialog').close();
-function openHome(){if(!canSleep(state))return;player.cancel();$('daySummary').textContent=`Сон до 06:00, ${state.dayClockMs<DAY_START_MS?'сегодня':'завтра'}. Осталось ${state.energy} энергии. Отгрузка: ${shippingTotal(state)} монет.`;$('dayDialog').showModal();}
+function openHome(){if(!canSleep(state))return;player.cancel();$('daySummary').textContent=`Сон 7 часов. ${clockLabel(state)} → ${clockLabel({dayClockMs:(state.dayClockMs+SLEEP_MS)%DAY_MS})}. Осталось ${state.energy} энергии.`;$('dayDialog').showModal();}
 $('closeDay').onclick=()=>$('dayDialog').close();
-$('confirmDay').onclick=()=>{if(!$('dayDialog').open)return;const report=sleepAtHome(state);if(!report){$('dayDialog').close();status('Подойди к кровати, чтобы спать.');return;}const wakeDirection=player.direction;player.reset(state);player.direction=wakeDirection;selectTool(null);centerPlayer();$('dayDialog').close();commit();status(`День ${state.day} · +${report.payout} 🪙 · созрело ${report.ripe} · погибло ${report.rotten}`);};
+$('confirmDay').onclick=()=>{if(!$('dayDialog').open||sleepAnimation)return;const start=state.dayClockMs,report=sleepAtHome(state);if(!report){$('dayDialog').close();return;}const wakeDirection=player.direction;player.reset(state);player.direction=wakeDirection;selectTool(null);controls.clear();actionQueued=false;centerPlayer();$('dayDialog').close();sleepAnimation={start,elapsed:0};$('sleepClock').textContent=clockLabel({dayClockMs:start});$('wakeButton').hidden=true;$('sleepScreen').showModal();commit();status();};
+$('sleepScreen').addEventListener('cancel',e=>e.preventDefault());
+$('wakeButton').onclick=()=>{if(!sleepAnimation||$('wakeButton').hidden)return;sleepAnimation=null;$('sleepScreen').close();controls.clear();actionQueued=false;clockWasPaused=true;};
+function updateSleepAnimation(elapsed){if(!sleepAnimation||document.hidden||!$('wakeButton').hidden)return;sleepAnimation.elapsed=Math.min(2400,sleepAnimation.elapsed+elapsed);const progress=sleepAnimation.elapsed/2400;$('sleepClock').textContent=clockLabel({dayClockMs:(sleepAnimation.start+SLEEP_MS*progress)%DAY_MS});if(progress===1){$('wakeButton').hidden=false;$('wakeButton').focus();}}
 $('viewToggle').onclick=()=>{$('inventoryDialog').close();$('viewDialog').showModal();};$('closeView').onclick=()=>$('viewDialog').close();
 $('saveToggle').onclick=()=>{$('inventoryDialog').close();$('saveText').value='';$('backupStatus').textContent='';$('saveDialog').showModal();};
 $('closeSave').onclick=()=>$('saveDialog').close();
@@ -134,14 +138,15 @@ $('confirmReset').onclick=()=>{state=createState();player.reset(state);camera.re
 function centerPlayer(){camera.follow(player,state.activeLocation);}
 $('grid').onclick=()=>{grid=!grid;$('grid').setAttribute('aria-pressed',String(grid));};$('debugToggle').onclick=()=>{debug=!debug;$('debug').hidden=!debug;$('debugToggle').setAttribute('aria-pressed',String(debug));};
 window.addEventListener('pagehide',()=>{controls.clear();actionQueued=false;saveLocal(storage,state);});window.addEventListener('blur',()=>{actionQueued=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden){actionQueued=false;saveLocal(storage,state);}clockWasPaused=true;});
-if(devEnabled)installDevPanel({state:()=>state,diagnostics:()=>({fps,zoom:camera.zoom,loaded:assets.images.size,selected:state.selectedTile?{x:state.selectedTile.x,y:state.selectedTile.y}:null}),cancel:()=>player.cancel(),commit,reset:next=>{state=next;player.reset(state);selectTool(null);camera.reset();centerPlayer();commit();},toggleFPS:()=>$('debugToggle').click(),toggleGrid:()=>$('grid').click()});
+if(devEnabled)installDevPanel({state:()=>state,diagnostics:()=>({fps,zoom:camera.zoom,loaded:assets.images.size,selected:state.selectedTile?{x:state.selectedTile.x,y:state.selectedTile.y}:null}),cancel:()=>player.cancel(),commit,reset:next=>{state=next;player.reset(state);selectTool(null);camera.reset();centerPlayer();commit();},clockSpeed:()=>devClockSpeed,setClockSpeed:n=>{devClockSpeed=devEnabled&&n===60?60:1;},toggleFPS:()=>$('debugToggle').click(),toggleGrid:()=>$('grid').click()});
 centerPlayer();if(saveOK)saveOK=saveLocal(storage,state);updateHUD();updateActionButton();status();
 let prevFrame=performance.now(),positionDirty=false,lastPositionSave=0,lastClockSave=prevFrame,clockWasPaused=true;
 function frame(now){
  const elapsed=Math.max(0,now-prevFrame),dt=Math.min(.05,elapsed/1000);prevFrame=now;
  if(statusUntil&&now>=statusUntil)status();
+ updateSleepAnimation(elapsed);
  const blocked=modalOpen()||document.hidden;
- if(!blocked&&!clockWasPaused){const wasTired=isFatigued(state),changed=tickClock(state,elapsed);if(changed||wasTired!==isFatigued(state)){commit();lastClockSave=now;}else if(now-lastClockSave>=5000){saveOK=saveLocal(storage,state);lastClockSave=now;}updateClockHUD();}clockWasPaused=blocked;
+ if(!blocked&&!clockWasPaused){const wasTired=isFatigued(state),changed=tickClock(state,elapsed*devClockSpeed);if(changed||wasTired!==isFatigued(state)){commit();lastClockSave=now;}else if(now-lastClockSave>=5000){saveOK=saveLocal(storage,state);lastClockSave=now;}updateClockHUD();}clockWasPaused=blocked;
  if(blocked){controls.clear();actionQueued=false;}
  const wasMoving=player.moving;player.stop();
  if(!blocked&&player.actionTime<=0){

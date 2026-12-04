@@ -591,9 +591,18 @@ with sync_playwright() as p:
         stick_move('left',until="document.getElementById('actionLabel').textContent==='Спать' && player.x<=.75")
         assert page.evaluate('canOccupy(state,player.x,player.y)')
         page.wait_for_function("document.getElementById('actionLabel').textContent==='Спать'")
+        # Set an evening clock fixture so this legacy farming scenario crosses midnight.
+        page.evaluate('state.dayClockMs=DAY_MS*22/24;commit()')
         page.locator('#actionButton').tap()
         page.locator('#dayDialog').wait_for(state='visible')
         page.locator('#confirmDay').tap()
+        page.locator('#sleepScreen').wait_for(state='visible')
+        assert page.locator('#wakeButton').is_hidden()
+        assert page.evaluate("getComputedStyle(document.getElementById('sleepScreen')).backgroundColor==='rgb(0, 0, 0)'")
+        page.locator('#wakeButton').wait_for(state='visible')
+        assert page.locator('#sleepClock').inner_text()[:2]=='05'
+        page.locator('#wakeButton').tap()
+        assert page.locator('#sleepScreen').is_hidden()
         assert page.evaluate("state.activeLocation==='home' && canSleep(state) && canOccupy(state,player.x,player.y)")
         stick_move('right',until='player.x>=1.9')
         leave_room()
@@ -851,6 +860,13 @@ with sync_playwright() as p:
         dev.evaluate('state.energy=1;commit()')
         dev.locator('#devEnergy').tap()
         assert dev.locator('#energy').inner_text()=='100/100'
+        dev.locator('#devTimeSpeed').tap()
+        assert dev.locator('#devBadge').inner_text()=='DEV ×60'
+        assert dev.evaluate('devClockSpeed===60')
+        dev.locator('#devBadge').tap()
+        dev.locator('#devTimeSpeed').tap()
+        assert dev.evaluate('devClockSpeed===1')
+        dev.locator('#devBadge').tap()
         dev.locator('#devHour12').tap()
         assert dev.locator('#clock').inner_text()=='12:00'
         dev.locator('#devHour0').tap()
