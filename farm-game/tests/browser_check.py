@@ -19,7 +19,7 @@ with sync_playwright() as p:
     assert page.evaluate('assets.images.size') == 109
     assert page.evaluate("""() => {
       const s=createState();s.player={...BARN_ENTRANCE};
-      const barn=LANDMARKS.find(l=>l.id==='barn');if(!barn||[barn.x,barn.y,barn.w,barn.h].join(',')!=='18,7,4,2')return false;
+      const barn=LANDMARKS.find(l=>l.id==='barn');if(!barn||[barn.x,barn.y,barn.w,barn.h].join(',')!=='18,7,4,3')return false;
       if(Object.keys(ART_DATA).filter(k=>k.startsWith('barn_')).sort().join(',')!=='barn_01,barn_floor_01,barn_interior_atlas,barn_winter_01')return false;
       if(barnAction(s,'up')!=='enterBarn'||!enterBarn(s,'up'))return false;
       s.coins=777;const restored=deserializeState(serializeState(s));
@@ -44,11 +44,11 @@ with sync_playwright() as p:
       if(!p[0].some((v,i)=>v!==p[1][i])||p[0].some((v,i)=>i>=30*128*4&&v!==p[1][i]))return false;
       const c=document.createElement('canvas');c.width=640;c.height=384;const g=c.getContext('2d'),draw=g.drawImage.bind(g),seen=[];
       g.drawImage=(im,...args)=>{if(imgs.includes(im))seen.push([imgs.indexOf(im),...args]);return draw(im,...args);};
-      const s=createState();for(const [i,day] of [1,29,57,85].entries()){s.day=day;seen.length=0;render(g,{x:20*64,y:8*64,w:640,h:384,zoom:1},s,false,assets,null);if(seen.length!==1||seen[0].join(',')!==[i===3?1:0,18*64,7*64,256,128].join(','))return false;}
+      const s=createState();for(const [i,day] of [1,29,57,85].entries()){s.day=day;seen.length=0;render(g,{x:20*64,y:8*64,w:640,h:384,zoom:1},s,false,assets,null);if(seen.length!==1||seen[0].join(',')!==[i===3?1:0,18*64,7*64,256,192].join(','))return false;}
       window.barnWinterPreview=c.toDataURL();return true;
     }""")
     (report/'barn-winter-preview.png').write_bytes(base64.b64decode(page.evaluate('window.barnWinterPreview').split(',')[1]))
-    print('ART-10A: 128x64 seasonal pair, exact 4x2 Canvas draw, unchanged facade')
+    print('ART-10A: 128x64 seasonal pair, trial 4x3 Canvas draw, unchanged facade')
     assert page.evaluate("""() => {
       const tiles=Array.from({length:4},(_,i)=>assets.images.get('grass_winter_0'+(i+1)));
       if(tiles.some(im=>!im||im.width!==32||im.height!==32))return false;

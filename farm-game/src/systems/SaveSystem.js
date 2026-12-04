@@ -18,6 +18,7 @@ export const STOVE_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-home-stove';
 export const BARN_BACKUP_KEY=SAVE_KEY+':before-barn';
 export const BARN_REMOVAL_BACKUP_KEY=SAVE_KEY+':before-barn-removal';
 export const BARN_PLACEMENT_BACKUP_KEY=SAVE_KEY+':before-barn-4x2';
+export const BARN_EXPANSION_BACKUP_KEY=SAVE_KEY+':before-barn-4x3';
 export const COMPACT_HOME_BACKUP_KEY=SAVE_KEY+':before-home-5x3';
 const integer=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 export function serializeState(state){const {selectedTool,selectedTile,...data}=state;syncSlots(state);data.inventorySlots=state.inventorySlots;return JSON.stringify(data);}
@@ -31,9 +32,9 @@ export function deserializeState(raw){
  for(const k of Object.keys(s.skills)){const a=v.skills?.[k];if(!a||!integer(a.level,1,MAX_SKILL_LEVEL)||!integer(a.xp,0,a.level===MAX_SKILL_LEVEL?0:skillThreshold(a.level)-1))throw Error('Неверный навык');s.skills[k]={level:a.level,xp:a.xp};}
  if(!v.tileOverrides||typeof v.tileOverrides!=='object'||Array.isArray(v.tileOverrides))throw Error('Неверная карта');
  if(v.barnRevision!==undefined&&v.barnRevision!==1)throw Error('Неизвестная версия сарая');
- if(v.barnPlacementRevision!==undefined&&v.barnPlacementRevision!==1)throw Error('Неизвестная версия размещения сарая');
+ if(v.barnPlacementRevision!==undefined&&![1,2].includes(v.barnPlacementRevision))throw Error('Неизвестная версия размещения сарая');
  if(v.barnInteriorRevision!==undefined&&v.barnInteriorRevision!==1)throw Error('Неизвестная версия интерьера сарая');
- const oldBarn=v.barnRevision===undefined||v.barnPlacementRevision===undefined;
+ const oldBarn=v.barnRevision===undefined||v.barnPlacementRevision!==2;
  const clean=createState(),displaced=[];
  if(v.mapRevision!==undefined&&![2,3,4].includes(v.mapRevision))throw Error('Неизвестная версия карты');
  if(v.movementRevision!==undefined&&v.movementRevision!==1)throw Error('Неизвестная версия движения');
@@ -125,5 +126,6 @@ export function saveLocal(storage,state){try{
  if(raw&&!storage.getItem(BARN_BACKUP_KEY)){let previous=false;try{previous=JSON.parse(raw)?.barnRevision===undefined;}catch{}if(previous)storage.setItem(BARN_BACKUP_KEY,raw);}
  if(raw&&!storage.getItem(BARN_REMOVAL_BACKUP_KEY)){let previous=false;try{const prev=JSON.parse(raw);previous=prev?.activeLocation==='barn'&&prev.barnInteriorRevision!==1;}catch{}if(previous)storage.setItem(BARN_REMOVAL_BACKUP_KEY,raw);}
  if(raw&&!storage.getItem(BARN_PLACEMENT_BACKUP_KEY)){let previous=false;try{previous=JSON.parse(raw)?.barnPlacementRevision===undefined;}catch{}if(previous)storage.setItem(BARN_PLACEMENT_BACKUP_KEY,raw);}
+ if(raw&&!storage.getItem(BARN_EXPANSION_BACKUP_KEY)){let previous=false;try{previous=JSON.parse(raw)?.barnPlacementRevision!==2;}catch{}if(previous)storage.setItem(BARN_EXPANSION_BACKUP_KEY,raw);}
  storage.setItem(SAVE_KEY,serializeState(state));return true;
 }catch{return false;}}
