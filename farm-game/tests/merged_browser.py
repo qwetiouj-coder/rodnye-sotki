@@ -37,10 +37,14 @@ with sync_playwright() as p:
   assert page.evaluate('inventoryUI.rackId===null&&inventoryUI.pending===null&&inventoryUI.drag===null')
  open_rack(1)
  assert page.locator('#rackSlots button').count()==12 and page.locator('#activeSlots button').count()==6 and page.locator('#inventoryList button').count()==24
+ assert page.locator('#inventoryTitle').is_hidden() and page.locator('#rackDivider').is_visible()
+ assert page.locator('#rackHeaderCount').inner_text()=='0/12' and page.locator('#rackPlayerCapacity').inner_text()=='5/30'
+ assert page.evaluate("[...document.querySelectorAll('#inventoryDialog .slotHeading')].every(e=>getComputedStyle(e).display==='none')")
  for w,h in [(844,390),(568,320),(390,844),(320,568)]:
   page.set_viewport_size({'width':w,'height':h})
   page.evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
   assert page.evaluate("""()=>{const ids=['rackSlots','activeSlots','inventoryList'],r=ids.map(id=>document.getElementById(id).getBoundingClientRect());return r[0].bottom<=r[1].top&&r[1].bottom<=r[2].top&&r[2].bottom<=innerHeight&&r[0].top>=0&&ids.every(id=>[...document.getElementById(id).children].every(b=>{const a=b.getBoundingClientRect(),d=document.getElementById('inventoryDialog').getBoundingClientRect();return a.left>=d.left&&a.right<=d.right&&a.top>=d.top&&a.bottom<=d.bottom&&Math.abs(a.width-a.height)<1;}))&&ids.every(id=>getComputedStyle(document.getElementById(id)).gridTemplateColumns.split(' ').length===6)}"""),(w,h)
+  assert page.evaluate("""()=>{const a=document.getElementById('activeSlots'),b=document.getElementById('inventoryList'),c=document.getElementById('closeInventory'),d=document.getElementById('rackDivider'),r=c.getBoundingClientRect(),ar=a.getBoundingClientRect(),br=b.getBoundingClientRect(),dr=d.getBoundingClientRect(),gap=parseFloat(getComputedStyle(b).rowGap);return Math.abs(br.top-ar.bottom-gap)<1&&Math.abs(ar.left-br.left)<1&&Math.abs(r.width-r.height)<1&&getComputedStyle(c).borderRadius==='0px'&&dr.bottom<=ar.top&&document.getElementById('inventoryDialog').getBoundingClientRect().width>6*a.firstElementChild.getBoundingClientRect().width+50}"""),(w,h)
   page.screenshot(path=str(report/f'rack-{w}x{h}.png'))
  page.set_viewport_size({'width':844,'height':390})
  page.evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
@@ -50,6 +54,7 @@ with sync_playwright() as p:
  assert page.evaluate('inventoryUI.pending===4'),page.evaluate('({pending:inventoryUI.pending,rack:inventoryUI.rackId,slots:state.inventorySlots})')
  slot(30).tap()
  assert page.evaluate('inventoryUI.pending===null')
+ assert page.locator('#rackHeaderCount').inner_text()=='1/12' and page.locator('#rackPlayerCapacity').inner_text()=='4/30'
  assert page.evaluate("state.inventory.wheatSeed===0&&state.rackStorage.rack1[0]?.count===10"),page.evaluate('({pending:inventoryUI.pending,inventory:state.inventory,rack:state.rackStorage,errors:[]})')
  a,b=slot(3).bounding_box(),slot(31).bounding_box();x,y=a['x']+a['width']/2,a['y']+a['height']/2;u,v=b['x']+b['width']/2,b['y']+b['height']/2
  client=ctx.new_cdp_session(page);client.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
