@@ -57,11 +57,11 @@ with sync_playwright() as p:
         const a=pixels[0][i+3],b=pixels[1][i+3];
         if(a!==b||(a!==0&&a!==255))return false;
         if(pixels[0].slice(i,i+4).some((v,j)=>v!==pixels[1][i+j])){
-          if(Math.floor(i/4/192)>89)return false;
+          if(Math.floor(i/4/192)>82)return false;
           changed++;
         }
       }
-      if(!changed)return false;
+      if(changed!==3572)return false;
       const s=createState(),c=document.createElement('canvas');c.width=960;c.height=640;
       const g=c.getContext('2d'),draw=g.drawImage.bind(g),calls=[];
       g.drawImage=(im,...args)=>{if(images.includes(im))calls.push(im);return draw(im,...args);};
