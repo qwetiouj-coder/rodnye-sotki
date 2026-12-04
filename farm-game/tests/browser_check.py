@@ -16,7 +16,19 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 110
+    locked=json.loads(Path('art-lock.json').read_text())['assets']
+    expected=sorted(Path(name).stem for name in locked)
+    assert page.evaluate('Array.from(assets.images.keys()).sort()') == expected
+    assert page.evaluate("""() => {
+      for(const species of ['birch','spruce'])for(const season of ['spring','summer','autumn','winter']){
+        const img=assets.images.get('tree_growth_'+species+'_'+season);
+        if(!img||img.width!==320||img.height!==96)return false;
+      }
+      for(const [id,w,h] of [['tree_seed_planting',64,96],['icon_birch_catkin',32,32],['icon_spruce_cone',32,32]]){
+        const img=assets.images.get(id);if(!img||img.width!==w||img.height!==h)return false;
+      }
+      return true;
+    }""")
     assert page.evaluate("""() => {
       const s=createState();s.player={...BARN_ENTRANCE};
       const barn=LANDMARKS.find(l=>l.id==='barn');if(!barn||[barn.x,barn.y,barn.w,barn.h].join(',')!=='18,7,4,3')return false;
@@ -753,8 +765,11 @@ with sync_playwright() as p:
     page.screenshot(path=str(report/'tree-fall.png'))
     page.wait_for_function('player.actionTime===0 && player.falls.length===0')
     assert page.evaluate("state.energy===95 && !tileAt(state,9,12).object && [0,48,96].every(x=>window.axeFramesSeen.includes(x)) && window.fallAngles.some(a=>Math.abs(a)>1)")
-    stick_move('left',until='state.inventory.wood===3')
+    expected_seed=page.evaluate("state.drops.filter(d=>d.id==='birch_catkin').reduce((n,d)=>n+d.count,0)")
+    assert expected_seed in (0,1)
+    stick_move('left',until='state.inventory.wood===3 && state.drops.length===0')
     assert page.evaluate('state.drops.length===0 && player.lootPopups.some(n=>n.id==="wood"&&n.count===3)')
+    assert page.evaluate('state.inventory.birch_catkin')==expected_seed
     print('Tree durability: eight actual action touches, final reward and seasonal sprite fall rotation')
     print('ART-03B: actual action button touch, all three drawn axe phases, one reward passed')
     page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
