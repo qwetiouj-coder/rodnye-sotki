@@ -15,6 +15,9 @@ with sync_playwright() as p:
  page.wait_for_function("document.getElementById('actionLabel').textContent==='Войти'");page.locator('#actionButton').tap();page.wait_for_function("state.activeLocation==='home'")
  assert page.evaluate("[...document.querySelectorAll('#hotbar button')].every(b=>b.disabled)")
  page.locator('#inventoryToggle').tap();slot=lambda i:page.locator(f'#inventoryDialog [data-slot="{i}"]')
+ preview=page.locator('#slotPreview')
+ slot(0).tap();assert preview.is_visible() and preview.get_attribute('data-amount')=='1'
+ slot(0).tap();assert preview.is_hidden()
  a,b=slot(0).bounding_box(),slot(6).bounding_box();x,y=a['x']+a['width']/2,a['y']+a['height']/2;u,v=b['x']+b['width']/2,b['y']+b['height']/2
  client=ctx.new_cdp_session(page);client.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
  for i in range(1,7):client.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+(u-x)*i/6,'y':y+(v-y)*i/6}]})
@@ -52,9 +55,12 @@ with sync_playwright() as p:
  assert slot(4).get_attribute('data-item')=='wheatSeed'
  slot(4).tap()
  assert slot(4).get_attribute('aria-pressed')=='true'
+ assert preview.is_visible() and preview.get_attribute('data-source')=='4' and preview.get_attribute('data-amount')=='10'
+ assert page.evaluate("document.getElementById('slotPreview').getBoundingClientRect().width>document.querySelector('#activeSlots [data-slot=\"4\"]').getBoundingClientRect().width&&getComputedStyle(document.getElementById('slotPreview')).pointerEvents==='none'")
  assert page.evaluate('inventoryUI.pending===4'),page.evaluate('({pending:inventoryUI.pending,rack:inventoryUI.rackId,slots:state.inventorySlots})')
  slot(30).tap()
  assert page.evaluate('inventoryUI.pending===null')
+ assert preview.is_hidden()
  assert page.evaluate("state.rackStorage.rack1.filter(Boolean).length===1&&syncSlots(state).filter(Boolean).length===4")
  assert page.evaluate("state.inventory.wheatSeed===0&&state.rackStorage.rack1[0]?.count===10"),page.evaluate('({pending:inventoryUI.pending,inventory:state.inventory,rack:state.rackStorage,errors:[]})')
  a,b=slot(3).bounding_box(),slot(31).bounding_box();x,y=a['x']+a['width']/2,a['y']+a['height']/2;u,v=b['x']+b['width']/2,b['y']+b['height']/2
@@ -75,11 +81,14 @@ with sync_playwright() as p:
  slot(4).tap();slot(4).tap()
  assert page.evaluate('inventoryUI.pending===4&&inventoryUI.pendingAmount===5')
  assert slot(4).locator('.slotPickCount').inner_text()=='5'
+ assert preview.is_visible() and preview.locator('.previewAmount').inner_text()=='5/10'
  slot(30).tap()
  assert page.evaluate('state.inventory.wheatSeed===5&&state.rackStorage.rack1[0].count===5')
  a=slot(30).bounding_box();x,y=a['x']+a['width']/2,a['y']+a['height']/2
  client=ctx.new_cdp_session(page);client.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+ assert preview.is_visible() and preview.locator('.previewProgress').is_visible()
  page.wait_for_function('inventoryUI.pendingAmount===1',timeout=2900)
+ assert preview.locator('.previewAmount').inner_text()=='1/5'
  assert page.evaluate('state.rackStorage.rack1[0].count===5&&state.inventory.wheatSeed===5')
  client.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
  assert page.evaluate('inventoryUI.pendingAmount===1')
@@ -89,8 +98,9 @@ with sync_playwright() as p:
  a=slot(30).bounding_box();x,y=a['x']+a['width']/2,a['y']+a['height']/2
  client.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
  page.wait_for_function('inventoryUI.pendingAmount===4',timeout=4500)
+ assert preview.locator('.previewAmount').inner_text()=='4/4'
  client.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
- close_rack();assert page.evaluate('state.inventory.wheatSeed===6&&state.rackStorage.rack1[0].count===4&&inventoryUI.pendingAmount===null')
+ close_rack();assert preview.is_hidden();assert page.evaluate('state.inventory.wheatSeed===6&&state.rackStorage.rack1[0].count===4&&inventoryUI.pendingAmount===null')
  open_rack(1);slot(30).tap();slot(4).tap()
  assert page.evaluate('state.inventory.wheatSeed===10&&state.rackStorage.rack1.every(e=>e===null)')
  close_rack();assert not errors,errors
