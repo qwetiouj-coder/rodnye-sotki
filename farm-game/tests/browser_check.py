@@ -16,7 +16,18 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 105
+    assert page.evaluate('assets.images.size') == 107
+    assert page.evaluate("""() => {
+      const images=['barn_01','barn_winter_01'].map(k=>assets.images.get(k));
+      if(images.some(i=>!i||i.width!==192||i.height!==160))return false;
+      const s=createState(),c=document.createElement('canvas');c.width=960;c.height=640;
+      const g=c.getContext('2d'),draw=g.drawImage.bind(g),calls=[];
+      g.drawImage=(im,...args)=>{if(images.includes(im))calls.push(im);return draw(im,...args);};
+      for(const [day,index] of [[1,0],[29,0],[57,0],[85,1]]){s.day=day;calls.length=0;render(g,{x:18*64,y:9*64,w:960,h:640,zoom:1},s,false,assets,null);if(calls.length!==1||calls[0]!==images[index])return false;}
+      for(let y=7;y<=9;y++)for(let x=18;x<=22;x++)if(tileAt(s,x,y).landmark?.id!=='barn'||walkable(s,x,y))return false;
+      window.barnPreview=c.toDataURL();return true;
+    }""")
+    (report/'barn-preview.png').write_bytes(base64.b64decode(page.evaluate('window.barnPreview').split(',')[1]))
     assert page.evaluate("""() => {
       const tiles=Array.from({length:4},(_,i)=>assets.images.get('grass_winter_0'+(i+1)));
       if(tiles.some(im=>!im||im.width!==32||im.height!==32))return false;
