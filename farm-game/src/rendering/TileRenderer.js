@@ -6,6 +6,7 @@ import {CONFIG} from '../config/game.js';
 import {renderHomeRoom} from './HomeRenderer.js';
 import {LANDMARKS} from '../config/locations.js';
 import {tileAt} from '../systems/WorldSystem.js';
+import {dropPose} from '../systems/DropSystem.js';
 const TREE_DRAW_SCALE=3; // 64×96 source, 192×288 world; fixed anchor (32,86).
 const palettes={spring:'#8eaf58',summer:'#829f4b',autumn:'#858474',winter:'#a3adb5'};
 function rect(ctx,x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
@@ -42,7 +43,12 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
   ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.globalAlpha=f.time<=.72?1:Math.max(0,1-(f.time-.72)/.28);
   sprite(ctx,assets,`tree_${f.season}_0${f.variant}`,-32*TREE_DRAW_SCALE,-86*TREE_DRAW_SCALE,64*TREE_DRAW_SCALE,96*TREE_DRAW_SCALE);ctx.restore();
  }});}
- for(const d of state.drops||[]){if(d.x<x0-1||d.x>x1+1||d.y<y0-1||d.y>y1+1)continue;const px=d.x*t,py=d.y*t;depth.push({y:py+50,x:px,draw:()=>{ctx.save();ctx.fillStyle='#25201966';ctx.beginPath();ctx.ellipse(px+32,py+44,14,5,0,0,Math.PI*2);ctx.fill();ctx.restore();for(let i=0;i<Math.min(3,d.count);i++)sprite(ctx,assets,'icon_'+d.id,px+14+i*9,py+16+(i%2)*7,28,28);}});}
+ const lootNow=performance.now();
+ for(const d of state.drops||[]){if(d.x<x0-1||d.x>x1+1||d.y<y0-1||d.y>y1+1)continue;const px=d.x*t,py=d.y*t;depth.push({y:py+50,x:px,draw:()=>{
+  const poses=Array.from({length:Math.min(3,d.count)},(_,i)=>dropPose(d,i,lootNow)).sort((a,b)=>a.y-b.y);
+  ctx.save();ctx.fillStyle='#25201966';for(const p of poses){ctx.beginPath();ctx.ellipse(px+32+p.x,py+44+p.y,8,3,0,0,Math.PI*2);ctx.fill();}ctx.restore();
+  for(const p of poses)sprite(ctx,assets,'icon_'+d.id,Math.round(px+18+p.x),Math.round(py+16+p.y-p.lift),28,28);
+ }});}
  if(player)depth.push({y:player.y*t+40,x:player.x*t,draw:()=>drawPlayer(ctx,player,assets)});
  depth.sort((a,b)=>a.y-b.y||a.x-b.x);for(const q of depth)q.draw();
  if(player?.effects?.particles.length){ctx.save();for(const p of player.effects.particles){ctx.globalAlpha=Math.min(1,(1-p.age/p.life)*2);rect(ctx,Math.round(p.x/2)*2,Math.round(p.y/2)*2,p.size,p.size,p.color);}ctx.restore();}
