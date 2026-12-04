@@ -9,7 +9,7 @@ with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None,headless=True,args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,device_scale_factor=1)
     errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
-    page.set_content(html.replace('<head>','<head>'+shim));page.wait_for_function('assets.images.size===98')
+    page.set_content(html.replace('<head>','<head>'+shim));page.wait_for_function('assets.images.size===Object.keys(ART_DATA).length')
     page.evaluate('''()=>{state=createState();state.player={x:10,y:11};state.tileOverrides['9,11']={soil:'tilled',watered:false,crop:{type:'potato',growthDays:4,rotten:false}};player.reset(state);player.direction='left';selectTool(null);centerPlayer();commit();window.popupText=[];window.lootDraws=[];const text=ctx.fillText.bind(ctx),draw=ctx.drawImage.bind(ctx);ctx.fillText=(...a)=>{window.popupText.push(a);return text(...a)};ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('icon_potato'))window.lootDraws.push(a.slice(1));return draw(...a)};}''')
     assert page.locator('[data-tool=harvest]').count()==0
     page.wait_for_function("document.getElementById('actionLabel').textContent==='Собрать'")
