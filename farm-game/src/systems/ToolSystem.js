@@ -1,7 +1,7 @@
 import {plantCrop,harvestCrop} from './FarmingSystem.js';
 import {TOOL_RULES,SKILL_NAMES,MAX_SKILL_LEVEL} from '../config/tools.js';
 import {tileAt} from './WorldSystem.js';
-import {hasEnergy,spendEnergy} from './EnergySystem.js';
+import {hasEnergy,spendEnergy,energyCost} from './EnergySystem.js';
 import {dropResource} from './DropSystem.js';
 import {gainSkill} from './SkillSystem.js';
 export function applyTool(state,tool,x,y,checkOnly=false){
@@ -25,13 +25,13 @@ export function applyTool(state,tool,x,y,checkOnly=false){
  if(!patch)return fail('Действие недоступно.');
  const hits=r.hits?(q.hits||0)+1:1,complete=!r.hits||hits>=r.hits;
  const cost=r.hits?Math.floor(r.energy*hits/r.hits)-Math.floor(r.energy*(hits-1)/r.hits):r.energy;
- if(!hasEnergy(state,r.hits?Math.max(1,cost):cost))return fail('Не хватает энергии. Заверши день.');
+ if(!hasEnergy(state,r.hits?Math.max(1,cost):cost))return fail('Не хватает энергии. Отдохни в кровати.');
  if(checkOnly)return {ok:true,message:tool==='axe'?'Замах топором…':tool==='pickaxe'?'Замах киркой…':tool==='hoe'?'Замах мотыгой…':'Полив…'};
- const key=`${x},${y}`;spendEnergy(state,cost);if(tool==='wateringCan')state.wateringWater--;
- if(!complete){state.tileOverrides[key]={...state.tileOverrides[key],hits};return {ok:true,message:`${tool==='axe'?'Дерево':'Камень'} · ${hits}/${r.hits} ударов${cost?' · −'+cost+' ⚡':''}`,hits,remaining:r.hits-hits};}
+ const key=`${x},${y}`,actualCost=energyCost(state,cost);spendEnergy(state,cost);if(tool==='wateringCan')state.wateringWater--;
+ if(!complete){state.tileOverrides[key]={...state.tileOverrides[key],hits};return {ok:true,message:`${tool==='axe'?'Дерево':'Камень'} · ${hits}/${r.hits} ударов${actualCost?' · −'+actualCost+' ⚡':''}`,hits,remaining:r.hits-hits};}
  state.tileOverrides[key]={...state.tileOverrides[key],...patch};delete state.tileOverrides[key].hits;
  if(r.resource)dropResource(state,r.resource,r.amount,x,y);
  const xp=state.skills[r.skill].level>=MAX_SKILL_LEVEL?0:r.xp;
  const leveled=gainSkill(state,r.skill,xp);
- return {ok:true,message:`${message}${cost?' · −'+cost+' ⚡':''} ${xp?`· +${xp} XP`:``}${leveled?` · ${SKILL_NAMES[r.skill]}: ур. ${state.skills[r.skill].level}!`:''}`,destroyed:r.hits?q.object:null};
+ return {ok:true,message:`${message}${actualCost?' · −'+actualCost+' ⚡':''} ${xp?`· +${xp} XP`:``}${leveled?` · ${SKILL_NAMES[r.skill]}: ур. ${state.skills[r.skill].level}!`:''}`,destroyed:r.hits?q.object:null};
 }

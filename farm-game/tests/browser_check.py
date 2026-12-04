@@ -855,6 +855,10 @@ with sync_playwright() as p:
         assert dev.locator('#clock').inner_text()=='12:00'
         dev.locator('#devHour0').tap()
         assert dev.locator('#clock').inner_text()=='00:00'
+        dev.locator('#devFatigueOn').tap()
+        assert dev.evaluate('isFatigued(state)')
+        dev.locator('#devFatigueOff').tap()
+        assert dev.evaluate('!isFatigued(state)')
         dev.locator('#devWaterEmpty').tap()
         assert dev.evaluate('state.wateringWater===0')
         dev.locator('#devWaterHalf').tap()

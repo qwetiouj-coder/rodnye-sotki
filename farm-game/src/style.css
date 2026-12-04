@@ -174,3 +174,6 @@ dialog:not(#devDialog) .itemRow,dialog:not(#devDialog) .skillRow,dialog:not(#dev
 
 /* Compact water gauge; no changes to slot geometry or approved PNGs. */
 .inventorySlot .waterTrack,#game>footer #hotbar .waterTrack{position:absolute;left:4px;right:4px;bottom:3px;top:auto;width:auto;height:5px;clip-path:none;background:#23343e;border:1px solid #14242e;border-radius:2px;pointer-events:none;overflow:hidden;z-index:3;display:block}.inventorySlot .waterTrack[hidden],#game>footer #hotbar .waterTrack[hidden]{display:none}.inventorySlot .waterFill,#game>footer #hotbar .waterFill{position:static;display:block;height:100%;width:0;clip-path:none;overflow:visible;background:#78d5ff;pointer-events:none}.calendarPanel #clock{font-size:11px;line-height:1;font-variant-numeric:tabular-nums;color:#fff0ca;font-weight:700}
+
+/* Fatigue uses the existing energy icon space; no extra gauge or layout shift. */
+#fatigueIcon{display:inline-block;font-size:17px;font-weight:800;line-height:1;color:#ffbb69;text-shadow:0 1px #352418}#fatigueIcon[hidden],#normalEnergyIcon[hidden]{display:none}

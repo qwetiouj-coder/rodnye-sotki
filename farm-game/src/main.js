@@ -17,6 +17,7 @@ import {TOOL_RULES,SKILL_NAMES,MAX_SKILL_LEVEL} from './config/tools.js';
 import {loadLocal,saveLocal,serializeState,deserializeState} from './systems/SaveSystem.js';
 import {tileAt} from './systems/WorldSystem.js';
 import {locationAt,isLocationOpen} from './systems/LocationSystem.js';
+import {isFatigued} from './systems/EnergySystem.js';
 import {tickClock,clockLabel,daylight} from './systems/DaySystem.js';
 import {canRefillWater,refillWater} from './systems/WaterSystem.js';
 import {DAY_START_MS} from './config/time-water.js';
@@ -38,7 +39,7 @@ function showItemName(name){const el=$('status');el.textContent=name;el.hidden=!
 function resourcePopup(gained){if(gained)player.lootPopups.push({...gained,age:0});}
 const seasonNames={spring:'Весна',summer:'Лето',autumn:'Осень',winter:'Зима'};
 const itemNames=Object.fromEntries(Object.entries(SLOT_ITEMS).map(([id,m])=>[id,m[0]]));
-function updateClockHUD(){const label=clockLabel(state);if($('clock').textContent!==label)$('clock').textContent=label;const light=state.activeLocation==='farm'?daylight(state):1;const filter=light>=1?'none':`brightness(${(.53+.47*light).toFixed(3)}) saturate(${(.73+.27*light).toFixed(3)})`;if(canvas.style.filter!==filter)canvas.style.filter=filter;}
+function updateClockHUD(){const tired=isFatigued(state);if($('fatigueIcon').hidden===tired){$('fatigueIcon').hidden=!tired;$('normalEnergyIcon').hidden=tired;$('energyTrack').setAttribute('aria-label',tired?'Энергия — переутомление, расход ×3':'Энергия');}const label=clockLabel(state);if($('clock').textContent!==label)$('clock').textContent=label;const light=state.activeLocation==='farm'?daylight(state):1;const filter=light>=1?'none':`brightness(${(.53+.47*light).toFixed(3)}) saturate(${(.73+.27*light).toFixed(3)})`;if(canvas.style.filter!==filter)canvas.style.filter=filter;}
 function updateHUD(){
  updateClockHUD();
  $('energy').textContent=`${state.energy}/${state.maxEnergy}`;$('coins').textContent=state.coins;syncSlots(state);if(state.selectedTool&&!activeToolAvailable(state,state.selectedTool)){state.selectedTool=null;updateActionButton();}inventoryUI.render();
@@ -90,7 +91,7 @@ function performAction(){
   return;
  }
  if(tool){
-  const checked=applyTool(state,tool,s.x,s.y,true);if(!checked.ok){if(tool==='wateringCan'&&state.wateringWater===0)showItemName('Лейка пуста — набери воду в колодце');else status(checked.message);return;}
+  const checked=applyTool(state,tool,s.x,s.y,true);if(!checked.ok){if(tool==='wateringCan'&&state.wateringWater===0)showItemName('Лейка пуста — набери воду в колодце');else if(isFatigued(state)&&checked.message.includes('энергии'))showItemName('Переутомление — отдохни в кровати');else status(checked.message);return;}
   status(checked.message);
   player.animate(tool,()=>{const result=applyTool(state,tool,s.x,s.y);if(result.ok){player.effects.hit(tool,s.x,s.y,player.x,player.y,!result.destroyed);if(result.destroyed?.type==='tree')player.fallTree(s.x,s.y,result.destroyed.variant,calendarAt(state.day).season);state.selectedTile=tileAt(state,s.x,s.y);resourcePopup(result.gained);commit();}status(result.message);});return;
  }
@@ -140,7 +141,7 @@ function frame(now){
  const elapsed=Math.max(0,now-prevFrame),dt=Math.min(.05,elapsed/1000);prevFrame=now;
  if(statusUntil&&now>=statusUntil)status();
  const blocked=modalOpen()||document.hidden;
- if(!blocked&&!clockWasPaused){const changed=tickClock(state,elapsed);if(changed){commit();lastClockSave=now;}else if(now-lastClockSave>=5000){saveOK=saveLocal(storage,state);lastClockSave=now;}updateClockHUD();}clockWasPaused=blocked;
+ if(!blocked&&!clockWasPaused){const wasTired=isFatigued(state),changed=tickClock(state,elapsed);if(changed||wasTired!==isFatigued(state)){commit();lastClockSave=now;}else if(now-lastClockSave>=5000){saveOK=saveLocal(storage,state);lastClockSave=now;}updateClockHUD();}clockWasPaused=blocked;
  if(blocked){controls.clear();actionQueued=false;}
  const wasMoving=player.moving;player.stop();
  if(!blocked&&player.actionTime<=0){

@@ -22,7 +22,11 @@ with sync_playwright() as p:
     page.locator('[data-tool=axe]').tap();assert page.locator('#status').inner_text()=='Топор';page.wait_for_timeout(2400);assert page.locator('#status').is_visible();page.wait_for_function("document.getElementById('status').hidden",timeout=1500)
     page.locator('[data-tool=axe]').tap();assert page.locator('#status').is_hidden()
     page.evaluate("state.energy=72;state.hp=63;commit()");assert page.locator('#energy').inner_text()=='72/100' and page.locator('#hp').inner_text()=='63/100'
-    page.evaluate("state.energy=100;state.hp=100;commit()")
+    page.evaluate("state.energy=100;state.hp=100;state.awakeMs=DAY_MS;commit()")
+    assert page.locator('#fatigueIcon').is_visible() and page.locator('#normalEnergyIcon').is_hidden()
+    page.screenshot(path=str(report/'fatigue-hud.png'))
+    page.evaluate("state.awakeMs=0;commit()")
+    assert page.locator('#fatigueIcon').is_hidden() and page.locator('#normalEnergyIcon').is_visible()
     print('HUD: live twin values, transient messages hide automatically')
     for tool,kind,fixture in [('axe','tree','{object:{type:"tree",variant:1}}'),('pickaxe','rock','{object:{type:"rock",variant:1}}'),('hoe','soil','{}')]:
         page.evaluate(f'''()=>{{state=createState();state.player={{x:10,y:12}};state.tileOverrides['9,12']={fixture};player.reset(state);player.direction='left';selectTool(null);centerPlayer();commit();window.fxDraws=[];window.shakeDraws=[];}}''')
