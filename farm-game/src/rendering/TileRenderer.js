@@ -39,6 +39,7 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
  }
  // Large buildings must render even when their bottom-right tile is outside the viewport.
  for(const l of LANDMARKS.filter(l=>l.type==='house')){const bx=l.x*t,by=l.y*t,base=by+l.h*t-10;const winter=season==='winter',scale=winter?4:2,sw=winter?96:192,sh=winter?96:160,ax=sw/2,ay=winter?87:150;depth.push({y:base,x:bx,draw:()=>sprite(ctx,assets,`house_${season}`,bx+l.w*t/2-ax*scale,base-ay*scale,sw*scale,sh*scale)});}
+ for(const l of LANDMARKS.filter(l=>l.type==='barn')){const bx=l.x*t,by=l.y*t;depth.push({y:by+l.h*t,x:bx,draw:()=>sprite(ctx,assets,season==='winter'?'barn_winter_01':'barn_01',bx,by,l.w*t,l.h*t)});}
  for(const l of LANDMARKS.filter(l=>l.type==='well')){const bx=l.x*t,by=l.y*t,base=by+l.h*t-10;depth.push({y:base,x:bx,draw:()=>sprite(ctx,assets,season==='winter'?'well_winter_01':'well_01',bx-8,base-148,144,160)});}
  // Falling trees reuse the approved seasonal sprite, pivoting at the trunk.
  for(const f of player?.falls||[]){const px=f.x*t+32,py=f.y*t+38;depth.push({y:py,x:px,draw:()=>{

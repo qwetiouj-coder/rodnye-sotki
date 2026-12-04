@@ -143,13 +143,13 @@
       "status": "BASELINE_NOT_REVIEWED",
       "alphaPolicy": "legacy-report"
     },
-    "public/assets/icons/icon_wheat_seed.png": {
-      "gitBlob": "99985ad4eb98c3b7a92840ce60bb1a9e9edc439d",
+    "public/assets/icons/icon_wheat.png": {
+      "gitBlob": "47acf9f65e4cc7509abfaab956e6789915322da4",
       "status": "BASELINE_NOT_REVIEWED",
       "alphaPolicy": "legacy-report"
     },
-    "public/assets/icons/icon_wheat.png": {
-      "gitBlob": "47acf9f65e4cc7509abfaab956e6789915322da4",
+    "public/assets/icons/icon_wheat_seed.png": {
+      "gitBlob": "99985ad4eb98c3b7a92840ce60bb1a9e9edc439d",
       "status": "BASELINE_NOT_REVIEWED",
       "alphaPolicy": "legacy-report"
     },
@@ -157,6 +157,28 @@
       "gitBlob": "d5fa7c59722bf9f3e0694c7e00a379e3d2ee5e6e",
       "status": "BASELINE_NOT_REVIEWED",
       "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/barn_01.png": {
+      "gitBlob": "fd540a6d0dc4175a206d38fb6a13364917a76cab",
+      "status": "APPROVED_FOR_PREVIEW",
+      "sha256": "6ac76822b4ae9f58f690271fc6a7dc7792f30f9f5b332871d322f0cdb1a18d32",
+      "dimensions": [
+        128,
+        64
+      ],
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-04 — владелец выбрал обычный концепт и запросил импорт обоих сезонных вариантов 4×2 в PREVIEW; нативная адаптация ожидает ручной приёмки Android."
+    },
+    "public/assets/objects/barn_winter_01.png": {
+      "gitBlob": "b6ae99afd09d6a595de9cca42a0e3361f1ebd3ad",
+      "status": "APPROVED_FOR_PREVIEW",
+      "sha256": "52d706c5e457a5712c10569e6ef5df29243426cae167024b3bbd0723676810b0",
+      "dimensions": [
+        128,
+        64
+      ],
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-04 — владелец выбрал обычный концепт и запросил импорт обоих сезонных вариантов 4×2 в PREVIEW; нативная адаптация ожидает ручной приёмки Android."
     },
     "public/assets/objects/bed_01.png": {
       "gitBlob": "a6e9d46db5da872258894f7eddbc70fb3e046b1a",

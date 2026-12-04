@@ -56,7 +56,7 @@ jobs:
           if [ -f public/assets/tiles/wood_floor_01.png ]; then cp public/assets/tiles/wood_floor_01.png ../preview/; fi
           if [ -f public/assets/objects/stove_01.png ]; then cp public/assets/objects/stove_01.png ../preview/; fi
           if [ -f public/assets/objects/home_interior_atlas.png ]; then cp public/assets/objects/home_interior_atlas.png ../preview/; fi
-          cp public/assets/icons/*.png ../preview/
+          cp public/assets/icons/*.png public/assets/objects/barn_01.png public/assets/objects/barn_winter_01.png ../preview/
           cp public/assets/tiles/path_*_atlas.png public/assets/tiles/pond_*_atlas.png ../preview/
           git rev-parse HEAD > ../preview/source-commit.txt
           (cd ../preview && sha256sum *.html *.png > SHA256SUMS)

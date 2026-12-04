@@ -6,13 +6,14 @@ import {walkable,canOccupy} from '../src/systems/PlayerSystem.js';
 import {serializeState,deserializeState} from '../src/systems/SaveSystem.js';
 import {LANDMARKS} from '../src/config/locations.js';
 import {applyTool} from '../src/systems/ToolSystem.js';
-test('former barn footprint no longer has building collisions',()=>{
- const s=createState();assert.ok(!LANDMARKS.some(l=>l.id==='barn'));
- for(let y=7;y<=9;y++)for(let x=18;x<=22;x++){const q=tileAt(s,x,y);assert.equal(q.landmark,null);assert.notEqual(q.object?.type,'barn');}
+test('compact barn occupies exactly four by two cells; protected from tools',()=>{
+ const s=createState(),b=LANDMARKS.find(l=>l.id==='barn');assert.deepEqual([b.x,b.y,b.w,b.h],[18,7,4,2]);
+ for(let y=7;y<=8;y++)for(let x=18;x<=21;x++){assert.equal(tileAt(s,x,y).landmark?.id,'barn');assert.equal(walkable(s,x,y),false);assert.equal(applyTool(s,'hoe',x,y).ok,false);}
+ for(const [x,y] of [[17,7],[22,7],[18,6],[18,9]])assert.notEqual(tileAt(s,x,y).landmark?.id,'barn');
 });
 test('legacy save moves crops, dropped resources and farmer out of barn; no progress lost',()=>{
- const s=createState();delete s.barnRevision;
- const pos=[];for(let y=7;y<=9;y++)for(let x=18;x<=22;x++)if(!tileAt(s,x,y,false).object)pos.push({x,y});
+ const s=createState();delete s.barnPlacementRevision;
+ const pos=[];for(let y=7;y<=8;y++)for(let x=18;x<=21;x++)if(!tileAt(s,x,y,false).object)pos.push({x,y});
  assert.ok(pos.length>=2);const a=pos[0],b=pos[1];s.player=a;s.tileOverrides[a.x+','+a.y]={soil:'tilled',watered:true,crop:{type:'wheat',growthDays:2,rotten:false}};s.drops=[{...b,id:'wood',count:3}];s.coins=777;
- const n=deserializeState(serializeState(s));assert.equal(n.barnRevision,1);assert.equal(n.coins,777);assert.ok(canOccupy(n,n.player.x,n.player.y));assert.equal(n.drops[0].count,3);assert.ok(!tileAt(n,n.drops[0].x,n.drops[0].y).landmark);assert.ok(Object.values(n.tileOverrides).some(q=>q.crop?.growthDays===2&&q.watered));assert.deepEqual(deserializeState(serializeState(n)),n);
+ const n=deserializeState(serializeState(s));assert.equal(n.barnRevision,1);assert.equal(n.barnPlacementRevision,1);assert.equal(n.coins,777);assert.ok(canOccupy(n,n.player.x,n.player.y));assert.equal(n.drops[0].count,3);assert.ok(!tileAt(n,n.drops[0].x,n.drops[0].y).landmark);assert.ok(Object.values(n.tileOverrides).some(q=>q.crop?.growthDays===2&&q.watered));assert.deepEqual(deserializeState(serializeState(n)),n);
 });
