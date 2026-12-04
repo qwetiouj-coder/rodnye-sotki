@@ -42,8 +42,10 @@ with sync_playwright() as p:
  page.evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
  assert slot(4).get_attribute('data-item')=='wheatSeed'
  slot(4).tap()
+ assert slot(4).get_attribute('aria-pressed')=='true'
  assert page.evaluate('inventoryUI.pending===4'),page.evaluate('({pending:inventoryUI.pending,rack:inventoryUI.rackId,slots:state.inventorySlots})')
  slot(30).tap()
+ assert page.evaluate('inventoryUI.pending===null')
  assert page.evaluate("state.inventory.wheatSeed===0&&state.rackStorage.rack1[0]?.count===10"),page.evaluate('({pending:inventoryUI.pending,inventory:state.inventory,rack:state.rackStorage,errors:[]})')
  a,b=slot(3).bounding_box(),slot(31).bounding_box();x,y=a['x']+a['width']/2,a['y']+a['height']/2;u,v=b['x']+b['width']/2,b['y']+b['height']/2
  client=ctx.new_cdp_session(page);client.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
