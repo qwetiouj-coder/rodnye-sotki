@@ -186,17 +186,19 @@ dialog#sleepScreen{position:fixed;inset:0;width:100%;height:100%;max-width:none;
 
 #closeInventory{touch-action:none}
 
-/* Minimal rack overlay, per owner annotated screenshot. Keep the existing slot IDs and first six hotbar slots. */
-#rackHeaderCount[hidden],#rackDivider[hidden]{display:none}
-#inventoryDialog.rackMode{--rack-gap:4px;--rack-slot:min(56px,calc((100dvh - 106px)/7),calc((96vw - 64px - 5 * var(--rack-gap))/6));width:calc(6 * var(--rack-slot) + 5 * var(--rack-gap) + 64px);max-width:96vw;padding:5px 12px 8px;max-height:calc(100dvh - 8px)}
-#inventoryDialog.rackMode .dialogHead{height:32px;min-height:32px;margin:0 0 4px;justify-content:flex-end;gap:10px}
+/* Minimal rack overlay: two grids, divider and one square close button.
+   Landscape uses a side gutter for the close button, freeing an entire row of height. */
+#rackDivider[hidden]{display:none}
+#inventoryDialog.rackMode{--rack-gap:3px;--rack-slot:min(64px,calc((100dvh - 68px)/7),calc((96vw - 42px - 5 * var(--rack-gap))/6));width:calc(6 * var(--rack-slot) + 5 * var(--rack-gap) + 42px);max-width:96vw;padding:6px 12px 8px;max-height:calc(100dvh - 8px)}
+#inventoryDialog.rackMode .dialogHead{height:32px;min-height:32px;margin:0 0 3px;justify-content:flex-end;gap:0}
 #inventoryDialog.rackMode .dialogHead strong,#inventoryDialog.rackMode .slotHeading{display:none}
-#inventoryDialog.rackMode #rackHeaderCount{font-size:11px;color:#ead3ad;line-height:1;font-variant-numeric:tabular-nums}
 #inventoryDialog.rackMode #closeInventory{width:32px;height:32px;min-width:32px;min-height:32px;max-width:32px;max-height:32px;padding:0;display:grid;place-items:center;aspect-ratio:1;border-radius:0;font-size:19px;line-height:1}
 #inventoryDialog.rackMode #rackSection{padding:0;border:0}
-#inventoryDialog.rackMode #rackDivider{display:flex;align-items:center;gap:8px;height:13px;margin:3px 0;color:#ead3ad}
-#inventoryDialog.rackMode #rackDivider::before{content:'';flex:1;height:1px;background:#b99868}
-#inventoryDialog.rackMode #rackPlayerCapacity{font-size:11px;line-height:1;font-variant-numeric:tabular-nums}
+#inventoryDialog.rackMode #rackDivider{display:block;height:1px;margin:5px 0;background:#b99868}
 #inventoryDialog.rackMode .slotGrid{grid-template-columns:repeat(6,var(--rack-slot));grid-auto-rows:var(--rack-slot);gap:var(--rack-gap);justify-content:center;margin:0;padding:0}
 #inventoryDialog.rackMode #inventoryList{margin-top:var(--rack-gap)}
 #inventoryDialog.rackMode .slotGrid .inventorySlot{width:var(--rack-slot);height:var(--rack-slot);min-width:0;min-height:0;aspect-ratio:1}
+@media (orientation:landscape){
+ #inventoryDialog.rackMode{--rack-slot:min(64px,calc((100dvh - 54px)/7),calc((96vw - 84px - 5 * var(--rack-gap))/6));width:calc(6 * var(--rack-slot) + 5 * var(--rack-gap) + 84px);padding:8px 40px 10px}
+ #inventoryDialog.rackMode .dialogHead{position:absolute;top:6px;right:5px;width:32px;height:32px;margin:0}
+}
