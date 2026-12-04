@@ -58,7 +58,7 @@ export class PlayerSystem{
   return this.freeMoving;
  }
  stop(){this.freeMoving=false;}
- fallTree(x,y,variant,season){this.falls.push({x,y,variant,season,side:x>=this.x?1:-1,time:0});}
+ fallTree(x,y,variant,season,age){this.falls.push({x,y,variant,season,age,side:x>=this.x?1:-1,time:0});}
  // Legacy route API retained for existing model tests and route planning.
  step(direction){
   if(this.moving||this.actionTime>0||this.pending||!['up','down','left','right'].includes(direction))return false;

@@ -582,6 +582,127 @@
         64
       ],
       "alphaPolicy": "binary"
+    },
+    "public/assets/icons/icon_birch_catkin.png": {
+      "gitBlob": "e59bc2c06ebd0e500e79462d6d370ff499ad5e69",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "40ed908c2632ac95393b0c5331bcf1145196509739c9c090e1e7e733d4b214df",
+      "dimensions": [
+        32,
+        32
+      ],
+      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+    },
+    "public/assets/icons/icon_spruce_cone.png": {
+      "gitBlob": "cd04ba1f2a429dc772b7821e7e104f32083928b2",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "dd2ddc6cf23f56b354d342baecdf3ccebd645a0a77aa7ddb7f214859341c249d",
+      "dimensions": [
+        32,
+        32
+      ],
+      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+    },
+    "public/assets/objects/tree_seed_planting.png": {
+      "gitBlob": "410529557447823b2fe3565fe6933a31cd7d4e60",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "e978b5f5d3ccb951fa5a82f48ed6f0c7868f654017fc626484335125de425638",
+      "dimensions": [
+        64,
+        96
+      ],
+      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+    },
+    "public/assets/objects/tree_growth_spruce_winter.png": {
+      "gitBlob": "5534b38e5d5fc42a91c3bccbe154bc4d4ee3dceb",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "9ff6e615bef89752be78f84f30a1f8a992fab7dc0b6f22226910a3d6fce77bfc",
+      "dimensions": [
+        320,
+        96
+      ],
+      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+    },
+    "public/assets/objects/tree_growth_spruce_autumn.png": {
+      "gitBlob": "07beaa541a6e3a409a9c9cf38e0a21e8676a3b6f",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "d4b9ad5d32af5c19662963899d85f064f197cf675b9a1b500c0d6bf78d6f3fcc",
+      "dimensions": [
+        320,
+        96
+      ],
+      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+    },
+    "public/assets/objects/tree_growth_spruce_summer.png": {
+      "gitBlob": "9ce0f7281a16e8102a479bba8796c62e15c85608",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "22048c3bd39fec83ac79fc82de6205d74945d786c8d9ab0dad33c6c61d15f4a4",
+      "dimensions": [
+        320,
+        96
+      ],
+      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+    },
+    "public/assets/objects/tree_growth_spruce_spring.png": {
+      "gitBlob": "60fcfefa7bf6554e388d528b0983f274fb8a93b0",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "c8a19ae3ed9fbf139a3e713d1c66aacc2c9d19f9fa23537b6a3c5afaba2a3442",
+      "dimensions": [
+        320,
+        96
+      ],
+      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+    },
+    "public/assets/objects/tree_growth_birch_winter.png": {
+      "gitBlob": "6864ea214deebf65740682fa769a1485ccf5c4f6",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "b4da393e15cc9056f39f87e6add8a0b4ab91e430f90b67aaee40c617e79b9204",
+      "dimensions": [
+        320,
+        96
+      ],
+      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+    },
+    "public/assets/objects/tree_growth_birch_autumn.png": {
+      "gitBlob": "84b18039c30eacdd4674fd421bca72f6f553e5b7",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "b1136e8c78af8f5b33b7ca32e9122d7ce5fe543a02ce1b1dc1378a8b40f9d8d0",
+      "dimensions": [
+        320,
+        96
+      ],
+      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+    },
+    "public/assets/objects/tree_growth_birch_summer.png": {
+      "gitBlob": "2c9ef630687b52d26d6d002c20cd0d92b3f039ca",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "0685bcadff994121d33bea6dada3139e22cefeecdac4a421c93e0344cd7ee900",
+      "dimensions": [
+        320,
+        96
+      ],
+      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+    },
+    "public/assets/objects/tree_growth_birch_spring.png": {
+      "gitBlob": "f06feff81216a6bc69a261e39e5cdefae40cb03b",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "36b2660c5249f91879746e31ad5f6b216530913a2387e3568dba6d4977e0ea60",
+      "dimensions": [
+        320,
+        96
+      ],
+      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
     }
   }
 }

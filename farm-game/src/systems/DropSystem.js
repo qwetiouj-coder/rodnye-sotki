@@ -1,5 +1,5 @@
 import {addItem} from './InventorySystem.js';
-export const DROP_ITEMS=Object.freeze(['wood','stone','potato']);
+export const DROP_ITEMS=Object.freeze(['wood','stone','potato','birch_catkin','spruce_cone']);
 // Visual-only launch time; saved and reloaded loot is already settled.
 const dropLaunches=new WeakMap();
 export const DROP_FLIGHT_MS=560;

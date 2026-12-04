@@ -1,4 +1,6 @@
 import {DAY_MS,WATER_CAPACITY} from '../config/time-water.js';
+import {treeHits,TREE_DAYS} from './TreeSystem.js';
+import {farmPathAt} from '../config/paths.js';
 import {DROP_ITEMS} from './DropSystem.js';
 import {validateRackStorage} from './StorageSystem.js';
 import {syncSlots} from './InventoryLayout.js';
@@ -34,7 +36,8 @@ export function deserializeState(raw){
  if(v.awakeMs!==undefined){if(!Number.isFinite(v.awakeMs)||v.awakeMs<0||v.awakeMs>DAY_MS)throw Error('Неверное время бодрствования');s.awakeMs=v.awakeMs;}
  if(v.wateringWater!==undefined){if(!integer(v.wateringWater,0,WATER_CAPACITY))throw Error('Неверный запас воды');s.wateringWater=v.wateringWater;}
  if(v.hp!==undefined||v.maxHp!==undefined){if(v.maxHp!==100||!integer(v.hp,0,100))throw Error('Неверное здоровье');s.hp=v.hp;}
- for(const k of Object.keys(s.inventory)){if(v.version===3&&!Object.hasOwn(v.inventory||{},k)&&['potatoSeed','wheat','potato'].includes(k))continue;if(!integer(v.inventory?.[k],0,100000000))throw Error('Неверный инвентарь');s.inventory[k]=v.inventory[k];}
+ if(v.treeRevision!==undefined&&v.treeRevision!==1)throw Error('Неизвестная версия роста деревьев');
+ for(const k of Object.keys(s.inventory)){if(v.treeRevision===undefined&&!Object.hasOwn(v.inventory||{},k)&&['birch_catkin','spruce_cone'].includes(k))continue;if(v.version===3&&!Object.hasOwn(v.inventory||{},k)&&['potatoSeed','wheat','potato'].includes(k))continue;if(!integer(v.inventory?.[k],0,100000000))throw Error('Неверный инвентарь');s.inventory[k]=v.inventory[k];}
  for(const k of Object.keys(s.skills)){const a=v.skills?.[k];if(!a||!integer(a.level,1,MAX_SKILL_LEVEL)||!integer(a.xp,0,a.level===MAX_SKILL_LEVEL?0:skillThreshold(a.level)-1))throw Error('Неверный навык');s.skills[k]={level:a.level,xp:a.xp};}
  if(!v.tileOverrides||typeof v.tileOverrides!=='object'||Array.isArray(v.tileOverrides))throw Error('Неверная карта');
  if(v.barnRevision!==undefined&&v.barnRevision!==1)throw Error('Неизвестная версия сарая');
@@ -55,8 +58,8 @@ export function deserializeState(raw){
   const q=south||tileAt(clean,x,y,v.version>=5&&!buildingFootprint,!newPond,!newFence);
   if(!q?.open||q.landmark||q.pond||q.object?.type==='fence'||key!==`${ox},${oy}`)throw Error('Недоступный тайл');
   const out={};
-  if('object' in p){if(p.object!==null||!['tree','rock'].includes(q.object?.type))throw Error('Неверный объект');out.object=null;}
-  if('hits' in p){const max=q.object?.type==='tree'?TOOL_RULES.axe.hits:q.object?.type==='rock'?TOOL_RULES.pickaxe.hits:0;if('object' in p||'soil' in p||!integer(p.hits,1,max-1))throw Error('Неверные повреждения');out.hits=p.hits;}
+  if('object' in p){if(p.object===null){if(!['tree','rock'].includes(q.object?.type))throw Error('Неверный объект');out.object=null;}else{const o=p.object;if(v.treeRevision!==1||!o||o.type!=='tree'||![1,2].includes(o.variant)||!integer(o.age,0,TREE_DAYS)||q.terrain!=='grass'||farmPathAt(x,y)||buildingFootprint||newPond||newFence||south||'soil' in p||'crop' in p)throw Error('Неверное посаженное дерево');out.object={type:'tree',variant:o.variant,age:o.age};}}
+  if('hits' in p){const obj='object' in out?out.object:q.object;const max=obj?.type==='tree'?treeHits(obj):obj?.type==='rock'?TOOL_RULES.pickaxe.hits:0;if('soil' in p||!integer(p.hits,1,max-1))throw Error('Неверные повреждения');out.hits=p.hits;}
   if('soil' in p){if(p.soil!=='tilled'||(q.object&&out.object!==null))throw Error('Неверная почва');out.soil='tilled';out.decoration=null;}
   if('watered' in p){if(typeof p.watered!=='boolean'||out.soil!=='tilled')throw Error('Неверный полив');out.watered=p.watered;}
   if('crop' in p&&v.version>=4){const c=p.crop;if(out.soil!=='tilled')throw Error('Неверная грядка');if(c===null)out.crop=null;else {if(!c||!Object.hasOwn(CROPS,c.type)||!integer(c.growthDays,0,CROPS[c.type].days)||typeof c.rotten!=='boolean')throw Error('Неверное растение');out.crop={type:c.type,growthDays:c.growthDays,rotten:c.rotten};if(c.ripeDays!==undefined){if(!integer(c.ripeDays,0,RIPE_GRACE_DAYS)||(c.ripeDays>0&&c.growthDays!==CROPS[c.type].days)||(!c.rotten&&c.ripeDays>=RIPE_GRACE_DAYS))throw Error('Неверный срок урожая');out.crop.ripeDays=c.ripeDays;}}}if(buildingFootprint||newPond||newFence||south){if(out.soil==='tilled'){delete out.object;displaced.push({x,y,out});}}else s.tileOverrides[`${x},${y}`]=out;
@@ -139,5 +142,6 @@ export function saveLocal(storage,state){try{
  if(raw&&!storage.getItem(SAVE_KEY+':before-fatigue')){let previous=false;try{previous=JSON.parse(raw).awakeMs===undefined;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-fatigue',raw);}
  if(raw&&!storage.getItem(SAVE_KEY+':before-barn-racks')){let previous=false;try{previous=JSON.parse(raw).barnInteriorRevision===1;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-barn-racks',raw);}
  if(raw&&!storage.getItem(SAVE_KEY+':before-rack-storage')){let previous=false;try{previous=JSON.parse(raw).rackStorage===undefined;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-rack-storage',raw);}
+ if(raw&&!storage.getItem(SAVE_KEY+':before-tree-growth')){let previous=false;try{previous=JSON.parse(raw).treeRevision===undefined;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-tree-growth',raw);}
  storage.setItem(SAVE_KEY,serializeState(state));return true;
 }catch{return false;}}

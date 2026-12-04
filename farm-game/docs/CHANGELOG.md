@@ -284,3 +284,6 @@ CI dev.72 #120 (47417673155) остановился с TargetClosedError в merg
 
 ## F1 v0.5.8-dev.74 — вода из пруда
 Выбранная лейка в активном инвентаре, соседняя клетка воды (~) по направлению взгляда с берега или мостков: действие «Набрать» мгновенно пополняет до 12 поливов, без энергии, XP и изменения коллизий. Нельзя набрать из зарослей, берега, мостков как цели, без выбранной лейки или при хранении инструмента. Пока все четыре сезона, отдельное замерзание/прорубь не реализованы. Колодец работает по прежним правилам; сохранение воды и полоска без изменений. Добавлены unit и реальный touch-тест с берега и мостков. dev.73 CI #121 успешен; dev.74 CI/Pages ещё не подтверждены. STABLE неизменна.
+
+## 0.5.8-dev.75 — Tree growth candidate
+- Seeds: 25% mature tree drop, one seed matching species. Shared planting sprite, 5 subsequent stages over 28 non-winter days. Stage thresholds 0/5/10/15/21/28, wood 0/0/1/1/2/3, hits 1/1/2/4/6/8. Daily self-seeding 0.1% per eligible grass tile, maximum 2, none in winter. No paths, buildings, pond, gardens, loose loot or player tile. Existing tree variants unchanged; newly planted birch uses variant 01. New seeds in inventory/racks; existing saves migrated with backup. PREVIEW only.

@@ -7,12 +7,14 @@ import {renderHomeRoom} from './HomeRenderer.js';
 import {renderBarnRoom} from './BarnRenderer.js';
 import {LANDMARKS} from '../config/locations.js';
 import {tileAt} from '../systems/WorldSystem.js';
+import {treeArt,treeHits} from '../systems/TreeSystem.js';
 import {dropPose} from '../systems/DropSystem.js';
 import {drawFarmPath} from '../config/paths.js';
 import {winterGroundVariant} from '../config/winter-ground.js';
 const TREE_DRAW_SCALE=3; // 64×96 source, 192×288 world; fixed anchor (32,86).
 const palettes={spring:'#8eaf58',summer:'#829f4b',autumn:'#858474',winter:'#a3adb5'};
 function rect(ctx,x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
+function treeSprite(ctx,assets,o,season,x,y){const a=treeArt(o,season),img=assets.images?.get(a.id);if(a.frame!==undefined&&img){ctx.drawImage(img,a.frame*64,0,64,96,x,y,64*TREE_DRAW_SCALE,96*TREE_DRAW_SCALE);}else if(a.frame===undefined)sprite(ctx,assets,a.id,x,y,64*TREE_DRAW_SCALE,96*TREE_DRAW_SCALE);}
 function sprite(ctx,assets,id,x,y,w,h,fallback){if(!assets.draw(ctx,id,x,y,w,h)&&fallback)rect(ctx,x,y,w,h,fallback);}
 export function render(ctx,camera,state,grid,assets,player){if(state.activeLocation==='barn')return renderBarnRoom(ctx,camera,state,grid,assets,player);if(state.activeLocation==='home')return renderHomeRoom(ctx,camera,state,grid,assets,player);const {w,h,zoom}=camera,t=CONFIG.tile,left=camera.x-w/2/zoom,top=camera.y-h/2/zoom;const x0=Math.floor(left/t),y0=Math.floor(top/t),x1=Math.ceil((left+w/zoom)/t),y1=Math.ceil((top+h/zoom)/t),season=calendarAt(state.day).season;
  rect(ctx,0,0,w,h,'#35463a');ctx.save();ctx.imageSmoothingEnabled=false;
@@ -25,14 +27,14 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
   if(q.pond){const img=assets.images?.get(season==='summer'?'pond_atlas_01':'pond_'+season+'_atlas')||assets.images?.get('pond_atlas_01');if(img)ctx.drawImage(img,q.pond.col*32,q.pond.row*32,32,32,px,py,t,t);}
   const pathDrawn=drawFarmPath(ctx,assets,season,q,px,py,t);
   if(q.soil==='tilled')drawSoilTile(ctx,assets,state,q,px,py,t);
-  if(q.decoration&&!pathDrawn&&q.soil!=='tilled')sprite(ctx,assets,`decor_${season}_0${q.decoration}`,px,py,t,t);
+  if(q.decoration&&!q.object&&!pathDrawn&&q.soil!=='tilled')sprite(ctx,assets,`decor_${season}_0${q.decoration}`,px,py,t,t);
   if(grid){ctx.strokeStyle='#31432e55';ctx.lineWidth=1/zoom;ctx.strokeRect(px,py,t,t);}
   if(q.crop){const c=q.crop,d=CROPS[c.type],frame=cropFrame(c,q.watered);depth.push({y:py+52,x:px,draw:()=>{const img=assets.images?.get(`${c.type}_growth_6x32`);if(img)ctx.drawImage(img,frame*32,0,32,32,px,py,t,t);if(!c.rotten&&c.growthDays>=d.days){rect(ctx,px+50,py+5,9,9,'#614a36');rect(ctx,px+52,py+7,5,5,'#ffdb75');}}});}
   const o=q.object;if(!o)continue;
   if(o.type==='tree')depth.push({y:py+38,x:px,draw:()=>{
-   const angle=player?.effects?.shakeAngle(x,y)||0,id=`tree_${season}_0${o.variant}`;
-   if(!angle){sprite(ctx,assets,id,px+32-32*TREE_DRAW_SCALE,py+38-86*TREE_DRAW_SCALE,64*TREE_DRAW_SCALE,96*TREE_DRAW_SCALE);return;}
-   ctx.save();ctx.translate(px+32,py+38);ctx.rotate(angle);sprite(ctx,assets,id,-32*TREE_DRAW_SCALE,-86*TREE_DRAW_SCALE,64*TREE_DRAW_SCALE,96*TREE_DRAW_SCALE);ctx.restore();
+   const angle=player?.effects?.shakeAngle(x,y)||0;
+   if(!angle){treeSprite(ctx,assets,o,season,px+32-32*TREE_DRAW_SCALE,py+38-86*TREE_DRAW_SCALE);return;}
+   ctx.save();ctx.translate(px+32,py+38);ctx.rotate(angle);treeSprite(ctx,assets,o,season,-32*TREE_DRAW_SCALE,-86*TREE_DRAW_SCALE);ctx.restore();
   }});
   else if(o.type==='rock')depth.push({y:py+52,x:px,draw:()=>{const size=o.variant===1?88:t; sprite(ctx,assets,`rock_0${o.variant}`,px+(t-size)/2,py+54-size*27/32,size,size);}});
   else if(o.type==='fence')depth.push({y:py+52,x:px,draw:()=>{const img=assets.images?.get('fence_atlas_01');if(img)ctx.drawImage(img,(o.sprite%3)*40,Math.floor(o.sprite/3)*40,40,40,px-8,py-20,80,80);}});
@@ -46,7 +48,7 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
  for(const f of player?.falls||[]){const px=f.x*t+32,py=f.y*t+38;depth.push({y:py,x:px,draw:()=>{
   const progress=Math.min(1,f.time/.72),angle=f.side*Math.PI/2*progress*progress;
   ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.globalAlpha=f.time<=.72?1:Math.max(0,1-(f.time-.72)/.28);
-  sprite(ctx,assets,`tree_${f.season}_0${f.variant}`,-32*TREE_DRAW_SCALE,-86*TREE_DRAW_SCALE,64*TREE_DRAW_SCALE,96*TREE_DRAW_SCALE);ctx.restore();
+  treeSprite(ctx,assets,f,f.season,-32*TREE_DRAW_SCALE,-86*TREE_DRAW_SCALE);ctx.restore();
  }});}
  const lootNow=performance.now();
  for(const d of state.drops||[]){if(d.x<x0-1||d.x>x1+1||d.y<y0-1||d.y>y1+1)continue;const px=d.x*t,py=d.y*t;depth.push({y:py+50,x:px,draw:()=>{
@@ -57,6 +59,6 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
  if(player)depth.push({y:player.y*t+40,x:player.x*t,draw:()=>drawPlayer(ctx,player,assets)});
  depth.sort((a,b)=>a.y-b.y||a.x-b.x);for(const q of depth)q.draw();
  if(player?.effects?.particles.length){ctx.save();for(const p of player.effects.particles){ctx.globalAlpha=Math.min(1,(1-p.age/p.life)*2);rect(ctx,Math.round(p.x/2)*2,Math.round(p.y/2)*2,p.size,p.size,p.color);}ctx.restore();}
- const s=state.selectedTile;if(s){if(s.object&&s.hits){const max=s.object.type==='tree'?8:4;rect(ctx,s.x*t+12,s.y*t+5,40,5,'#433c32');rect(ctx,s.x*t+12,s.y*t+5,40*(max-s.hits)/max,5,'#e8d991');}ctx.strokeStyle=s.open?'#fff0ad':'#ffb0a0';ctx.lineWidth=2/zoom;const x=s.x*t+3,y=s.y*t+3,r=t-6,n=12;ctx.beginPath();for(const [a,b,dx,dy] of [[x,y,1,1],[x+r,y,-1,1],[x,y+r,1,-1],[x+r,y+r,-1,-1]]){ctx.moveTo(a+dx*n,b);ctx.lineTo(a,b);ctx.lineTo(a,b+dy*n);}ctx.stroke();}
+ const s=state.selectedTile;if(s){if(s.object&&s.hits){const max=s.object.type==='tree'?treeHits(s.object):4;rect(ctx,s.x*t+12,s.y*t+5,40,5,'#433c32');rect(ctx,s.x*t+12,s.y*t+5,40*(max-s.hits)/max,5,'#e8d991');}ctx.strokeStyle=s.open?'#fff0ad':'#ffb0a0';ctx.lineWidth=2/zoom;const x=s.x*t+3,y=s.y*t+3,r=t-6,n=12;ctx.beginPath();for(const [a,b,dx,dy] of [[x,y,1,1],[x+r,y,-1,1],[x,y+r,1,-1],[x+r,y+r,-1,-1]]){ctx.moveTo(a+dx*n,b);ctx.lineTo(a,b);ctx.lineTo(a,b+dy*n);}ctx.stroke();}
  if(player?.lootPopups?.length){ctx.save();ctx.font='bold 16px system-ui';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#352519';ctx.fillStyle='#fff0c4';for(const [i,n] of player.lootPopups.entries()){const x=player.x*t+32,y=player.y*t-55-n.age*18-i*22;ctx.globalAlpha=Math.min(1,(1.8-n.age)*3);sprite(ctx,assets,'icon_'+n.id,x-24,y-12,24,24);ctx.strokeText('+'+n.count,x+3,y);ctx.fillText('+'+n.count,x+3,y);}ctx.restore();}
  ctx.restore();return tiles.length;}
