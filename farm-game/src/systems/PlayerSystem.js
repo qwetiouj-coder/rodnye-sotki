@@ -2,7 +2,8 @@ import {tileAt} from './WorldSystem.js';
 import {CONFIG} from '../config/game.js';
 import {ImpactEffects} from './ImpactEffects.js';
 import {homeTileAt} from './HomeSystem.js';
-export function activeTileAt(state,x,y){return state.activeLocation==='home'?homeTileAt(x,y):tileAt(state,x,y);}
+import {barnTileAt} from './BarnSystem.js';
+export function activeTileAt(state,x,y){return state.activeLocation==='home'?homeTileAt(x,y):state.activeLocation==='barn'?barnTileAt(x,y):tileAt(state,x,y);}
 export function walkable(state,x,y){const q=activeTileAt(state,x,y);return !!q?.open&&!q.object;}
 const STEP_DIRECTIONS=Object.freeze({up:[0,-1],down:[0,1],left:[-1,0],right:[1,0],upLeft:[-1,-1],upRight:[1,-1],downLeft:[-1,1],downRight:[1,1]});
 export const PLAYER_RADIUS=.18;

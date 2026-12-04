@@ -4,6 +4,7 @@ import {CROPS,cropFrame} from '../config/crops.js';
 import {calendarAt} from '../systems/CalendarSystem.js';
 import {CONFIG} from '../config/game.js';
 import {renderHomeRoom} from './HomeRenderer.js';
+import {renderBarnRoom} from './BarnRenderer.js';
 import {LANDMARKS} from '../config/locations.js';
 import {tileAt} from '../systems/WorldSystem.js';
 import {dropPose} from '../systems/DropSystem.js';
@@ -13,7 +14,7 @@ const TREE_DRAW_SCALE=3; // 64×96 source, 192×288 world; fixed anchor (32,86).
 const palettes={spring:'#8eaf58',summer:'#829f4b',autumn:'#858474',winter:'#a3adb5'};
 function rect(ctx,x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
 function sprite(ctx,assets,id,x,y,w,h,fallback){if(!assets.draw(ctx,id,x,y,w,h)&&fallback)rect(ctx,x,y,w,h,fallback);}
-export function render(ctx,camera,state,grid,assets,player){if(state.activeLocation==='home')return renderHomeRoom(ctx,camera,state,grid,assets,player);const {w,h,zoom}=camera,t=CONFIG.tile,left=camera.x-w/2/zoom,top=camera.y-h/2/zoom;const x0=Math.floor(left/t),y0=Math.floor(top/t),x1=Math.ceil((left+w/zoom)/t),y1=Math.ceil((top+h/zoom)/t),season=calendarAt(state.day).season;
+export function render(ctx,camera,state,grid,assets,player){if(state.activeLocation==='barn')return renderBarnRoom(ctx,camera,state,grid,assets,player);if(state.activeLocation==='home')return renderHomeRoom(ctx,camera,state,grid,assets,player);const {w,h,zoom}=camera,t=CONFIG.tile,left=camera.x-w/2/zoom,top=camera.y-h/2/zoom;const x0=Math.floor(left/t),y0=Math.floor(top/t),x1=Math.ceil((left+w/zoom)/t),y1=Math.ceil((top+h/zoom)/t),season=calendarAt(state.day).season;
  rect(ctx,0,0,w,h,'#35463a');ctx.save();ctx.imageSmoothingEnabled=false;
  // Align camera transform to physical pixels to avoid seams at noninteger zoom.
  const transform=ctx.getTransform();ctx.translate(Math.round(-left*zoom*transform.a)/transform.a,Math.round(-top*zoom*transform.d)/transform.d);ctx.scale(zoom,zoom);

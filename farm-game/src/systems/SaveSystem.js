@@ -64,7 +64,12 @@ export function deserializeState(raw){
   if(!q?.open||q.object||q.landmark||q.pond)throw Error('Неверная позиция ресурса');s.drops.push({id:d.id,count:d.count,x,y});}
  }
  if(v.homeRevision!==undefined&&![1,2,3,4].includes(v.homeRevision))throw Error('Неизвестная версия дома');
- if(v.activeLocation!==undefined&&!['farm','home'].includes(v.activeLocation))throw Error('Неизвестная локация');
+ if(v.activeLocation!==undefined&&!['farm','home','barn'].includes(v.activeLocation))throw Error('Неизвестная локация');
+ if(v.activeLocation==='barn'){
+  if(v.version!==5||v.mapRevision!==4||v.barnRevision!==1||!v.player)throw Error('Неверное сохранение сарая');
+  s.activeLocation='barn';if(!canOccupy(s,v.player.x,v.player.y))throw Error('Фермер вне сарая или внутри мебели');
+  s.player={x:v.player.x,y:v.player.y};return s;
+ }
  if(v.activeLocation==='home'){
   if(v.version!==5||v.mapRevision!==4||![1,2,3,4].includes(v.homeRevision)||!v.player)throw Error('Неверное сохранение дома');
   s.activeLocation='home';const p=v.player;

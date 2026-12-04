@@ -1,6 +1,7 @@
 import {SLOT_ITEMS,ACTIVE_SLOTS,syncSlots,moveSlot,activeToolAvailable} from './systems/InventoryLayout.js';
 import {InventoryUI,itemIcon,renderItemIcon,installStaticIcons} from './ui/InventoryUI.js';
 import {canSleep,sleepAtHome,enterHome,exitHome,homeAction} from './systems/HomeSystem.js';
+import {barnAction,enterBarn,exitBarn} from './systems/BarnSystem.js';
 import {PlayerSystem,facingTile,activeTileAt} from './systems/PlayerSystem.js';
 import {ControlSystem} from './systems/ControlSystem.js';
 import {CROPS,SELL_PRICES} from './config/crops.js';
@@ -46,13 +47,13 @@ function commit(){saveOK=saveLocal(storage,state);updateHUD();}
 const actionLabels={axe:'Рубить',pickaxe:'Добыть',hoe:'Вспахать',wateringCan:'Полить',harvest:'Собрать','seed:wheat':'Посадить','seed:potato':'Посадить','seed:potatoProduce':'Посадить'};
 let lastActionKey=null;
 function updateActionButton(){
- const tool=state.selectedTool,action=homeAction(state,player.aim||player.direction),inside=state.activeLocation==='home';
- const special=action==='enter'?['↗','Войти']:action==='exit'?['↙','Выйти']:action==='sleep'?['☾','Спать']:inside?['✦','Действие']:null;
+ const tool=state.selectedTool,action=barnAction(state,player.aim||player.direction)||homeAction(state,player.aim||player.direction),inside=state.activeLocation!=='farm';
+ const special=(action==='enter'||action==='enterBarn')?['↗','Войти']:(action==='exit'||action==='exitBarn')?['↙','Выйти']:action==='sleep'?['☾','Спать']:inside?['✦','Действие']:null;
  const label=special?.[1]||actionLabels[tool]||(!tool&&facingTile(state,player.aim||player.direction)?.crop?'Собрать':'Действие'),id=special?null:Object.keys(SLOT_ITEMS).find(k=>SLOT_ITEMS[k][2]===tool),key=label+'|'+id;
  if(key!==lastActionKey){lastActionKey=key;if(id)renderItemIcon($('actionIcon'),id);else $('actionIcon').textContent=special?.[0]||'✦';$('actionLabel').textContent=label;$('actionButton').setAttribute('aria-label',label);}
 }
 function selectTool(tool){
- if(state.activeLocation==='home')tool=null;
+ if(state.activeLocation!=='farm')tool=null;
  if(player.actionTime>0)player.cancel();
  actionQueued=false;state.selectedTool=tool&&activeToolAvailable(state,tool)?tool:null;
  inventoryUI.render();updateActionButton();
@@ -62,7 +63,9 @@ const modalOpen=()=>!!document.querySelector('dialog[open]');
 function queueAction(){if(!modalOpen()&&!document.hidden&&player.actionTime<=0)actionQueued=true;}
 function performAction(){
  if(player.actionTime>0||modalOpen())return;
- const direction=player.aim||player.direction,home=homeAction(state,direction);
+ const direction=player.aim||player.direction,home=homeAction(state,direction),barn=barnAction(state,direction);
+ if(barn){const entered=barn==='enterBarn',changed=entered?enterBarn(state,direction):exitBarn(state,direction);if(changed){controls.clear();player.reset(state);player.direction=entered?'up':'down';selectTool(null);centerPlayer();commit();status();}return;}
+ if(state.activeLocation==='barn'){status();return;}
  if(home==='enter'||home==='exit'){
   const changed=home==='enter'?enterHome(state,direction):exitHome(state,direction);
   if(changed){controls.clear();player.reset(state);player.direction=home==='enter'?'up':'down';selectTool(null);centerPlayer();commit();status();}
@@ -92,7 +95,7 @@ function performAction(){
 const controls=new ControlSystem($('moveStick'),$('stickKnob'),$('actionButton'),queueAction,modalOpen);
 // Map input is intentionally disabled: the camera follows the farmer only.
 function selectActiveSlot(i){
- if(state.activeLocation==='home')return;
+ if(state.activeLocation!=='farm')return;
  const id=syncSlots(state)[i],tool=SLOT_ITEMS[id]?.[2];
  if(!tool){selectTool(null);showItemName(id?SLOT_ITEMS[id][0]:'');return;}
  if(state.selectedTool===tool){selectTool(null);status();return;}
@@ -151,7 +154,7 @@ function frame(now){
  if(!blocked&&player.actionTime<=0&&player.moving){const gained=collectDrops(state);if(gained.length){for(const item of gained)resourcePopup(item);commit();}}
 
  if(positionDirty&&((wasMoving&&!player.moving)||now-lastPositionSave>=1000)){commit();positionDirty=false;lastPositionSave=now;}
- centerPlayer();if(player.actionTime<=0)state.selectedTile=state.activeLocation==='home'?null:facingTile(state,player.aim||player.direction);updateActionButton();
+ centerPlayer();if(player.actionTime<=0)state.selectedTile=state.activeLocation!=='farm'?null:facingTile(state,player.aim||player.direction);updateActionButton();
  const count=render(ctx,camera,state,grid,assets,player);frames++;if(now-last>=500){fps=Math.round(frames*1000/(now-last));frames=0;last=now;if(debug){const s=state.selectedTile;$('debug').textContent=`FPS ${fps} | Z ${camera.zoom.toFixed(2)} | X ${Math.floor(camera.x/64)} Y ${Math.floor(camera.y/64)} | Тайлов ${count} | Выбор ${s?`${s.x},${s.y}`:'—'}`;}}
  requestAnimationFrame(frame);
 }requestAnimationFrame(frame);

@@ -16,7 +16,20 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 107
+    assert page.evaluate('assets.images.size') == 110
+    assert page.evaluate("""() => {
+      const s=createState();s.player={...BARN_ENTRANCE};
+      if(!enterBarn(s,'up')||s.activeLocation!=='barn')return false;
+      const c=document.createElement('canvas');c.width=640;c.height=640;const g=c.getContext('2d'),draw=g.drawImage.bind(g),calls=[];
+      const shelf=assets.images.get('barn_shelf_01');
+      g.drawImage=(im,...args)=>{if(im===shelf)calls.push(args);return draw(im,...args);};
+      render(g,{x:160,y:64,w:640,h:640,zoom:1},s,false,assets,null);
+      if(calls.length!==4||!calls.every(a=>a.length===4&&a[2]===128&&a[3]===128))return false;
+      if(!walkable(s,2,0)||walkable(s,0,0)||walkable(s,4,3))return false;
+      window.barnInteriorPreview=c.toDataURL();const restored=deserializeState(serializeState(s));
+      return restored.activeLocation==='barn'&&exitBarn(restored,'down')&&restored.player.x===20&&restored.player.y===10;
+    }""")
+    (report/'barn-interior-preview.png').write_bytes(base64.b64decode(page.evaluate('window.barnInteriorPreview').split(',')[1]))
     assert page.evaluate("""() => {
       const images=['barn_01','barn_winter_01'].map(k=>assets.images.get(k));
       if(images.some(i=>!i||i.width!==192||i.height!==160))return false;

@@ -13,3 +13,8 @@ export const HOME_BED=Object.freeze({x:0,y:0,w:1,h:2,sprite:"bed_01"});
 export const HOME_SLEEP_SPOT=Object.freeze({x:1,y:1});
 
 export const HOME_STOVE=Object.freeze({x:3,y:0,w:2,h:1,sprite:"stove_01"});
+
+export const BARN_ENTRANCE=Object.freeze({x:20,y:10});
+export const BARN_ROOM=Object.freeze({id:'barn',name:'Сарай',w:5,h:4,focus:[2.5,1],minX:0,minY:0,maxX:5,maxY:4});
+export const BARN_INSIDE_DOOR=Object.freeze({x:2,y:3});
+export const BARN_SHELVES=Object.freeze([{x:0,y:0},{x:0,y:3},{x:3,y:0},{x:3,y:3}].map(p=>Object.freeze({...p,w:2,h:1,sprite:'barn_shelf_01'})));

@@ -6,7 +6,7 @@ import {dropResource} from './DropSystem.js';
 import {gainSkill} from './SkillSystem.js';
 export function applyTool(state,tool,x,y,checkOnly=false){
  const fail=message=>({ok:false,message});
- if(state.activeLocation==='home')return fail('В доме инструменты не используются.');
+ if(state.activeLocation!=='farm')return fail('В доме инструменты не используются.');
  if(typeof tool!=='string')return fail('Выбери инструмент.');
  const q=tileAt(state,x,y);
  if(!q||!q.open)return fail('Территория закрыта или вне карты.');
