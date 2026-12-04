@@ -22,7 +22,7 @@ with sync_playwright() as p:
  client=ctx.new_cdp_session(page);client.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
  for i in range(1,7):client.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+(u-x)*i/6,'y':y+(v-y)*i/6}]})
  client.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});assert slot(6).get_attribute('data-item')=='axe'
- report=Path(os.environ.get('BROWSER_REPORT','browser-report'));report.mkdir(parents=True,exist_ok=True);page.screenshot(path=str(report/'home-inventory.png'));page.locator('#closeInventory').tap();raw=page.evaluate('testStorage.get(SAVE_KEY)');page.close();page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)));load(raw)
+ report=Path(os.environ.get('BROWSER_REPORT','browser-report'));report.mkdir(parents=True,exist_ok=True);page.screenshot(path=str(report/'home-inventory.png'));page.locator('#closeInventory').tap();raw=page.evaluate('testStorage.get(SAVE_KEY)');page.close();page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)));load(raw);preview=page.locator('#slotPreview')
  assert page.evaluate("state.activeLocation==='home' && state.inventorySlots[6]==='axe' && state.inventory.wheatSeed===10")
  page.evaluate("player.direction='down';player.aim='down';updateActionButton()");page.wait_for_function("document.getElementById('actionLabel').textContent==='Выйти'");page.locator('#actionButton').tap();page.wait_for_function("state.activeLocation==='farm'")
  assert page.evaluate("state.inventorySlots[6]==='axe' && state.day===1 && state.energy===100 && [...document.querySelectorAll('#hotbar button')].every(b=>!b.disabled)");assert not errors,errors
@@ -73,7 +73,7 @@ with sync_playwright() as p:
  close_rack()
  open_rack(5);assert page.locator('#rackCapacity').inner_text()=='0/12'
  close_rack()
- raw=page.evaluate('testStorage.get(SAVE_KEY)');page.close();page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)));load(raw)
+ raw=page.evaluate('testStorage.get(SAVE_KEY)');page.close();page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)));load(raw);preview=page.locator('#slotPreview')
  open_rack(1);assert page.locator('#rackCapacity').inner_text()=='2/12'
  slot(30).tap();slot(4).tap();slot(31).tap();slot(3).tap()
  assert page.evaluate("state.inventory.wheatSeed===10&&state.rackStorage.rack1.every(e=>e===null)&&syncSlots(state)[3]==='wateringCan'")
