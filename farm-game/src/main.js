@@ -78,6 +78,7 @@ function performAction(){
   if(s.landmark.id==='home')status('Вход в дом — у крыльца справа.');
   else if(s.landmark.id==='shipping')openShipping();
   else if(s.landmark.id==='well')status('Колодец.');
+  else if(s.landmark.id==='barn')status('Сарай.');
   return;
  }
  if(tool){
