@@ -582,6 +582,61 @@
         64
       ],
       "alphaPolicy": "binary"
+    },
+    "public/assets/icons/icon_birch_catkin.png": {
+      "gitBlob": "e59bc2c06ebd0e500e79462d6d370ff499ad5e69",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/icons/icon_spruce_cone.png": {
+      "gitBlob": "cd04ba1f2a429dc772b7821e7e104f32083928b2",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_seed_planting.png": {
+      "gitBlob": "410529557447823b2fe3565fe6933a31cd7d4e60",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_growth_spruce_winter.png": {
+      "gitBlob": "5534b38e5d5fc42a91c3bccbe154bc4d4ee3dceb",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_growth_spruce_autumn.png": {
+      "gitBlob": "07beaa541a6e3a409a9c9cf38e0a21e8676a3b6f",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_growth_spruce_summer.png": {
+      "gitBlob": "9ce0f7281a16e8102a479bba8796c62e15c85608",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_growth_spruce_spring.png": {
+      "gitBlob": "60fcfefa7bf6554e388d528b0983f274fb8a93b0",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_growth_birch_winter.png": {
+      "gitBlob": "6864ea214deebf65740682fa769a1485ccf5c4f6",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_growth_birch_autumn.png": {
+      "gitBlob": "84b18039c30eacdd4674fd421bca72f6f553e5b7",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_growth_birch_summer.png": {
+      "gitBlob": "2c9ef630687b52d26d6d002c20cd0d92b3f039ca",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/tree_growth_birch_spring.png": {
+      "gitBlob": "f06feff81216a6bc69a261e39e5cdefae40cb03b",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report"
     }
   }
 }

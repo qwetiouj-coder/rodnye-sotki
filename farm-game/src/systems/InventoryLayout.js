@@ -3,7 +3,7 @@ export const ACTIVE_SLOTS=6;
 export const BACKPACK_SLOTS=24;
 export const SLOT_COUNT=ACTIVE_SLOTS+BACKPACK_SLOTS;
 export const DEFAULT_ACTIVE=['axe','pickaxe','hoe','wateringCan','wheatSeed',null];
-export const SLOT_ITEMS=Object.freeze({axe:['Топор','iron_axe','axe'],pickaxe:['Кирка','iron_pickaxe','pickaxe'],hoe:['Мотыга','iron_hoe','hoe'],wateringCan:['Лейка','watering_can','wateringCan'],wheatSeed:['Семена пшеницы','wheat_seed','seed:wheat'],potatoSeed:['Семенной картофель','potato','seed:potato'],wheat:['Пшеница','wheat'],potato:['Картофель','potato','seed:potatoProduce'],wood:['Древесина','wood'],stone:['Камень','stone'],coal:['Уголь',null]});
+export const SLOT_ITEMS=Object.freeze({axe:['Топор','iron_axe','axe'],pickaxe:['Кирка','iron_pickaxe','pickaxe'],hoe:['Мотыга','iron_hoe','hoe'],wateringCan:['Лейка','watering_can','wateringCan'],wheatSeed:['Семена пшеницы','wheat_seed','seed:wheat'],potatoSeed:['Семенной картофель','potato','seed:potato'],wheat:['Пшеница','wheat'],potato:['Картофель','potato','seed:potatoProduce'],wood:['Древесина','wood'],stone:['Камень','stone'],coal:['Уголь',null],birch_catkin:['Берёзовая серёжка','birch_catkin','seed:birch_catkin'],spruce_cone:['Еловая шишка','spruce_cone','seed:spruce_cone']});
 export function slotCount(state,id){return Object.hasOwn(state.inventory,id)?state.inventory[id]:null;}
 export function toolStored(state,id){return Object.values(state.rackStorage||{}).some(r=>r.some(e=>e?.id===id));}
 export function syncSlots(state){

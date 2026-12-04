@@ -1,9 +1,10 @@
+import {advanceTrees} from './TreeSystem.js';
 import {restPlayer} from './EnergySystem.js';
 import {advanceCrops} from './FarmingSystem.js';
 import {settleShipping} from './ShippingSystem.js';
 import {DAY_MS,DAY_START_MS,SLEEP_MS} from '../config/time-water.js';
 import {calendarAt} from './CalendarSystem.js';
-export function advanceCalendarDay(state){const result=advanceCrops(state,state.day+1);const payout=settleShipping(state);state.day++;return {...result,payout,day:state.day};}
+export function advanceCalendarDay(state){const result=advanceCrops(state,state.day+1);const trees=advanceTrees(state,state.day+1);const payout=settleShipping(state);state.day++;return {...result,...trees,payout,day:state.day};}
 // Explicit legacy/DEV advance: next morning, with rest. Midnight never restores energy.
 export function finishDay(state){const report=advanceCalendarDay(state);state.dayClockMs=DAY_START_MS;restPlayer(state);return report;}
 export function sleepSevenHours(state){state.dayClockMs+=SLEEP_MS;let report={grown:0,ripe:0,rotten:0,payout:0,day:state.day};if(state.dayClockMs>=DAY_MS){state.dayClockMs-=DAY_MS;report=advanceCalendarDay(state);}restPlayer(state);return report;}
