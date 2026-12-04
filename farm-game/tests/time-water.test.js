@@ -15,3 +15,17 @@ test('clock and water round trip; legacy defaults and invalid values',()=>{const
 test('20-minute legacy clock converts without shifting the calendar or displayed time',()=>{const s=createState();s.day=28;s.wateringWater=7;const raw=JSON.parse(serializeState(s));delete raw.clockDayMs;raw.dayClockMs=1150000;const next=deserializeState(JSON.stringify(raw));assert.equal(next.day,28);assert.equal(next.wateringWater,7);assert.equal(next.dayClockMs,805000);assert.equal(next.clockDayMs,DAY_MS);assert.equal(clockLabel(next),'23:00');assert.equal(deserializeState(serializeState(next)).dayClockMs,805000);});
 
 test('seven-hour sleep works at any time and crosses midnight only when due',()=>{for(const [hour,wake,days] of [[0,'07:00',0],[6,'13:00',0],[15,'22:00',0],[17,'00:00',1],[23,'06:00',1]]){const s=createState();s.day=28;s.dayClockMs=DAY_MS*hour/24;s.energy=20;s.awakeMs=DAY_MS;s.shipping.items.wood=1;const report=sleepSevenHours(s);assert.equal(clockLabel(s),wake);assert.equal(s.day,28+days);assert.equal(report.payout,2*days);assert.equal(s.energy,100);assert.equal(s.awakeMs,0);assert.equal(s.coins,100+2*days);}});
+
+ test('pond refills from bank or pier facing water, all seasons, no energy or XP cost',()=>{
+ const s=createState();s.selectedTool='wateringCan';s.energy=17;s.awakeMs=DAY_MS;const xp=JSON.stringify(s.skills);
+ for(const day of [1,29,57,85])for(const [x,y,direction] of [[11,16,'down'],[13,19,'right'],[13,19,'down']]){
+  s.day=day;s.player={x,y};s.wateringWater=0;assert.ok(refillWater(s,direction));assert.equal(s.wateringWater,WATER_CAPACITY);assert.equal(s.energy,17);assert.equal(JSON.stringify(s.skills),xp);assert.equal(deserializeState(serializeState(s)).wateringWater,12);
+ }
+ s.player={x:10,y:16};s.wateringWater=2;assert.equal(refillWater(s,'down'),false); // blocked shoreline vegetation
+ s.player={x:13,y:16};assert.equal(refillWater(s,'down'),false); // pier, not water
+ s.player={x:11,y:16};assert.equal(refillWater(s,'left'),false); // bank
+ s.selectedTool=null;assert.equal(refillWater(s,'down'),false);
+ s.selectedTool='axe';assert.equal(refillWater(s,'down'),false);
+ s.selectedTool='wateringCan';s.rackStorage.rack1[0]={id:'wateringCan',count:1};assert.equal(refillWater(s,'down'),false);
+ s.rackStorage.rack1[0]=null;s.inventorySlots[3]=null;s.inventorySlots[6]='wateringCan';assert.equal(refillWater(s,'down'),false);assert.equal(s.wateringWater,2);
+ });

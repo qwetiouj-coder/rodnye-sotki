@@ -85,7 +85,7 @@ function performAction(){
  state.selectedTile=s;
  if(!s||!s.open){status('За пределами карты');return;}
  if(s.object?.type==='fence'){status('Деревянный забор.');return;}
- if(s.pond){status(s.object?'В воду и заросли нельзя зайти.':s.terrain==='pier'?'Пирс.':'Берег пруда.');return;}
+ if(s.pond){if(refillWater(state,direction)){commit();showItemName('Лейка наполнена');}else status(s.object?'В воду и заросли нельзя зайти.':s.terrain==='pier'?'Пирс.':'Берег пруда.');return;}
  if(s.landmark){
   if(s.landmark.id==='home')status('Вход в дом — у крыльца справа.');
   else if(s.landmark.id==='shipping')openShipping();
@@ -94,7 +94,7 @@ function performAction(){
   return;
  }
  if(tool){
-  const checked=applyTool(state,tool,s.x,s.y,true);if(!checked.ok){if(tool==='wateringCan'&&state.wateringWater===0)showItemName('Лейка пуста — набери воду в колодце');else if(isFatigued(state)&&checked.message.includes('энергии'))showItemName('Переутомление — отдохни в кровати');else status(checked.message);return;}
+  const checked=applyTool(state,tool,s.x,s.y,true);if(!checked.ok){if(tool==='wateringCan'&&state.wateringWater===0)showItemName('Лейка пуста — набери воду в колодце или пруду');else if(isFatigued(state)&&checked.message.includes('энергии'))showItemName('Переутомление — отдохни в кровати');else status(checked.message);return;}
   status(checked.message);
   player.animate(tool,()=>{const result=applyTool(state,tool,s.x,s.y);if(result.ok){player.effects.hit(tool,s.x,s.y,player.x,player.y,!result.destroyed);if(result.destroyed?.type==='tree')player.fallTree(s.x,s.y,result.destroyed.variant,calendarAt(state.day).season);state.selectedTile=tileAt(state,s.x,s.y);resourcePopup(result.gained);commit();}status(result.message);});return;
  }

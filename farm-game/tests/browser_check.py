@@ -697,8 +697,23 @@ with sync_playwright() as p:
     stick_move('right',350)
     assert page.evaluate("Math.round(state.player.x)===13&&Math.round(state.player.y)===19&&canOccupy(state,player.x,player.y)")
     assert page.locator('#status').is_hidden()
+    # Actual touch refill while facing open water from the pier.
+    page.evaluate("state.wateringWater=0;commit()")
+    assert page.locator('#actionLabel').inner_text()!='Набрать'
+    page.locator('#hotbar [data-tool=wateringCan]').tap()
+    page.wait_for_function("document.getElementById('actionLabel').textContent==='Набрать'")
+    page.locator('#actionButton').tap()
+    page.wait_for_function("state.wateringWater===12 && !actionQueued")
+    assert page.locator('#hotbar [data-tool=wateringCan] .waterTrack').get_attribute('aria-valuenow')=='12'
+    assert page.evaluate("state.energy===100 && deserializeState(testStorage.get(SAVE_KEY)).wateringWater===12")
+    # Shore access: standing on a bank, facing water rather than vegetation or dock.
+    page.evaluate("state.player={x:11,y:16};player.reset(state);player.direction='down';player.aim='down';state.wateringWater=3;centerPlayer();commit();updateActionButton()")
+    page.wait_for_function("document.getElementById('actionLabel').textContent==='Набрать'")
+    page.locator('#actionButton').tap()
+    page.wait_for_function("state.wateringWater===12 && !actionQueued")
+    assert page.evaluate("state.energy===100&&canOccupy(state,player.x,player.y)")
     page.evaluate("state=createState();player.reset(state);selectTool(null);centerPlayer();commit()")
-    print('ART-06A: exact atlas crops, collision, pier joystick walking and water blocking passed')
+    print('ART-06A: exact atlas crops, collision, pier joystick walking, water blocking and actual touch refill from pier and bank passed')
     # Tap well without opening the house or shipping dialog.
     reach_tile(9,9)
     assert page.locator('#status').is_hidden()
