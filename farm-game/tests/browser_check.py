@@ -22,14 +22,30 @@ with sync_playwright() as p:
       if(!enterBarn(s,'up')||s.activeLocation!=='barn')return false;
       const c=document.createElement('canvas');c.width=640;c.height=640;const g=c.getContext('2d'),draw=g.drawImage.bind(g),calls=[];
       const shelf=assets.images.get('barn_shelf_01');
+      const floor=assets.images.get('barn_floor_01'),atlas=assets.images.get('barn_interior_atlas');
+      if(!shelf||shelf.width!==64||shelf.height!==64||!floor||floor.width!==96||floor.height!==96||!atlas||atlas.width!==192||atlas.height!==96)return false;
+      const native=document.createElement('canvas');native.width=96;native.height=96;
+      const ng=native.getContext('2d');ng.drawImage(floor,0,0);
+      const rgba=ng.getImageData(0,0,96,96).data;
+      for(let y=0;y<96;y++)for(let x=0;x<96;x++)if(rgba[(y*96+x)*4+3]!==255)return false;
+      for(let i=0;i<96;i++)for(let j=0;j<4;j++)if(rgba[(i*96)*4+j]!==rgba[(i*96+95)*4+j]||rgba[i*4+j]!==rgba[(95*96+i)*4+j])return false;
+      const layers=getBarnRoomLayers(floor,atlas);
+      if(layers!==getBarnRoomLayers(floor,atlas)||layers.back.width!==178||layers.back.height!==201)return false;
+      const bg=layers.back.getContext('2d').getImageData(9,0,160,192).data;
+      for(let i=3;i<bg.length;i+=4)if(bg[i]!==255)return false;
       g.drawImage=(im,...args)=>{if(im===shelf)calls.push(args);return draw(im,...args);};
       render(g,{x:160,y:64,w:640,h:640,zoom:1},s,false,assets,null);
       if(calls.length!==4||!calls.every(a=>a.length===4&&a[2]===128&&a[3]===128))return false;
       if(!walkable(s,2,0)||walkable(s,0,0)||walkable(s,4,3))return false;
-      window.barnInteriorPreview=c.toDataURL();const restored=deserializeState(serializeState(s));
+      window.barnInteriorPreview=c.toDataURL();
+      calls.length=0;render(g,{x:160,y:64,w:640,h:640,zoom:1.10},s,false,assets,null);
+      if(calls.length!==4)return false;
+      window.barnInteriorFractionalPreview=c.toDataURL();
+      const restored=deserializeState(serializeState(s));
       return restored.activeLocation==='barn'&&exitBarn(restored,'down')&&restored.player.x===20&&restored.player.y===10;
     }""")
     (report/'barn-interior-preview.png').write_bytes(base64.b64decode(page.evaluate('window.barnInteriorPreview').split(',')[1]))
+    (report/'barn-interior-fractional-preview.png').write_bytes(base64.b64decode(page.evaluate('window.barnInteriorFractionalPreview').split(',')[1]))
     assert page.evaluate("""() => {
       const images=['barn_01','barn_winter_01'].map(k=>assets.images.get(k));
       if(images.some(i=>!i||i.width!==192||i.height!==160))return false;
