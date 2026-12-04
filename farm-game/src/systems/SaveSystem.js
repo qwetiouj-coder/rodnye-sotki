@@ -2,7 +2,7 @@ import {DAY_MS,WATER_CAPACITY} from '../config/time-water.js';
 import {DROP_ITEMS} from './DropSystem.js';
 import {syncSlots} from './InventoryLayout.js';
 import {CONFIG} from '../config/game.js';
-import {HOME_DOOR,WELL_ACCESS,HOME_ROOM,HOME_SLEEP_SPOT,HOME_INSIDE_DOOR,BARN_ENTRANCE,BARN_SHELVES} from '../config/locations.js';
+import {HOME_DOOR,WELL_ACCESS,HOME_ROOM,HOME_SLEEP_SPOT,HOME_INSIDE_DOOR,BARN_ENTRANCE,BARN_SHELVES,BARN_INSIDE_DOOR} from '../config/locations.js';
 import {CROPS,SELL_PRICES,RIPE_GRACE_DAYS} from '../config/crops.js';
 import {createState} from '../core/GameState.js';
 import {pondCell} from '../config/pond.js';
@@ -38,7 +38,7 @@ export function deserializeState(raw){
  if(!v.tileOverrides||typeof v.tileOverrides!=='object'||Array.isArray(v.tileOverrides))throw Error('Неверная карта');
  if(v.barnRevision!==undefined&&v.barnRevision!==1)throw Error('Неизвестная версия сарая');
  if(v.barnPlacementRevision!==undefined&&![1,2].includes(v.barnPlacementRevision))throw Error('Неизвестная версия размещения сарая');
- if(v.barnInteriorRevision!==undefined&&v.barnInteriorRevision!==1)throw Error('Неизвестная версия интерьера сарая');
+ if(v.barnInteriorRevision!==undefined&&![1,2].includes(v.barnInteriorRevision))throw Error('Неизвестная версия интерьера сарая');
  const oldBarn=v.barnRevision===undefined||v.barnPlacementRevision!==2;
  const clean=createState(),displaced=[];
  if(v.mapRevision!==undefined&&![2,3,4].includes(v.mapRevision))throw Error('Неизвестная версия карты');
@@ -78,7 +78,8 @@ export function deserializeState(raw){
  if(v.activeLocation==='barn'){
   if(v.version!==5||v.mapRevision!==4||v.barnRevision!==1||!v.player)throw Error('Неверное сохранение сарая');
   const p=v.player;
-  if(v.barnInteriorRevision===1){s.activeLocation='barn';if(!canOccupy(s,p.x,p.y))throw Error('Фермер вне сарая');s.player={x:p.x,y:p.y};return s;}
+  if(v.barnInteriorRevision===2){s.activeLocation='barn';if(!canOccupy(s,p.x,p.y))throw Error('Фермер вне сарая');s.player={x:p.x,y:p.y};return s;}
+  if(v.barnInteriorRevision===1){const r=PLAYER_RADIUS,e=1e-8;if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<-.5+r-e||p.y<-.5+r-e||p.x>3.5-r+e||p.y>1.5-r+e)throw Error('Фермер вне прежнего сарая');s.activeLocation='barn';s.player={...BARN_INSIDE_DOOR};return s;}
   // Validate older 5x4 room and shelves without depending on the new room geometry.
   const r=PLAYER_RADIUS,e=1e-8;
   if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<-.5+r-e||p.y<-.5+r-e||p.x>4.5-r+e||p.y>3.5-r+e)throw Error('Фермер вне прежнего сарая');
@@ -135,5 +136,6 @@ export function saveLocal(storage,state){try{
  if(raw&&!storage.getItem(SAVE_KEY+':before-time-water')){let previous=false;try{const old=JSON.parse(raw);previous=old.dayClockMs===undefined||old.wateringWater===undefined;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-time-water',raw);}
  if(raw&&!storage.getItem(SAVE_KEY+':before-14-minute-day')){let previous=false;try{const old=JSON.parse(raw);previous=old.dayClockMs!==undefined&&old.clockDayMs!==DAY_MS;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-14-minute-day',raw);}
  if(raw&&!storage.getItem(SAVE_KEY+':before-fatigue')){let previous=false;try{previous=JSON.parse(raw).awakeMs===undefined;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-fatigue',raw);}
+ if(raw&&!storage.getItem(SAVE_KEY+':before-barn-racks')){let previous=false;try{previous=JSON.parse(raw).barnInteriorRevision===1;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-barn-racks',raw);}
  storage.setItem(SAVE_KEY,serializeState(state));return true;
 }catch{return false;}}

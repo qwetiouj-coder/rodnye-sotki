@@ -1,8 +1,9 @@
-import {BARN_ENTRANCE,BARN_ROOM,BARN_INSIDE_DOOR} from '../config/locations.js';
+import {BARN_ENTRANCE,BARN_ROOM,BARN_INSIDE_DOOR,BARN_RACKS} from '../config/locations.js';
 import {tileAt} from './WorldSystem.js';
 export function barnTileAt(x,y){
  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=BARN_ROOM.w||y>=BARN_ROOM.h)return null;
- return {x,y,location:'barn',open:true,terrain:'woodFloor',soil:'none',watered:false,crop:null,object:null,landmark:null,pond:null};
+ const rack=BARN_RACKS.find(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h);
+ return {x,y,location:'barn',open:true,terrain:'woodFloor',soil:'none',watered:false,crop:null,object:rack?{type:'shelf',id:rack.id}:null,landmark:null,pond:null};
 }
 function atBarnSpot(state,p){return Math.round(state.player.x)===p.x&&Math.round(state.player.y)===p.y;}
 export function barnAction(state,direction){

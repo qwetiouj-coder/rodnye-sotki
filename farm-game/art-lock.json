@@ -571,6 +571,17 @@
       "gitBlob": "ea2b5dd681bdbb1dc92675f143b0ea2f39f96240",
       "status": "BASELINE_NOT_REVIEWED",
       "alphaPolicy": "legacy-report"
+    },
+    "public/assets/objects/barn_shelf_02.png": {
+      "gitBlob": "2efe5199bfec30fdf404e464113770074a599327",
+      "sha256": "66322fea6f910901007513c2062f50d6c5d49e6135610cfff7afca893e9fb3fe",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "2026-12-04 owner approved simplified empty shelf concept and requested three in barn; derived game PNG pending in-game acceptance",
+      "dimensions": [
+        64,
+        64
+      ],
+      "alphaPolicy": "binary"
     }
   }
 }

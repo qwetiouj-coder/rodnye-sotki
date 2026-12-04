@@ -16,11 +16,11 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 109
+    assert page.evaluate('assets.images.size') == 110
     assert page.evaluate("""() => {
       const s=createState();s.player={...BARN_ENTRANCE};
       const barn=LANDMARKS.find(l=>l.id==='barn');if(!barn||[barn.x,barn.y,barn.w,barn.h].join(',')!=='18,7,4,3')return false;
-      if(Object.keys(ART_DATA).filter(k=>k.startsWith('barn_')).sort().join(',')!=='barn_01,barn_floor_01,barn_interior_atlas,barn_winter_01')return false;
+      if(Object.keys(ART_DATA).filter(k=>k.startsWith('barn_')).sort().join(',')!=='barn_01,barn_floor_01,barn_interior_atlas,barn_shelf_02,barn_winter_01')return false;
       if(barnAction(s,'up')!=='enterBarn'||!enterBarn(s,'up'))return false;
       s.coins=777;const restored=deserializeState(serializeState(s));
       return restored.activeLocation==='barn'&&restored.coins===777&&canOccupy(restored,restored.player.x,restored.player.y)&&exitBarn(restored,'down')&&restored.activeLocation==='farm';
@@ -32,7 +32,11 @@ with sync_playwright() as p:
       for(let j=0;j<96;j++)for(let k=0;k<4;k++)if(a[(j*96+95)*4+k]!==a[j*96*4+k]||a[(95*96+j)*4+k]!==a[j*4+k])return false;
       const scene=document.createElement('canvas');scene.width=640;scene.height=384;const cg=scene.getContext('2d');
       const s=createState();s.player={...BARN_ENTRANCE};if(!enterBarn(s,'up'))return false;const farmer=new PlayerSystem(s);
-      if(render(cg,{x:128,y:32,w:640,h:384,zoom:1.10},s,false,assets,farmer)!==8)return false;
+      const shelf=assets.images.get('barn_shelf_02');if(!shelf||shelf.width!==64||shelf.height!==64)return false;
+      const draws=[],draw=cg.drawImage.bind(cg);cg.drawImage=(im,...args)=>{if(im===shelf)draws.push(args);return draw(im,...args);};
+      if(render(cg,{x:192,y:64,w:640,h:384,zoom:1.10},s,false,assets,farmer)!==18)return false;
+      if(JSON.stringify(draws)!==JSON.stringify([[0,-64,128,128],[128,-64,128,128],[256,-64,128,128]]))return false;
+      for(let x=0;x<6;x++){if(walkable(s,x,0)||!walkable(s,x,1)||!walkable(s,x,2)||!findPath(s,s.player,{x,y:1}))return false;}
       window.barnInteriorPreview=scene.toDataURL();return true;
     }""")
     (report/'barn-interior-preview.png').write_bytes(base64.b64decode(page.evaluate('window.barnInteriorPreview').split(',')[1]))
