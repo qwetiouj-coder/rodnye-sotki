@@ -3,6 +3,7 @@ import {drawSoilTile} from './SoilRenderer.js';
 import {CROPS,cropFrame} from '../config/crops.js';
 import {calendarAt} from '../systems/CalendarSystem.js';
 import {CONFIG} from '../config/game.js';
+import {drawRainSplashes,drawRainAir} from './RainRenderer.js';
 import {renderHomeRoom} from './HomeRenderer.js';
 import {renderBarnRoom} from './BarnRenderer.js';
 import {LANDMARKS} from '../config/locations.js';
@@ -40,6 +41,7 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
   else if(o.type==='fence')depth.push({y:py+52,x:px,draw:()=>{const img=assets.images?.get('fence_atlas_01');if(img)ctx.drawImage(img,(o.sprite%3)*40,Math.floor(o.sprite/3)*40,40,40,px-8,py-20,80,80);}});
   else if(o.type==='shipping')depth.push({y:py+54,x:px,draw:()=>sprite(ctx,assets,'shipping_01',px,py,t,t)});
  }
+ const rainNow=performance.now();drawRainSplashes(ctx,state,assets,tiles,t,rainNow);
  // Large buildings must render even when their bottom-right tile is outside the viewport.
  for(const l of LANDMARKS.filter(l=>l.type==='house')){const bx=l.x*t,by=l.y*t,base=by+l.h*t-10;const winter=season==='winter',scale=winter?4:2,sw=winter?96:192,sh=winter?96:160,ax=sw/2,ay=winter?87:150;depth.push({y:base,x:bx,draw:()=>sprite(ctx,assets,`house_${season}`,bx+l.w*t/2-ax*scale,base-ay*scale,sw*scale,sh*scale)});}
  for(const l of LANDMARKS.filter(l=>l.type==='barn')){const bx=l.x*t,by=l.y*t;depth.push({y:by+l.h*t,x:bx,draw:()=>sprite(ctx,assets,season==='winter'?'barn_winter_01':'barn_01',bx,by,l.w*t,l.h*t)});}
@@ -61,4 +63,4 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
  if(player?.effects?.particles.length){ctx.save();for(const p of player.effects.particles){ctx.globalAlpha=Math.min(1,(1-p.age/p.life)*2);rect(ctx,Math.round(p.x/2)*2,Math.round(p.y/2)*2,p.size,p.size,p.color);}ctx.restore();}
  const s=state.selectedTile;if(s){if(s.object&&s.hits){const max=s.object.type==='tree'?treeHits(s.object):4;rect(ctx,s.x*t+12,s.y*t+5,40,5,'#433c32');rect(ctx,s.x*t+12,s.y*t+5,40*(max-s.hits)/max,5,'#e8d991');}ctx.strokeStyle=s.open?'#fff0ad':'#ffb0a0';ctx.lineWidth=2/zoom;const x=s.x*t+3,y=s.y*t+3,r=t-6,n=12;ctx.beginPath();for(const [a,b,dx,dy] of [[x,y,1,1],[x+r,y,-1,1],[x,y+r,1,-1],[x+r,y+r,-1,-1]]){ctx.moveTo(a+dx*n,b);ctx.lineTo(a,b);ctx.lineTo(a,b+dy*n);}ctx.stroke();}
  if(player?.lootPopups?.length){ctx.save();ctx.font='bold 16px system-ui';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#352519';ctx.fillStyle='#fff0c4';for(const [i,n] of player.lootPopups.entries()){const x=player.x*t+32,y=player.y*t-55-n.age*18-i*22;ctx.globalAlpha=Math.min(1,(1.8-n.age)*3);sprite(ctx,assets,'icon_'+n.id,x-24,y-12,24,24);ctx.strokeText('+'+n.count,x+3,y);ctx.fillText('+'+n.count,x+3,y);}ctx.restore();}
- ctx.restore();return tiles.length;}
+ ctx.restore();drawRainAir(ctx,state,w,h,rainNow);return tiles.length;}

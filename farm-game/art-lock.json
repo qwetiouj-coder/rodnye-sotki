@@ -725,6 +725,17 @@
       "status": "APPROVED_FOR_PREVIEW",
       "approvalRef": "2026-12-04 owner approved exact open stove and six-frame fire preview; lossless indexed PNG of approved pixels, in-game acceptance pending",
       "alphaPolicy": "binary"
+    },
+    "public/assets/objects/rain_splash_6x16.png": {
+      "gitBlob": "932d1c25a4e0f428cf0cef70793e39653e2535aa",
+      "sha256": "53149b9e65e8346d6ece98c2b681803010d1db1d96dc5f41f734f4777d7b3a24",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "2026-12-04 owner approved transparent six-frame rain splash and requested rain implementation; derived native PNG pending in-game acceptance",
+      "dimensions": [
+        96,
+        16
+      ],
+      "alphaPolicy": "binary"
     }
   }
 }

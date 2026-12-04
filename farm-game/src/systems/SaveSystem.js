@@ -1,3 +1,4 @@
+import {WEATHER_TYPES} from './WeatherSystem.js';
 import {DAY_MS,WATER_CAPACITY} from '../config/time-water.js';
 import {treeHits,TREE_DAYS} from './TreeSystem.js';
 import {farmPathAt} from '../config/paths.js';
@@ -34,6 +35,7 @@ export function deserializeState(raw){
  if(v.clockDayMs!==undefined&&v.clockDayMs!==DAY_MS&&v.clockDayMs!==1200000)throw Error('Неверная длительность суток');
  if(v.dayClockMs!==undefined){const oldPeriod=v.clockDayMs??1200000;if(!Number.isFinite(v.dayClockMs)||v.dayClockMs<0||v.dayClockMs>=oldPeriod)throw Error('Неверное время');s.dayClockMs=oldPeriod===DAY_MS?v.dayClockMs:v.dayClockMs*DAY_MS/oldPeriod;}
  if(v.awakeMs!==undefined){if(!Number.isFinite(v.awakeMs)||v.awakeMs<0||v.awakeMs>DAY_MS)throw Error('Неверное время бодрствования');s.awakeMs=v.awakeMs;}
+ if(v.weatherOverride!==undefined&&v.weatherOverride!==null){const o=v.weatherOverride;if(!o||!integer(o.day,1,10000000)||!Object.hasOwn(WEATHER_TYPES,o.type))throw Error('Неверная погода');s.weatherOverride={day:o.day,type:o.type};}
  if(v.stoveOpen!==undefined){if(typeof v.stoveOpen!=='boolean')throw Error('Неверная заслонка');s.stoveOpen=v.stoveOpen;}
  if(v.stoveFuelMs!==undefined){if(!Number.isFinite(v.stoveFuelMs)||v.stoveFuelMs<0||v.stoveFuelMs>DAY_MS)throw Error('Неверное топливо печи');s.stoveFuelMs=v.stoveFuelMs;}
  if(v.wateringWater!==undefined){if(!integer(v.wateringWater,0,WATER_CAPACITY))throw Error('Неверный запас воды');s.wateringWater=v.wateringWater;}
