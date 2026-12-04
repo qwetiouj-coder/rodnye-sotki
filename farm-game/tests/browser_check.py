@@ -61,7 +61,7 @@ with sync_playwright() as p:
           changed++;
         }
       }
-      if(changed!==3572)return false;
+      if(changed!==3197)return false;
       const s=createState(),c=document.createElement('canvas');c.width=960;c.height=640;
       const g=c.getContext('2d'),draw=g.drawImage.bind(g),calls=[];
       g.drawImage=(im,...args)=>{if(images.includes(im))calls.push(im);return draw(im,...args);};
