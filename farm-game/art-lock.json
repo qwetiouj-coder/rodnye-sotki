@@ -736,6 +736,17 @@
         16
       ],
       "alphaPolicy": "binary"
+    },
+    "public/assets/objects/snowdrift_growth_6x96.png": {
+      "gitBlob": "4a078ccb99ed75fcb3d567ee2e8670752fe95932",
+      "sha256": "acc6b09fb1f57607e68bf0da8303a70b483fd75355f9e004e7b5969e98dc1679",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "2026-12-04 owner approved simplified six-stage snowdrift concept ('Да так лучше'); derived native six-frame PNG pending in-game acceptance",
+      "dimensions": [
+        576,
+        96
+      ],
+      "alphaPolicy": "binary"
     }
   }
 }

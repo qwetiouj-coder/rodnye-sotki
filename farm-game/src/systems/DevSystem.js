@@ -1,3 +1,5 @@
+import {advanceSnowdrifts} from './SnowdriftSystem.js';
+import {calendarAt} from './CalendarSystem.js';
 import {WEATHER_TYPES,forceWeather,weatherAt} from './WeatherSystem.js';
 import {removeTree} from './TreeSystem.js';
 import {CONFIG} from '../config/game.js';
@@ -39,6 +41,7 @@ export function installDevPanel(api){
  for(const [hour,label] of [[6,'Утро · 06:00'],[12,'День · 12:00'],[18,'Вечер · 18:00'],[0,'Ночь · 00:00']])button(t,'devHour'+hour,label,()=>mutate(s=>{devSetHour(s,hour);return 'Время: '+clockLabel(s);}));
  const speed=button(t,'devTimeSpeed','Прокрутка времени ×60',()=>{const fast=api.clockSpeed()===1;api.setClockSpeed(fast?60:1);speed.textContent=fast?'Остановить прокрутку':'Прокрутка времени ×60';marker.textContent=fast?'DEV ×60':'DEV';dialog.close();return fast?'Ускорение включено':'Обычная скорость';});
  const weather=section('Погода');for(const [id,p] of Object.entries(WEATHER_TYPES))button(weather,'devWeather_'+id,p.name,()=>mutate(s=>{forceWeather(s,id);dialog.close();return p.name;}));button(weather,'devWeather_auto','Автоматически',()=>mutate(s=>{forceWeather(s,null);dialog.close();return 'Погода: '+WEATHER_TYPES[weatherAt(s)].name;}));
+ const drifts=section('Сугробы');button(drifts,'devSnowdriftsGrow','Нарастить сугробы',()=>mutate(s=>{if(calendarAt(s.day).season!=='winter')return 'Сначала выбери зиму';const old=s.weatherOverride;forceWeather(s,'blizzard');try{advanceSnowdrifts(s,s.day+1);}finally{s.weatherOverride=old;}dialog.close();return 'Сугробы: '+s.snowdrifts.length;}));button(drifts,'devSnowdriftsClear','Убрать сугробы',()=>mutate(s=>{s.snowdrifts=[];dialog.close();return 'Сугробы убраны';}));
  const fatigue=section('Усталость');button(fatigue,'devFatigueOn','24 ч без сна',()=>mutate(s=>{s.awakeMs=DAY_MS;return 'Переутомление включено';}));button(fatigue,'devFatigueOff','Снять усталость',()=>mutate(s=>{s.awakeMs=0;return 'Переутомление снято';}));
  const water=section('Лейка');button(water,'devWaterFull','Наполнить лейку',()=>mutate(s=>{devSetWater(s,WATER_CAPACITY);return 'Лейка наполнена';}));button(water,'devWaterHalf','Половина воды',()=>mutate(s=>{devSetWater(s,WATER_CAPACITY/2);return 'Лейка наполовину полная';}));button(water,'devWaterEmpty','Опустошить лейку',()=>mutate(s=>{devSetWater(s,0);return 'Лейка пуста';}));
  const w=section('Ферма');button(w,'devRipen','Созреть всем растениям',()=>mutate(s=>'Созрело: '+devRipen(s)));button(w,'devSample','Грядки всех стадий',()=>mutate(s=>'Создано: '+devSample(s)+' · клетки 8–13, 13–14'));button(w,'devClear','Убрать деревья и камни',()=>{if(!window.confirm('Расчистить тестовую ферму? Дом, ларь и грядки останутся.'))return 'Отменено';return mutate(s=>'Удалено: '+devClear(s));});

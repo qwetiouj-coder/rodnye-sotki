@@ -5,8 +5,8 @@ import {calendarAt} from './CalendarSystem.js';
 import {weatherAt,weatherHash} from './WeatherSystem.js';
 import {tileAt} from './WorldSystem.js';
 import {hasEnergy,spendEnergy,energyCost} from './EnergySystem.js';
-// Do not activate collision-generating growth until the actual candidate PNG passes G3.
-export const SNOWDRIFTS_ENABLED=false;
+// Owner approved simplified six-stage artwork on 2026-12-04; native PNG locked for PREVIEW.
+export const SNOWDRIFTS_ENABLED=true;
 export const SNOWDRIFT_SIZES=Object.freeze([[1,1],[1,1],[2,1],[2,2],[3,2],[3,3]].map(a=>Object.freeze(a)));
 export const MAX_SNOWDRIFTS=8;
 export function snowdriftHits(d){return d.stage;}
