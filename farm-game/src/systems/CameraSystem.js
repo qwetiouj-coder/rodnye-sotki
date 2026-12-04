@@ -2,7 +2,7 @@ import {CONFIG} from '../config/game.js';
 import {WORLD_BOUNDS,LOCATIONS,HOME_ROOM,BARN_ROOM} from '../config/locations.js';
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const HOME_VIEW_BOUNDS=Object.freeze({...HOME_ROOM,minX:-.3,maxX:HOME_ROOM.w+.3,minY:-3,maxY:HOME_ROOM.h+.3});
-const BARN_VIEW_BOUNDS=Object.freeze({...BARN_ROOM,minX:-.3,maxX:BARN_ROOM.w+.3,minY:-2,maxY:BARN_ROOM.h+.3});
+const BARN_VIEW_BOUNDS=Object.freeze({...BARN_ROOM,minX:-.3,maxX:BARN_ROOM.w+.3,minY:-1,maxY:BARN_ROOM.h+.3});
 export class CameraSystem{
  constructor(){this.w=CONFIG.width;this.h=CONFIG.height;this.reset();}
  get zoom(){return CONFIG.cameraZoom;}

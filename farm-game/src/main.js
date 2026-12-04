@@ -1,6 +1,7 @@
 import {SLOT_ITEMS,ACTIVE_SLOTS,syncSlots,moveSlot,activeToolAvailable} from './systems/InventoryLayout.js';
 import {InventoryUI,itemIcon,renderItemIcon,installStaticIcons} from './ui/InventoryUI.js';
 import {canSleep,sleepAtHome,enterHome,exitHome,homeAction} from './systems/HomeSystem.js';
+import {barnAction,enterBarn,exitBarn} from './systems/BarnSystem.js';
 import {PlayerSystem,facingTile,activeTileAt} from './systems/PlayerSystem.js';
 import {ControlSystem} from './systems/ControlSystem.js';
 import {CROPS,SELL_PRICES} from './config/crops.js';
@@ -46,8 +47,8 @@ function commit(){saveOK=saveLocal(storage,state);updateHUD();}
 const actionLabels={axe:'Рубить',pickaxe:'Добыть',hoe:'Вспахать',wateringCan:'Полить',harvest:'Собрать','seed:wheat':'Посадить','seed:potato':'Посадить','seed:potatoProduce':'Посадить'};
 let lastActionKey=null;
 function updateActionButton(){
- const tool=state.selectedTool,action=homeAction(state,player.aim||player.direction),inside=state.activeLocation!=='farm';
- const special=(action==='enter')?['↗','Войти']:(action==='exit')?['↙','Выйти']:action==='sleep'?['☾','Спать']:inside?['✦','Действие']:null;
+ const tool=state.selectedTool,action=barnAction(state,player.aim||player.direction)||homeAction(state,player.aim||player.direction),inside=state.activeLocation!=='farm';
+ const special=(action==='enter'||action==='enterBarn')?['↗','Войти']:(action==='exit'||action==='exitBarn')?['↙','Выйти']:action==='sleep'?['☾','Спать']:inside?['✦','Действие']:null;
  const label=special?.[1]||actionLabels[tool]||(!tool&&facingTile(state,player.aim||player.direction)?.crop?'Собрать':'Действие'),id=special?null:Object.keys(SLOT_ITEMS).find(k=>SLOT_ITEMS[k][2]===tool),key=label+'|'+id;
  if(key!==lastActionKey){lastActionKey=key;if(id)renderItemIcon($('actionIcon'),id);else $('actionIcon').textContent=special?.[0]||'✦';$('actionLabel').textContent=label;$('actionButton').setAttribute('aria-label',label);}
 }
@@ -62,7 +63,9 @@ const modalOpen=()=>!!document.querySelector('dialog[open]');
 function queueAction(){if(!modalOpen()&&!document.hidden&&player.actionTime<=0)actionQueued=true;}
 function performAction(){
  if(player.actionTime>0||modalOpen())return;
- const direction=player.aim||player.direction,home=homeAction(state,direction);
+ const direction=player.aim||player.direction,home=homeAction(state,direction),barn=barnAction(state,direction);
+ if(barn){const entered=barn==='enterBarn',changed=entered?enterBarn(state,direction):exitBarn(state,direction);if(changed){controls.clear();player.reset(state);player.direction=entered?'up':'down';selectTool(null);centerPlayer();commit();status();}return;}
+ if(state.activeLocation==='barn'){status();return;}
  if(home==='enter'||home==='exit'){
   const changed=home==='enter'?enterHome(state,direction):exitHome(state,direction);
   if(changed){controls.clear();player.reset(state);player.direction=home==='enter'?'up':'down';selectTool(null);centerPlayer();commit();status();}
@@ -78,7 +81,7 @@ function performAction(){
   if(s.landmark.id==='home')status('Вход в дом — у крыльца справа.');
   else if(s.landmark.id==='shipping')openShipping();
   else if(s.landmark.id==='well')status('Колодец.');
-  else if(s.landmark.id==='barn')status('Сарай. Вход пока закрыт.');
+  else if(s.landmark.id==='barn')status('Сарай. Вход через ворота.');
   return;
  }
  if(tool){

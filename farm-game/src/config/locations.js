@@ -1,7 +1,7 @@
 import {CONFIG} from './game.js';
 export const LOCATIONS=Object.freeze([{id:'farm',name:'Усадьба',x:0,y:0,w:CONFIG.farmWidth,h:CONFIG.farmHeight,focus:[10.5,12.5],type:'farm'}]);
 export const WORLD_BOUNDS=Object.freeze({minX:0,minY:0,maxX:CONFIG.farmWidth,maxY:CONFIG.farmHeight});
-export const LANDMARKS=Object.freeze([{id:'shipping',type:'shipping',name:'Ларь отгрузки',x:11,y:10,location:'farm',description:'Продажа на следующий игровой день.'},{id:'home',type:'house',name:'Дом',x:12,y:7,w:5,h:3,location:'farm',description:'Вход с крыльца справа.'},{id:'barn',type:'barn',name:'Сарай',x:18,y:7,w:4,h:2,location:'farm',description:'Хозяйственная постройка. Вход пока закрыт.'},{id:'well',type:'well',name:'Колодец',x:8,y:8,w:2,h:2,location:'farm',description:'Деревенский колодец.'}]);
+export const LANDMARKS=Object.freeze([{id:'shipping',type:'shipping',name:'Ларь отгрузки',x:11,y:10,location:'farm',description:'Продажа на следующий игровой день.'},{id:'home',type:'house',name:'Дом',x:12,y:7,w:5,h:3,location:'farm',description:'Вход с крыльца справа.'},{id:'barn',type:'barn',name:'Сарай',x:18,y:7,w:4,h:2,location:'farm',description:'Хозяйственная постройка. Вход через ворота.'},{id:'well',type:'well',name:'Колодец',x:8,y:8,w:2,h:2,location:'farm',description:'Деревенский колодец.'}]);
 export const HOME_DOOR=Object.freeze({x:12,y:10});
 export const WELL_ACCESS=Object.freeze({x:9,y:10});
 
@@ -14,7 +14,8 @@ export const HOME_SLEEP_SPOT=Object.freeze({x:1,y:1});
 
 export const HOME_STOVE=Object.freeze({x:3,y:0,w:2,h:1,sprite:"stove_01"});
 
-export const BARN_ENTRANCE=Object.freeze({x:20,y:10});
-export const BARN_ROOM=Object.freeze({id:'barn',name:'Сарай',w:5,h:4,focus:[2.5,1],minX:0,minY:0,maxX:5,maxY:4});
-export const BARN_INSIDE_DOOR=Object.freeze({x:2,y:3});
+export const BARN_ENTRANCE=Object.freeze({x:20,y:9});
+export const BARN_ROOM=Object.freeze({id:'barn',name:'Сарай',w:4,h:2,focus:[2,.5],minX:0,minY:0,maxX:4,maxY:2});
+export const BARN_INSIDE_DOOR=Object.freeze({x:2,y:1});
+// Historical dev.46–52 shelves for legacy save validation only.
 export const BARN_SHELVES=Object.freeze([{x:0,y:0},{x:0,y:3},{x:3,y:0},{x:3,y:3}].map(p=>Object.freeze({...p,w:2,h:1,sprite:'barn_shelf_01'})));

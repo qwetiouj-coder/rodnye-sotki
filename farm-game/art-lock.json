@@ -169,6 +169,28 @@
       "alphaPolicy": "binary",
       "approvalRef": "2026-12-04 — владелец выбрал обычный концепт и запросил импорт обоих сезонных вариантов 4×2 в PREVIEW; нативная адаптация ожидает ручной приёмки Android."
     },
+    "public/assets/objects/barn_floor_01.png": {
+      "gitBlob": "5fef43db2d869efe9c4876f8af4c25472e64bb9e",
+      "status": "APPROVED_FOR_PREVIEW",
+      "sha256": "5ea26e4789c0c71efee3c88e1d58024a61c5fa469d951eff4a79de02a59884b0",
+      "dimensions": [
+        96,
+        96
+      ],
+      "alphaPolicy": "opaque",
+      "approvalRef": "2026-12-04 — владелец запросил пробный импорт приглушённого пола и стен в игру для просмотра, финальная приёмка не выполнена."
+    },
+    "public/assets/objects/barn_interior_atlas.png": {
+      "gitBlob": "f81e38fda399befc6d3711f76e0a900abbe7997f",
+      "status": "APPROVED_FOR_PREVIEW",
+      "sha256": "07b4b4ccd41c5e5bdff2cfe495624df23fe51a26cea16925af773fedec9ac963",
+      "dimensions": [
+        192,
+        96
+      ],
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-04 — владелец запросил пробный импорт приглушённого пола и стен в игру для просмотра, финальная приёмка не выполнена."
+    },
     "public/assets/objects/barn_winter_01.png": {
       "gitBlob": "b6ae99afd09d6a595de9cca42a0e3361f1ebd3ad",
       "status": "APPROVED_FOR_PREVIEW",

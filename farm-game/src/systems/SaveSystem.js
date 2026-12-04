@@ -1,7 +1,7 @@
 import {DROP_ITEMS} from './DropSystem.js';
 import {syncSlots} from './InventoryLayout.js';
 import {CONFIG} from '../config/game.js';
-import {HOME_DOOR,WELL_ACCESS,HOME_ROOM,HOME_SLEEP_SPOT,HOME_INSIDE_DOOR,BARN_ENTRANCE} from '../config/locations.js';
+import {HOME_DOOR,WELL_ACCESS,HOME_ROOM,HOME_SLEEP_SPOT,HOME_INSIDE_DOOR,BARN_ENTRANCE,BARN_SHELVES} from '../config/locations.js';
 import {CROPS,SELL_PRICES,RIPE_GRACE_DAYS} from '../config/crops.js';
 import {createState} from '../core/GameState.js';
 import {pondCell} from '../config/pond.js';
@@ -32,6 +32,7 @@ export function deserializeState(raw){
  if(!v.tileOverrides||typeof v.tileOverrides!=='object'||Array.isArray(v.tileOverrides))throw Error('Неверная карта');
  if(v.barnRevision!==undefined&&v.barnRevision!==1)throw Error('Неизвестная версия сарая');
  if(v.barnPlacementRevision!==undefined&&v.barnPlacementRevision!==1)throw Error('Неизвестная версия размещения сарая');
+ if(v.barnInteriorRevision!==undefined&&v.barnInteriorRevision!==1)throw Error('Неизвестная версия интерьера сарая');
  const oldBarn=v.barnRevision===undefined||v.barnPlacementRevision===undefined;
  const clean=createState(),displaced=[];
  if(v.mapRevision!==undefined&&![2,3,4].includes(v.mapRevision))throw Error('Неизвестная версия карты');
@@ -70,7 +71,12 @@ export function deserializeState(raw){
  if(v.activeLocation!==undefined&&!['farm','home','barn'].includes(v.activeLocation))throw Error('Неизвестная локация');
  if(v.activeLocation==='barn'){
   if(v.version!==5||v.mapRevision!==4||v.barnRevision!==1||!v.player)throw Error('Неверное сохранение сарая');
-  s.activeLocation='barn';if(!canOccupy(s,v.player.x,v.player.y))throw Error('Фермер вне сарая или внутри мебели');
+  const p=v.player;
+  if(v.barnInteriorRevision===1){s.activeLocation='barn';if(!canOccupy(s,p.x,p.y))throw Error('Фермер вне сарая');s.player={x:p.x,y:p.y};return s;}
+  // Validate older 5x4 room and shelves without depending on the new room geometry.
+  const r=PLAYER_RADIUS,e=1e-8;
+  if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<-.5+r-e||p.y<-.5+r-e||p.x>4.5-r+e||p.y>3.5-r+e)throw Error('Фермер вне прежнего сарая');
+  for(const shelf of BARN_SHELVES)for(let y=shelf.y;y<shelf.y+shelf.h;y++)for(let x=shelf.x;x<shelf.x+shelf.w;x++){const dx=Math.max(0,Math.abs(p.x-x)-.5),dy=Math.max(0,Math.abs(p.y-y)-.5);if(dx*dx+dy*dy<r*r-1e-10)throw Error('Фермер внутри прежней мебели');}
   s.activeLocation='farm';
   const free=[];for(let yy=0;yy<CONFIG.farmHeight;yy++)for(let xx=0;xx<CONFIG.farmWidth;xx++)if(canOccupy(s,xx,yy))free.push({x:xx,y:yy,d:(xx-BARN_ENTRANCE.x)**2+(yy-BARN_ENTRANCE.y)**2});
   free.sort((a,b)=>a.d-b.d);if(!free.length)throw Error('Нет безопасной позиции после удаления сарая');s.player={x:free[0].x,y:free[0].y};return s;
@@ -117,7 +123,7 @@ export function saveLocal(storage,state){try{
  if(raw&&!storage.getItem(STOVE_MIGRATION_BACKUP_KEY)){let previous=false;try{previous=JSON.parse(raw)?.homeRevision===2;}catch{}if(previous)storage.setItem(STOVE_MIGRATION_BACKUP_KEY,raw);}
  if(raw&&!storage.getItem(COMPACT_HOME_BACKUP_KEY)){let previous=false;try{previous=[1,2,3].includes(JSON.parse(raw)?.homeRevision);}catch{}if(previous)storage.setItem(COMPACT_HOME_BACKUP_KEY,raw);}
  if(raw&&!storage.getItem(BARN_BACKUP_KEY)){let previous=false;try{previous=JSON.parse(raw)?.barnRevision===undefined;}catch{}if(previous)storage.setItem(BARN_BACKUP_KEY,raw);}
- if(raw&&!storage.getItem(BARN_REMOVAL_BACKUP_KEY)){let previous=false;try{previous=JSON.parse(raw)?.activeLocation==='barn';}catch{}if(previous)storage.setItem(BARN_REMOVAL_BACKUP_KEY,raw);}
+ if(raw&&!storage.getItem(BARN_REMOVAL_BACKUP_KEY)){let previous=false;try{const prev=JSON.parse(raw);previous=prev?.activeLocation==='barn'&&prev.barnInteriorRevision!==1;}catch{}if(previous)storage.setItem(BARN_REMOVAL_BACKUP_KEY,raw);}
  if(raw&&!storage.getItem(BARN_PLACEMENT_BACKUP_KEY)){let previous=false;try{previous=JSON.parse(raw)?.barnPlacementRevision===undefined;}catch{}if(previous)storage.setItem(BARN_PLACEMENT_BACKUP_KEY,raw);}
  storage.setItem(SAVE_KEY,serializeState(state));return true;
 }catch{return false;}}
