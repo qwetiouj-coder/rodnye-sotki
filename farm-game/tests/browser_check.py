@@ -33,6 +33,19 @@ with sync_playwright() as p:
     assert page.evaluate("""() => {
       const images=['barn_01','barn_winter_01'].map(k=>assets.images.get(k));
       if(images.some(i=>!i||i.width!==192||i.height!==160))return false;
+      const native=document.createElement('canvas');native.width=192;native.height=160;
+      const ng=native.getContext('2d');
+      const pixels=images.map(im=>{ng.clearRect(0,0,192,160);ng.drawImage(im,0,0);return ng.getImageData(0,0,192,160).data;});
+      let changed=0;
+      for(let i=0;i<pixels[0].length;i+=4){
+        const a=pixels[0][i+3],b=pixels[1][i+3];
+        if(a!==b||(a!==0&&a!==255))return false;
+        if(pixels[0].slice(i,i+4).some((v,j)=>v!==pixels[1][i+j])){
+          if(Math.floor(i/4/192)>96)return false;
+          changed++;
+        }
+      }
+      if(!changed)return false;
       const s=createState(),c=document.createElement('canvas');c.width=960;c.height=640;
       const g=c.getContext('2d'),draw=g.drawImage.bind(g),calls=[];
       g.drawImage=(im,...args)=>{if(images.includes(im))calls.push(im);return draw(im,...args);};
