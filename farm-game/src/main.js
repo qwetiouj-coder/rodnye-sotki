@@ -13,6 +13,7 @@ import {CONFIG} from './config/game.js';
 import {LOCATIONS} from './config/locations.js';
 import {createState} from './core/GameState.js';
 import {applyTool} from './systems/ToolSystem.js';
+import {treeAge,treeStage,treeSpecies} from './systems/TreeSystem.js';
 import {skillThreshold} from './systems/SkillSystem.js';
 import {TOOL_RULES,SKILL_NAMES,MAX_SKILL_LEVEL} from './config/tools.js';
 import {loadLocal,saveLocal,serializeState,deserializeState} from './systems/SaveSystem.js';
@@ -99,7 +100,8 @@ function performAction(){
   player.animate(tool,()=>{const result=applyTool(state,tool,s.x,s.y);if(result.ok){player.effects.hit(tool,s.x,s.y,player.x,player.y,!result.destroyed);if(result.destroyed?.type==='tree')player.fallTree(s.x,s.y,result.destroyed.variant,calendarAt(state.day).season,result.destroyed.age);state.selectedTile=tileAt(state,s.x,s.y);resourcePopup(result.gained);commit();}status(result.message);});return;
  }
  if(s.crop){status(`${CROPS[s.crop.type].name} · ${s.crop.rotten?'засохло':isRipe(s.crop)?'созрело':s.crop.growthDays+'/'+CROPS[s.crop.type].days+' дней'} · ${s.watered?'полито':'сухо'}`);return;}
- status(s.object?'Осмотр: '+(s.object.type==='tree'?'дерево':'камень'):'Выбери инструмент для действия.');
+ if(s.object?.type==='tree'){const age=treeAge(s.object);status((treeSpecies(s.object)==='spruce'?'Ель':'Берёза')+' · '+['Семечко','Росток','Саженец','Молодое дерево','Подросшее дерево','Взрослое дерево'][treeStage(s.object)]+' · '+age+'/28 дней роста'+(age<28&&calendarAt(state.day).season==='winter'?' · рост приостановлен':''));return;}
+ status(s.object?'Осмотр: камень':'Выбери инструмент для действия.');
 }
 const controls=new ControlSystem($('moveStick'),$('stickKnob'),$('actionButton'),queueAction,modalOpen);
 // Map input is intentionally disabled: the camera follows the farmer only.
