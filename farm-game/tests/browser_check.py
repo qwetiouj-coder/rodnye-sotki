@@ -38,17 +38,17 @@ with sync_playwright() as p:
     (report/'barn-interior-preview.png').write_bytes(base64.b64decode(page.evaluate('window.barnInteriorPreview').split(',')[1]))
     assert page.evaluate("""() => {
       const imgs=['barn_01','barn_winter_01'].map(k=>assets.images.get(k));
-      if(imgs.some(im=>!im||im.width!==128||im.height!==64))return false;
-      const p=imgs.map(im=>{const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d');g.drawImage(im,0,0);return g.getImageData(0,0,128,64).data;});
+      if(imgs.some(im=>!im||im.width!==128||im.height!==96))return false;
+      const p=imgs.map(im=>{const c=document.createElement('canvas');c.width=128;c.height=96;const g=c.getContext('2d');g.drawImage(im,0,0);return g.getImageData(0,0,128,96).data;});
       if(p.some(a=>a.some((v,i)=>i%4===3&&v!==0&&v!==255)))return false;
-      if(!p[0].some((v,i)=>v!==p[1][i])||p[0].some((v,i)=>i>=30*128*4&&v!==p[1][i]))return false;
+      if(!p[0].some((v,i)=>v!==p[1][i])||p[0].some((v,i)=>(i%4===3||i>=44*128*4)&&v!==p[1][i]))return false;
       const c=document.createElement('canvas');c.width=640;c.height=384;const g=c.getContext('2d'),draw=g.drawImage.bind(g),seen=[];
       g.drawImage=(im,...args)=>{if(imgs.includes(im))seen.push([imgs.indexOf(im),...args]);return draw(im,...args);};
       const s=createState();for(const [i,day] of [1,29,57,85].entries()){s.day=day;seen.length=0;render(g,{x:20*64,y:8*64,w:640,h:384,zoom:1},s,false,assets,null);if(seen.length!==1||seen[0].join(',')!==[i===3?1:0,18*64,7*64,256,192].join(','))return false;}
       window.barnWinterPreview=c.toDataURL();return true;
     }""")
     (report/'barn-winter-preview.png').write_bytes(base64.b64decode(page.evaluate('window.barnWinterPreview').split(',')[1]))
-    print('ART-10A: 128x64 seasonal pair, trial 4x3 Canvas draw, unchanged facade')
+    print('ART-10A: 128x96 seasonal pair, exact 2x scale and 4x3 Canvas draw, unchanged facade')
     assert page.evaluate("""() => {
       const tiles=Array.from({length:4},(_,i)=>assets.images.get('grass_winter_0'+(i+1)));
       if(tiles.some(im=>!im||im.width!==32||im.height!==32))return false;
