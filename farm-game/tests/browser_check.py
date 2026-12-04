@@ -41,7 +41,7 @@ with sync_playwright() as p:
         const a=pixels[0][i+3],b=pixels[1][i+3];
         if(a!==b||(a!==0&&a!==255))return false;
         if(pixels[0].slice(i,i+4).some((v,j)=>v!==pixels[1][i+j])){
-          if(Math.floor(i/4/192)>96)return false;
+          if(Math.floor(i/4/192)>89)return false;
           changed++;
         }
       }
