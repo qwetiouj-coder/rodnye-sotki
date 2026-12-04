@@ -1,3 +1,4 @@
+import {toolStored} from './InventoryLayout.js';
 import {plantCrop,harvestCrop} from './FarmingSystem.js';
 import {TOOL_RULES,SKILL_NAMES,MAX_SKILL_LEVEL} from '../config/tools.js';
 import {tileAt} from './WorldSystem.js';
@@ -16,7 +17,7 @@ export function applyTool(state,tool,x,y,checkOnly=false){
  if(tool.startsWith('seed:'))return plantCrop(state,tool.slice(5),x,y,checkOnly);
  if(tool==='seed')return plantCrop(state,'wheat',x,y,checkOnly);
  if(tool==='harvest')return harvestCrop(state,x,y,checkOnly);
- const r=TOOL_RULES[tool];if(!r||!state.tools.includes(tool))return fail('Выбери инструмент.');
+ const r=TOOL_RULES[tool];if(!r||!state.tools.includes(tool)||toolStored(state,tool))return fail('Выбери инструмент.');
  let patch,message;
  if(tool==='axe'){if(q.object?.type!=='tree')return fail('Топор нужен для дерева.');patch={object:null};message='Древесина выпала на землю';}
  if(tool==='pickaxe'){if(q.object?.type!=='rock')return fail('Кирка нужна для камня.');patch={object:null};message='Камень выпал на землю';}

@@ -24,4 +24,36 @@ with sync_playwright() as p:
  page.evaluate("player.direction='down';player.aim='down';updateActionButton()");page.wait_for_function("document.getElementById('actionLabel').textContent==='Выйти'");page.locator('#actionButton').tap();page.wait_for_function("state.activeLocation==='farm'")
  assert page.evaluate("state.inventorySlots[6]==='axe' && state.day===1 && state.energy===100 && [...document.querySelectorAll('#hotbar button')].every(b=>!b.disabled)");assert not errors,errors
  print('Combined: entry, indoor hotbar blocked, backpack touch drag, saved room + layout reload, exit, energy and counts preserved',flush=True)
+ # Open an actual rack through the action button, move items, and verify isolation.
+ page.evaluate("state.player={x:20,y:10};player.reset(state);player.direction='up';player.aim='up';commit();updateActionButton()")
+ page.locator('#actionButton').tap();page.wait_for_function("state.activeLocation==='barn'")
+ def open_rack(x):
+  page.evaluate("(x)=>{state.player={x,y:1};player.reset(state);player.direction='up';player.aim='up';commit();updateActionButton()}",x)
+  page.wait_for_function("document.getElementById('actionLabel').textContent==='Открыть'")
+  page.locator('#actionButton').tap();page.locator('#rackSection').wait_for(state='visible')
+ open_rack(1)
+ assert page.locator('#rackSlots button').count()==12 and page.locator('#activeSlots button').count()==6 and page.locator('#inventoryList button').count()==24
+ for w,h in [(844,390),(568,320),(390,844),(320,568)]:
+  page.set_viewport_size({'width':w,'height':h})
+  assert page.evaluate("""()=>{const ids=['rackSlots','activeSlots','inventoryList'],r=ids.map(id=>document.getElementById(id).getBoundingClientRect());return r[0].bottom<=r[1].top&&r[1].bottom<=r[2].top&&r[2].bottom<=innerHeight&&r[0].top>=0&&ids.every(id=>getComputedStyle(document.getElementById(id)).gridTemplateColumns.split(' ').length===6)}"""),(w,h)
+  page.screenshot(path=str(report/f'rack-{w}x{h}.png'))
+ page.set_viewport_size({'width':844,'height':390})
+ slot(4).tap();slot(30).tap()
+ assert page.evaluate("state.inventory.wheatSeed===0&&state.rackStorage.rack1[0].count===10")
+ a,b=slot(3).bounding_box(),slot(31).bounding_box();x,y=a['x']+a['width']/2,a['y']+a['height']/2;u,v=b['x']+b['width']/2,b['y']+b['height']/2
+ client=ctx.new_cdp_session(page);client.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+ for i in range(1,7):client.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+(u-x)*i/6,'y':y+(v-y)*i/6}]})
+ client.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+ assert page.evaluate("state.rackStorage.rack1[1].id==='wateringCan'&&!syncSlots(state).includes('wateringCan')")
+ page.locator('#closeInventory').tap();page.wait_for_function('inventoryUI.rackId===null')
+ open_rack(3);assert page.locator('#rackCapacity').inner_text()=='0/12'
+ page.locator('#closeInventory').tap();page.wait_for_function('inventoryUI.rackId===null')
+ open_rack(5);assert page.locator('#rackCapacity').inner_text()=='0/12'
+ page.locator('#closeInventory').tap();page.wait_for_function('inventoryUI.rackId===null')
+ raw=page.evaluate('testStorage.get(SAVE_KEY)');page.close();page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)));load(raw)
+ open_rack(1);assert page.locator('#rackCapacity').inner_text()=='2/12'
+ slot(30).tap();slot(4).tap();slot(31).tap();slot(3).tap()
+ assert page.evaluate("state.inventory.wheatSeed===10&&state.rackStorage.rack1.every(e=>e===null)&&syncSlots(state)[3]==='wateringCan'")
+ page.locator('#closeInventory').tap();page.wait_for_function('inventoryUI.rackId===null');assert not errors,errors
+ print('Rack storage: 3 independent racks, 12+6+24 slots, 4 layouts, tap and drag transfer, save reload, tool restoration passed',flush=True)
  browser.close()

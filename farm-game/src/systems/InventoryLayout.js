@@ -5,8 +5,9 @@ export const SLOT_COUNT=ACTIVE_SLOTS+BACKPACK_SLOTS;
 export const DEFAULT_ACTIVE=['axe','pickaxe','hoe','wateringCan','wheatSeed',null];
 export const SLOT_ITEMS=Object.freeze({axe:['Топор','iron_axe','axe'],pickaxe:['Кирка','iron_pickaxe','pickaxe'],hoe:['Мотыга','iron_hoe','hoe'],wateringCan:['Лейка','watering_can','wateringCan'],wheatSeed:['Семена пшеницы','wheat_seed','seed:wheat'],potatoSeed:['Семенной картофель','potato','seed:potato'],wheat:['Пшеница','wheat'],potato:['Картофель','potato','seed:potatoProduce'],wood:['Древесина','wood'],stone:['Камень','stone'],coal:['Уголь',null]});
 export function slotCount(state,id){return Object.hasOwn(state.inventory,id)?state.inventory[id]:null;}
+export function toolStored(state,id){return Object.values(state.rackStorage||{}).some(r=>r.some(e=>e?.id===id));}
 export function syncSlots(state){
- const eligible=id=>Object.hasOwn(SLOT_ITEMS,id)&&(state.tools.includes(id)||slotCount(state,id)>0);
+ const eligible=id=>Object.hasOwn(SLOT_ITEMS,id)&&((state.tools.includes(id)&&!toolStored(state,id))||slotCount(state,id)>0);
  const source=Array.isArray(state.inventorySlots)?state.inventorySlots:DEFAULT_ACTIVE;
  const seen=new Set();const slots=Array.from({length:SLOT_COUNT},(_,i)=>{const id=source[i];if(!eligible(id)||seen.has(id))return null;seen.add(id);return id;});
  // New resources go to the backpack first; active slots are never displaced.
