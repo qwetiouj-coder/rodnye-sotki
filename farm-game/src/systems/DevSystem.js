@@ -1,3 +1,4 @@
+import {removeTree} from './TreeSystem.js';
 import {CONFIG} from '../config/game.js';
 import {CROPS} from '../config/crops.js';
 import {tileAt} from '../systems/WorldSystem.js';
