@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createState} from '../src/core/GameState.js';
 import {applyTool} from '../src/systems/ToolSystem.js';
-import {collectDrops,dropResource} from '../src/systems/DropSystem.js';
+import {collectDrops,dropResource,dropPose,DROP_FLIGHT_MS} from '../src/systems/DropSystem.js';
 import {serializeState,deserializeState} from '../src/systems/SaveSystem.js';
 import {syncSlots,activeToolAvailable,moveSlot} from '../src/systems/InventoryLayout.js';
 import {finishDay} from '../src/systems/DaySystem.js';
@@ -17,3 +17,12 @@ test('harvested potato can be replanted from the exact selected stack; yield bou
 });
 test('legacy harvest pseudo-item removed, potato stack can be assigned to empty active slot',()=>{const s=createState();s.inventorySlots=['axe','pickaxe','hoe','wateringCan','wheatSeed','harvest'];s.inventory.potato=3;assert.equal(syncSlots(s)[5],null);assert.equal(syncSlots(s).includes('harvest'),false);assert.ok(moveSlot(s,6,5));assert.ok(activeToolAvailable(s,'seed:potatoProduce'));assert.equal(activeToolAvailable(s,'harvest'),false);});
 test('drop validation rejects duplicate, out-of-bounds, blocked and invalid counts; legacy saves load empty',()=>{const s=createState(),v=JSON.parse(serializeState(s));delete v.drops;assert.deepEqual(deserializeState(JSON.stringify(v)).drops,[]);const d={id:'wood',count:3,x,y};for(const drops of [[d,d],[{...d,x:-1}],[{...d,count:-1}],[{...d,id:'axe'}],[{...d,x:11,y:10}]])assert.throws(()=>deserializeState(JSON.stringify({...v,drops})));});
+
+test('loot visually scatters and lands without changing saved coordinates or pickup',()=>{
+ const s=createState();dropResource(s,'wood',3,x,y);const d=s.drops[0],now=performance.now(),saved=serializeState(s);
+ const start=[0,1,2].map(i=>dropPose(d,i,now-DROP_FLIGHT_MS));assert.deepEqual(start.map(p=>[p.x+0,p.y+0,p.lift]),[[0,0,0],[0,0,0],[0,0,0]]);
+ const mid=[0,1,2].map(i=>dropPose(d,i,now+DROP_FLIGHT_MS/2));assert.ok(mid.every(p=>p.lift>15));assert.ok(mid[0].x<0&&mid[1].x>0);
+ const end=[0,1,2].map(i=>dropPose(d,i,now+DROP_FLIGHT_MS));assert.deepEqual(end,[{x:-14,y:3,lift:0},{x:14,y:6,lift:0},{x:0,y:-9,lift:0}]);assert.equal(serializeState(s),saved);
+ const loaded=deserializeState(saved);assert.deepEqual(dropPose(loaded.drops[0],0,now),end[0]);s.player={x,y};assert.deepEqual(collectDrops(s),[{id:'wood',count:3}]);
+ dropResource(s,'potato',1,x,y);const single=s.drops[0];assert.ok(dropPose(single,0,performance.now()+DROP_FLIGHT_MS/2).lift>15);assert.deepEqual(dropPose(single,0,performance.now()+DROP_FLIGHT_MS),{x:7,y:3,lift:0});
+});

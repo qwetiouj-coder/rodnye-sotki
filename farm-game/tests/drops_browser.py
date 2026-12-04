@@ -19,7 +19,13 @@ with sync_playwright() as p:
     assert page.evaluate('state.inventory.potato===0 && !tileAt(state,9,11).crop && deserializeState(testStorage.get(SAVE_KEY)).drops.length===1')
     assert page.locator('#status').is_hidden()
     page.wait_for_function('window.lootDraws.some(a=>a[2]===28&&a[3]===28)')
+    # Actual draw coordinates must change during the hop and settle afterward.
+    page.wait_for_function("n=>new Set(window.lootDraws.filter(a=>a[2]===28&&a[3]===28).map(a=>a.slice(0,2).join(','))).size>n",arg=count)
     page.screenshot(path=str(report/'potato-drop.png'))
+    page.wait_for_timeout(650)
+    page.evaluate('window.lootDraws=[]')
+    page.wait_for_function('n=>window.lootDraws.length>=n*3',arg=count)
+    assert page.evaluate("new Set(window.lootDraws.filter(a=>a[2]===28&&a[3]===28).map(a=>a.slice(0,2).join(','))).size")==count
     stick=page.locator('#moveStick').bounding_box();touch=page.context.new_cdp_session(page)
     touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':stick['x']+stick['width']*.15,'y':stick['y']+stick['height']*.5,'id':1}]})
     try: page.wait_for_function('state.inventory.potato>0')
