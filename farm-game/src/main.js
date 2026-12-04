@@ -1,6 +1,6 @@
 import {SLOT_ITEMS,ACTIVE_SLOTS,syncSlots,moveSlot,activeToolAvailable} from './systems/InventoryLayout.js';
 import {InventoryUI,itemIcon,renderItemIcon,installStaticIcons} from './ui/InventoryUI.js';
-import {canSleep,sleepAtHome,enterHome,exitHome,homeAction} from './systems/HomeSystem.js';
+import {canSleep,sleepAtHome,enterHome,exitHome,homeAction,interactStove} from './systems/HomeSystem.js';
 import {moveStorageSlot} from './systems/StorageSystem.js';
 import {barnAction,enterBarn,exitBarn,facingRack} from './systems/BarnSystem.js';
 import {PlayerSystem,facingTile,activeTileAt} from './systems/PlayerSystem.js';
@@ -57,12 +57,12 @@ const actionLabels={axe:'Рубить',pickaxe:'Добыть',hoe:'Вспаха�
 let lastActionKey=null;
 function updateActionButton(){
  const tool=state.selectedTool,action=barnAction(state,player.aim||player.direction)||homeAction(state,player.aim||player.direction),inside=state.activeLocation!=='farm';
- const special=canRefillWater(state,player.aim||player.direction)?['💧','Набрать']: (action==='enter'||action==='enterBarn')?['↗','Войти']:(action==='exit'||action==='exitBarn')?['↙','Выйти']:action==='sleep'?['☾','Спать']:action==='openRack'?['▤','Открыть']:inside?['✦','Действие']:null;
+ const special=canRefillWater(state,player.aim||player.direction)?['💧','Набрать']: (action==='enter'||action==='enterBarn')?['↗','Войти']:(action==='exit'||action==='exitBarn')?['↙','Выйти']:action==='sleep'?['☾','Спать']:action==='openRack'?['▤','Открыть']:action==='stoveOpen'?['▤','Открыть']:action==='stoveClose'?['▣','Закрыть']:action==='stoveFuel'?['♨','Подложить дрова']:inside?['✦','Действие']:null;
  const label=special?.[1]||actionLabels[tool]||(!tool&&facingTile(state,player.aim||player.direction)?.crop?'Собрать':'Действие'),id=special?null:Object.keys(SLOT_ITEMS).find(k=>SLOT_ITEMS[k][2]===tool),key=label+'|'+id;
  if(key!==lastActionKey){lastActionKey=key;if(id)renderItemIcon($('actionIcon'),id);else $('actionIcon').textContent=special?.[0]||'✦';$('actionLabel').textContent=label;$('actionButton').setAttribute('aria-label',label);}
 }
 function selectTool(tool){
- if(state.activeLocation!=='farm')tool=null;
+ if(state.activeLocation!=='farm'&&!(state.activeLocation==='home'&&tool==='wood'))tool=null;
  if(player.actionTime>0)player.cancel();
  actionQueued=false;state.selectedTool=tool&&activeToolAvailable(state,tool)?tool:null;
  inventoryUI.render();updateActionButton();
@@ -81,7 +81,7 @@ function performAction(){
   if(changed){controls.clear();player.reset(state);player.direction=home==='enter'?'up':'down';selectTool(null);centerPlayer();commit();status();}
   return;
  }
- if(state.activeLocation==='home'){if(home==='sleep')openHome();else status();return;}
+ if(state.activeLocation==='home'){if(home==='sleep')openHome();else if(home?.startsWith('stove')){if(interactStove(state,direction)){commit();showItemName(home==='stoveFuel'?'Дрова в печи':home==='stoveOpen'?'Печь открыта':'Печь закрыта');updateActionButton();}else showItemName('Печь заполнена или нет дров');}else status();return;}
  const s=facingTile(state,direction),tool=state.selectedTool|| (s?.crop?'harvest':null);
  state.selectedTile=s;
  if(!s||!s.open){status('За пределами карты');return;}
@@ -106,8 +106,8 @@ function performAction(){
 const controls=new ControlSystem($('moveStick'),$('stickKnob'),$('actionButton'),queueAction,modalOpen);
 // Map input is intentionally disabled: the camera follows the farmer only.
 function selectActiveSlot(i){
- if(state.activeLocation!=='farm')return;
- const id=syncSlots(state)[i],tool=SLOT_ITEMS[id]?.[2];
+ const id=syncSlots(state)[i];if(state.activeLocation!=='farm'&&!(state.activeLocation==='home'&&id==='wood'))return;
+ const tool=state.activeLocation==='home'&&id==='wood'?'wood':SLOT_ITEMS[id]?.[2];
  if(!tool){selectTool(null);showItemName(id?SLOT_ITEMS[id][0]:'');return;}
  if(state.selectedTool===tool){selectTool(null);status();return;}
  selectTool(tool);showItemName(SLOT_ITEMS[id][0]);

@@ -34,6 +34,8 @@ export function deserializeState(raw){
  if(v.clockDayMs!==undefined&&v.clockDayMs!==DAY_MS&&v.clockDayMs!==1200000)throw Error('Неверная длительность суток');
  if(v.dayClockMs!==undefined){const oldPeriod=v.clockDayMs??1200000;if(!Number.isFinite(v.dayClockMs)||v.dayClockMs<0||v.dayClockMs>=oldPeriod)throw Error('Неверное время');s.dayClockMs=oldPeriod===DAY_MS?v.dayClockMs:v.dayClockMs*DAY_MS/oldPeriod;}
  if(v.awakeMs!==undefined){if(!Number.isFinite(v.awakeMs)||v.awakeMs<0||v.awakeMs>DAY_MS)throw Error('Неверное время бодрствования');s.awakeMs=v.awakeMs;}
+ if(v.stoveOpen!==undefined){if(typeof v.stoveOpen!=='boolean')throw Error('Неверная заслонка');s.stoveOpen=v.stoveOpen;}
+ if(v.stoveFuelMs!==undefined){if(!Number.isFinite(v.stoveFuelMs)||v.stoveFuelMs<0||v.stoveFuelMs>DAY_MS)throw Error('Неверное топливо печи');s.stoveFuelMs=v.stoveFuelMs;}
  if(v.wateringWater!==undefined){if(!integer(v.wateringWater,0,WATER_CAPACITY))throw Error('Неверный запас воды');s.wateringWater=v.wateringWater;}
  if(v.hp!==undefined||v.maxHp!==undefined){if(v.maxHp!==100||!integer(v.hp,0,100))throw Error('Неверное здоровье');s.hp=v.hp;}
  if(v.treeRevision!==undefined&&v.treeRevision!==1)throw Error('Неизвестная версия роста деревьев');
@@ -143,5 +145,6 @@ export function saveLocal(storage,state){try{
  if(raw&&!storage.getItem(SAVE_KEY+':before-barn-racks')){let previous=false;try{previous=JSON.parse(raw).barnInteriorRevision===1;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-barn-racks',raw);}
  if(raw&&!storage.getItem(SAVE_KEY+':before-rack-storage')){let previous=false;try{previous=JSON.parse(raw).rackStorage===undefined;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-rack-storage',raw);}
  if(raw&&!storage.getItem(SAVE_KEY+':before-tree-growth')){let previous=false;try{previous=JSON.parse(raw).treeRevision===undefined;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-tree-growth',raw);}
+ if(raw&&!storage.getItem(SAVE_KEY+':before-stove-fire')){let previous=false;try{previous=JSON.parse(raw).stoveFuelMs===undefined;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-stove-fire',raw);}
  storage.setItem(SAVE_KEY,serializeState(state));return true;
 }catch{return false;}}

@@ -1,6 +1,8 @@
 import {HOME_ROOM,HOME_INSIDE_DOOR,HOME_BED,HOME_STOVE} from '../config/locations.js';
 import {CONFIG} from '../config/game.js';
 import {drawPlayer} from './PlayerRenderer.js';
+import {shadeInterior} from './InteriorLight.js';
+import {stoveBurning,stoveFrame} from '../systems/StoveSystem.js';
 import {homeAction} from '../systems/HomeSystem.js';
 // Independent 32px wall and trim cells; furniture visual height is independent of collision.
 const HOME_RUG={x:1,y:1,w:2,h:2};
@@ -33,13 +35,15 @@ export function renderHomeRoom(ctx,camera,state,grid,assets,player){
  }
  homeWalls(ctx,atlas,t);
  if(atlas)ctx.drawImage(atlas,64,128,64,64,HOME_RUG.x*t,HOME_RUG.y*t,HOME_RUG.w*t,HOME_RUG.h*t);
+ const ms=performance.now();
  const furniture=[
   {depth:(HOME_BED.y+HOME_BED.h)*t,draw:()=>assets.draw(ctx,HOME_BED.sprite,HOME_BED.x*t,HOME_BED.y*t,HOME_BED.w*t,HOME_BED.h*t)},
-  {depth:(HOME_STOVE.y+HOME_STOVE.h)*t,draw:()=>atlas?ctx.drawImage(atlas,0,128,64,128,HOME_STOVE.x*t,(HOME_STOVE.y+HOME_STOVE.h-4)*t,HOME_STOVE.w*t,4*t):assets.draw(ctx,HOME_STOVE.sprite,HOME_STOVE.x*t,HOME_STOVE.y*t,HOME_STOVE.w*t,HOME_STOVE.h*t)}
+  {depth:(HOME_STOVE.y+HOME_STOVE.h)*t,draw:()=>{const x=HOME_STOVE.x*t,y=(HOME_STOVE.y+HOME_STOVE.h-4)*t,w=HOME_STOVE.w*t,h=4*t,open=assets.images?.get('stove_open_01'),fire=assets.images?.get('stove_fire_6x64x128');if(state.stoveOpen&&open){ctx.drawImage(open,x,y,w,h);if(stoveBurning(state)&&fire)ctx.drawImage(fire,64*stoveFrame(ms),0,64,128,x,y,w,h);}else if(atlas)ctx.drawImage(atlas,0,128,64,128,x,y,w,h);else assets.draw(ctx,HOME_STOVE.sprite,HOME_STOVE.x*t,HOME_STOVE.y*t,HOME_STOVE.w*t,HOME_STOVE.h*t);}}
  ];
  if(player)furniture.push({depth:player.y*t+40,draw:()=>drawPlayer(ctx,player,assets)});
  furniture.sort((a,b)=>a.depth-b.depth);for(const item of furniture)item.draw();
  homeTrim(ctx,atlas,t);
+ shadeInterior(ctx,state,'home',t,HOME_ROOM.w,HOME_ROOM.h,ms);
  const a=player&&homeAction(state,player.aim||player.direction);
  if(a==='exit'||a==='sleep'){const p=a==='exit'?HOME_INSIDE_DOOR:HOME_BED;ctx.strokeStyle='#fff0ad';ctx.lineWidth=2/zoom;ctx.strokeRect(p.x*t+2,p.y*t+2,(p.w||1)*t-4,(p.h||1)*t-4);}
  ctx.restore();return HOME_ROOM.w*HOME_ROOM.h;

@@ -287,3 +287,7 @@ CI dev.72 #120 (47417673155) остановился с TargetClosedError в merg
 
 ## 0.5.8-dev.75 — Tree growth candidate
 - Seeds: 25% mature tree drop, one seed matching species. Shared planting sprite, 5 subsequent stages over 28 non-winter days. Stage thresholds 0/5/10/15/21/28, wood 0/0/1/1/2/3, hits 1/1/2/4/6/8. Daily self-seeding 0.1% per eligible grass tile, maximum 2, none in winter. No paths, buildings, pond, gardens, loose loot or player tile. Existing tree variants unchanged; newly planted birch uses variant 01. New seeds in inventory/racks; existing saves migrated with backup. PREVIEW only.
+
+
+## F1 v0.5.8-dev.76 — работающая печь и освещение помещений
+По запросу владельца: текущая высокая печь из home_interior_atlas, согласованная открытая заслонка и 6 кадров огня (130 мс) отдельными PNG-слоями; исходный атлас и коллизия 2×1 сохранены. В доме активная ячейка древесины доступна для выбора; у печи без дров действие открывает/закрывает заслонку, с выбранной древесиной добавляет 1 полено, открывает и зажигает. Снять выбор дров для закрытия. Временный баланс: 2 игровых часа на полено, максимум 24 часа топлива; время убывает и вне дома, при сне и ускорении, при закрытии огонь не гаснет. Сохранение состояния, старые записи холодные/закрытые. Дневное и ночное затемнение избы и сарая зависит от сезонного daylight; открытая печь даёт широкий мерцающий тёплый свет, закрытая слабый локальный. UI не затемняется. Физический Android и CI/Pages ещё не проверены. Рост деревьев dev.75 сохранён, STABLE неизменна.

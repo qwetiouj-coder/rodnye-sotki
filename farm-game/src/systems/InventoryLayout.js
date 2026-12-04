@@ -19,4 +19,4 @@ export function moveSlot(state,from,to){
  if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=SLOT_COUNT||to>=SLOT_COUNT||from===to||!slots[from])return false;
  [slots[from],slots[to]]=[slots[to],slots[from]];return true;
 }
-export function activeToolAvailable(state,tool){return syncSlots(state).slice(0,ACTIVE_SLOTS).some(id=>id&&SLOT_ITEMS[id][2]===tool);}
+export function activeToolAvailable(state,tool){const slots=syncSlots(state).slice(0,ACTIVE_SLOTS);if(tool==='wood')return state.activeLocation==='home'&&slots.includes('wood');return slots.some(id=>id&&SLOT_ITEMS[id][2]===tool);}

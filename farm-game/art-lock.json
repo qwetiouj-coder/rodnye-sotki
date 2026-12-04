@@ -703,6 +703,28 @@
         96
       ],
       "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+    },
+    "public/assets/objects/stove_open_01.png": {
+      "gitBlob": "115504be35d75b1fe65bcaca2c8e8973fbe34217",
+      "sha256": "a2cf77b8d67916597ff5f79db48215619d824668895d262e4871806f616d0927",
+      "dimensions": [
+        64,
+        128
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "2026-12-04 owner approved exact open stove and six-frame fire preview; lossless indexed PNG of approved pixels, in-game acceptance pending",
+      "alphaPolicy": "binary"
+    },
+    "public/assets/objects/stove_fire_6x64x128.png": {
+      "gitBlob": "65d7764d13078d47eec5b7608bdfe1edb640065d",
+      "sha256": "ee5baa569bbd17a1a2bc36d508b0f3da0ae8f304750da7c8affb22adb1872b57",
+      "dimensions": [
+        384,
+        128
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "2026-12-04 owner approved exact open stove and six-frame fire preview; lossless indexed PNG of approved pixels, in-game acceptance pending",
+      "alphaPolicy": "binary"
     }
   }
 }

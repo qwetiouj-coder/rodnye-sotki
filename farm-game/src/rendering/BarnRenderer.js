@@ -1,6 +1,7 @@
 import {BARN_ROOM,BARN_INSIDE_DOOR,BARN_RACKS} from '../config/locations.js';
 import {CONFIG} from '../config/game.js';
 import {drawPlayer} from './PlayerRenderer.js';
+import {shadeInterior} from './InteriorLight.js';
 import {barnAction} from '../systems/BarnSystem.js';
 // Compose all adjacent cells at native resolution before applying world scale.
 let compactBarnLayers=null;
@@ -27,6 +28,7 @@ export function renderBarnRoom(ctx,camera,state,grid,assets,player){
  for(const rack of BARN_RACKS){const img=assets.images?.get(rack.sprite);if(img)ctx.drawImage(img,rack.x*t,(rack.y-1)*t,2*t,2*t);}
  if(player)drawPlayer(ctx,player,assets);
  if(layers)ctx.drawImage(layers.front,-8*k,-32*k,layers.front.width*k,layers.front.height*k);
+ shadeInterior(ctx,state,'barn',t,BARN_ROOM.w,BARN_ROOM.h);
  if(player&&barnAction(state,player.aim||player.direction)==='exitBarn'){ctx.strokeStyle='#fff0ad';ctx.lineWidth=2/zoom;ctx.strokeRect(BARN_INSIDE_DOOR.x*t+2,BARN_INSIDE_DOOR.y*t+2,t-4,t-4);}
  ctx.restore();return BARN_ROOM.w*BARN_ROOM.h;
 }
