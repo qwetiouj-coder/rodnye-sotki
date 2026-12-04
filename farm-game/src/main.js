@@ -26,6 +26,7 @@ const devEnabled=document.querySelector('meta[name="farm-dev-enabled"]')?.conten
 let storage;try{storage=devStorage(window.localStorage,devEnabled);}catch{}
 const loaded=loadLocal(storage);let state=loaded.state,saveOK=loaded.ok;
 const player=new PlayerSystem(state);
+const barnPreviewSize=document.querySelector('meta[name="farm-dev-enabled"]')?.content==='true'?new URLSearchParams(location.search).get('barnSize'):null;
 const camera=new CameraSystem(),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false}),assets=new AssetManager();let grid=false,debug=false,frames=0,last=performance.now(),fps=0;const $=id=>document.getElementById(id);
 function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const w=r.width>=r.height?CONFIG.width:CONFIG.height;camera.resize(w,w*r.height/r.width);centerPlayer();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(canvas.width/camera.w,0,0,canvas.height/camera.h,0,0);}
 new ResizeObserver(resize).observe(canvas);resize();
@@ -155,6 +156,7 @@ function frame(now){
 
  if(positionDirty&&((wasMoving&&!player.moving)||now-lastPositionSave>=1000)){commit();positionDirty=false;lastPositionSave=now;}
  centerPlayer();if(player.actionTime<=0)state.selectedTile=state.activeLocation!=='farm'?null:facingTile(state,player.aim||player.direction);updateActionButton();
+ camera.barnPreviewSize=barnPreviewSize;
  const count=render(ctx,camera,state,grid,assets,player);frames++;if(now-last>=500){fps=Math.round(frames*1000/(now-last));frames=0;last=now;if(debug){const s=state.selectedTile;$('debug').textContent=`FPS ${fps} | Z ${camera.zoom.toFixed(2)} | X ${Math.floor(camera.x/64)} Y ${Math.floor(camera.y/64)} | Тайлов ${count} | Выбор ${s?`${s.x},${s.y}`:'—'}`;}}
  requestAnimationFrame(frame);
 }requestAnimationFrame(frame);

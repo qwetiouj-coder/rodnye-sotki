@@ -67,9 +67,25 @@ with sync_playwright() as p:
       g.drawImage=(im,...args)=>{if(images.includes(im))calls.push(im);return draw(im,...args);};
       for(const [day,index] of [[1,0],[29,0],[57,0],[85,1]]){s.day=day;calls.length=0;render(g,{x:18*64,y:9*64,w:960,h:640,zoom:1},s,false,assets,null);if(calls.length!==1||calls[0]!==images[index])return false;}
       for(let y=7;y<=9;y++)for(let x=18;x<=22;x++)if(tileAt(s,x,y).landmark?.id!=='barn'||walkable(s,x,y))return false;
-      window.barnPreview=c.toDataURL();return true;
+      window.barnPreview=c.toDataURL();
+      const bounds=[];
+      g.drawImage=(im,...args)=>{if(images.includes(im))bounds.push({im,args});return draw(im,...args);};
+      for(const [mode,scale] of [['A',1.75],['B',1.5],[null,2]]){
+        for(const [day,index] of [[29,0],[85,1]]){
+          s.day=day;bounds.length=0;
+          render(g,{x:18*64,y:9*64,w:960,h:640,zoom:1,barnPreviewSize:mode},s,false,assets,null);
+          const hit=bounds[0],base=10*64-10;
+          if(bounds.length!==1||hit.im!==images[index]||hit.args.length!==4)return false;
+          const [x,y,w,h]=hit.args;
+          if(x!==18*64+160-96*scale||y!==base-150*scale||w!==192*scale||h!==160*scale)return false;
+          if(day===85&&mode)window['barnSize'+mode]=c.toDataURL();
+        }
+      }
+      return true;
     }""")
     (report/'barn-preview.png').write_bytes(base64.b64decode(page.evaluate('window.barnPreview').split(',')[1]))
+    for mode in ('A','B'):
+        (report/f'barn-size-{mode}.png').write_bytes(base64.b64decode(page.evaluate(f'window.barnSize{mode}').split(',')[1]))
     assert page.evaluate("""() => {
       const tiles=Array.from({length:4},(_,i)=>assets.images.get('grass_winter_0'+(i+1)));
       if(tiles.some(im=>!im||im.width!==32||im.height!==32))return false;

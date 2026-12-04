@@ -1,6 +1,6 @@
 {
   "name": "farm-game",
-  "version": "0.5.8-dev.51",
+  "version": "0.5.8-dev.52",
   "private": true,
   "type": "module",
   "scripts": {
