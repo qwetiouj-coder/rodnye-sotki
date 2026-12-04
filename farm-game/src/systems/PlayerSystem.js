@@ -39,7 +39,7 @@ export function findPath(state,start,target,adjacent=false){
 }
 export class PlayerSystem{
  constructor(state){this.reset(state);}
- reset(state){this.state=state;this.path=[];this.pending=null;this.x=state.player.x;this.y=state.player.y;this.direction='down';this.aim=null;this.freeMoving=false;this.falls=[];this.effects=new ImpactEffects();this.phase=0;this.progress=0;this.actionTime=0;this.actionTool=null;this.actionImpact=null;}
+ reset(state){this.state=state;this.path=[];this.pending=null;this.x=state.player.x;this.y=state.player.y;this.direction='down';this.aim=null;this.freeMoving=false;this.falls=[];this.lootPopups=[];this.effects=new ImpactEffects();this.phase=0;this.progress=0;this.actionTime=0;this.actionTool=null;this.actionImpact=null;}
  cancel(){this.freeMoving=false;this.path=[];this.pending=null;this.progress=0;this.x=this.state.player.x;this.y=this.state.player.y;this.actionTime=0;this.actionTool=null;this.actionImpact=null;}
  // Continuous motion uses a small circular collision footprint and substeps.
  move(direction,dt){

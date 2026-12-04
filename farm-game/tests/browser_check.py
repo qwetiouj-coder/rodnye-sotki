@@ -142,7 +142,7 @@ with sync_playwright() as p:
       p.animate('axe',()=>applyTool(s,'axe',target.x,target.y));p.update(.31);
       if(!tileAt(s,target.x,target.y).object||s.energy!==100)return false;
       p.update(.02);p.update(1);
-      if(tileAt(s,target.x,target.y).hits!==1||s.inventory.wood!==0)return false;for(let i=1;i<8;i++)if(!applyTool(s,'axe',target.x,target.y).ok)return false;return !tileAt(s,target.x,target.y).object&&s.energy===95&&s.inventory.wood===3;
+      if(tileAt(s,target.x,target.y).hits!==1||s.inventory.wood!==0)return false;for(let i=1;i<8;i++)if(!applyTool(s,'axe',target.x,target.y).ok)return false;return !tileAt(s,target.x,target.y).object&&s.energy===95&&s.inventory.wood===0&&s.drops.some(d=>d.id==='wood'&&d.count===3);
     }""")
     print('ART-03B: tree remains until axe impact; one reward verified')
     assert page.evaluate("""() => {
@@ -169,7 +169,7 @@ with sync_playwright() as p:
       p.animate('pickaxe',()=>applyTool(s,'pickaxe',target.x,target.y));p.update(.31);
       if(!tileAt(s,target.x,target.y).object||s.energy!==100)return false;
       p.update(.02);p.update(1);
-      if(tileAt(s,target.x,target.y).hits!==1||s.inventory.stone!==0)return false;for(let i=1;i<4;i++)if(!applyTool(s,'pickaxe',target.x,target.y).ok)return false;return !tileAt(s,target.x,target.y).object&&s.energy===95&&s.inventory.stone===3;
+      if(tileAt(s,target.x,target.y).hits!==1||s.inventory.stone!==0)return false;for(let i=1;i<4;i++)if(!applyTool(s,'pickaxe',target.x,target.y).ok)return false;return !tileAt(s,target.x,target.y).object&&s.energy===95&&s.inventory.stone===0&&s.drops.some(d=>d.id==='stone'&&d.count===3);
     }""")
     print('ART-03B: rock remains until pickaxe impact; one reward verified')
     assert page.evaluate("""() => {
@@ -427,7 +427,7 @@ with sync_playwright() as p:
         # Legacy exact-tile scenarios use center fixtures after actual touch movement;
         # independent free-motion tests below verify fractional positions without snapping.
         route=page.evaluate("""([x,y])=>{
-          const q=tileAt(state,x,y),adjacent=!!(q.object||state.selectedTool)&&!(!q.object&&q.pond);
+          const q=tileAt(state,x,y),adjacent=!!(q.object||state.selectedTool||q.crop)&&!(!q.object&&q.pond);
           return {path:findPath(state,{x:Math.round(state.player.x),y:Math.round(state.player.y)},{x,y},adjacent),adjacent,pond:!!q.pond,blocked:!!q.object};
         }""",[x,y])
         assert route['path'] is not None, (x,y,route)
@@ -459,7 +459,7 @@ with sync_playwright() as p:
     # Manual drag, two-finger pinch and mouse wheel cannot change the camera.
     assert page.locator('.camera,#plus,#minus,#home').count()==0
     camera_before=page.evaluate('[camera.x,camera.y,camera.zoom]')
-    assert camera_before[2]==.95
+    assert camera_before[2]==1.10
     x=rect['x']+rect['width']*.50
     y=rect['y']+rect['height']*.28
     touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y,'id':1}]})
@@ -499,9 +499,9 @@ with sync_playwright() as p:
     pos=page.evaluate('state.player.x')
     assert 13<pos<14
     assert abs(page.evaluate('camera.x')-(before+(pos-14)*64))<.00001
-    assert page.evaluate('camera.zoom')==.95
+    assert page.evaluate('camera.zoom')==1.10
     page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
-    print('Fixed camera: no controls, drag, pinch or wheel; follows farmer at original zoom')
+    print('Fixed camera: no controls, drag, pinch or wheel; follows farmer at fixed closer zoom')
     # Secondary touch on the action button while the primary finger holds the stick.
     page.evaluate("state.tileOverrides['9,12']={object:{type:'tree',variant:1}}")
     page.locator('[data-tool=axe]').tap()
@@ -528,7 +528,7 @@ with sync_playwright() as p:
         page.wait_for_function("document.getElementById('actionLabel').textContent==='Войти'")
         page.locator('#actionButton').tap()
         page.wait_for_function("state.activeLocation==='home'")
-        assert page.evaluate('state.player.x===2 && state.player.y===2 && camera.zoom===.95')
+        assert page.evaluate('state.player.x===2 && state.player.y===2 && camera.zoom===1.10')
     def leave_room():
         stick_move('down',2000)
         page.wait_for_function("document.getElementById('actionLabel').textContent==='Выйти'")
@@ -558,9 +558,9 @@ with sync_playwright() as p:
       const img=assets.images.get('wood_floor_01');if(!img||img.width!==96||img.height!==96)return false;
       const c=document.createElement('canvas');c.width=1280;c.height=720;const g=c.getContext('2d'),calls=[],draw=g.drawImage.bind(g);
       g.drawImage=(im,...args)=>{calls.push([im,...args]);return draw(im,...args);};
-      const count=render(g,{x:160,y:96,w:1280,h:720,zoom:.95},state,false,assets,player);
+      const count=render(g,{x:160,y:96,w:1280,h:720,zoom:1.10},state,false,assets,player);
       const tiles=calls.filter(a=>a[0]===img);
-      return count===15&&tiles.length===15&&tiles.every(a=>a[3]===32&&a[4]===32&&a[7]===64&&a[8]===64)&&calls.filter(a=>a[0]===assets.images.get('home_interior_atlas')).length===26&&calls.some(a=>a[0]===assets.images.get('bed_01')&&a.slice(1).join(',')==='0,0,64,128')&&calls.some(a=>a[0]===assets.images.get('home_interior_atlas')&&a.slice(1).join(',')==='0,128,64,128,192,-192,128,256');
+      return count===15&&tiles.length===15&&tiles.every(a=>a[3]===32&&a[4]===32&&a[7]===64&&a[8]===64)&&calls.filter(a=>a[0]===assets.images.get('home_interior_atlas')).length===30&&calls.some(a=>a[0]===assets.images.get('bed_01')&&a.slice(1).join(',')==='0,0,64,128')&&calls.some(a=>a[0]===assets.images.get('home_interior_atlas')&&a.slice(1).join(',')==='0,128,64,128,192,-192,128,256');
     }""")
     assert page.evaluate("assets.images.get('bed_01').width===32 && assets.images.get('bed_01').height===64 && !walkable(state,0,0) && !walkable(state,0,1) && walkable(state,1,1)")
     assert page.evaluate("assets.images.get('stove_01').width===64 && assets.images.get('stove_01').height===32 && [3,4].every(x=>!walkable(state,x,0)&&walkable(state,x,1))")
@@ -620,12 +620,12 @@ with sync_playwright() as p:
     assert page.evaluate("tileAt(state,13,Math.round(player.y)).terrain==='pier'")
     stick_move('right',350)
     assert page.evaluate("Math.round(state.player.x)===13&&Math.round(state.player.y)===19&&canOccupy(state,player.x,player.y)")
-    assert page.locator('#status').inner_text()=='В воду и заросли нельзя зайти.'
+    assert page.locator('#status').is_hidden()
     page.evaluate("state=createState();player.reset(state);selectTool(null);centerPlayer();commit()")
     print('ART-06A: exact atlas crops, collision, pier joystick walking and water blocking passed')
     # Tap well without opening the house or shipping dialog.
     reach_tile(9,9)
-    assert page.locator('#status').inner_text()=='Колодец.'
+    assert page.locator('#status').is_hidden()
     assert not page.locator('#dayDialog').is_visible()
     assert not page.locator('#shippingDialog').is_visible()
     assert page.evaluate('state.energy===100')
@@ -648,10 +648,12 @@ with sync_playwright() as p:
         assert page.evaluate('state.inventory.wood===0 && player.falls.length===0')
     page.evaluate("""()=>{window.fallAngles=[];const rotate=ctx.rotate.bind(ctx);ctx.rotate=a=>{window.fallAngles.push(a);return rotate(a);}}""")
     page.locator('#actionButton').tap()
-    page.wait_for_function("state.inventory.wood===3 && player.falls.length===1")
+    page.wait_for_function("state.inventory.wood===0 && state.drops.some(d=>d.id==='wood'&&d.count===3) && player.falls.length===1")
     page.screenshot(path=str(report/'tree-fall.png'))
     page.wait_for_function('player.actionTime===0 && player.falls.length===0')
     assert page.evaluate("state.energy===95 && !tileAt(state,9,12).object && [0,48,96].every(x=>window.axeFramesSeen.includes(x)) && window.fallAngles.some(a=>Math.abs(a)>1)")
+    stick_move('left',until='state.inventory.wood===3')
+    assert page.evaluate('state.drops.length===0 && player.lootPopups.some(n=>n.id==="wood"&&n.count===3)')
     print('Tree durability: eight actual action touches, final reward and seasonal sprite fall rotation')
     print('ART-03B: actual action button touch, all three drawn axe phases, one reward passed')
     page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
@@ -671,7 +673,9 @@ with sync_playwright() as p:
         assert page.evaluate('tileAt(state,9,12).hits')==hit
         assert page.evaluate('state.inventory.stone===0')
     page.locator('#actionButton').tap()
-    page.wait_for_function('state.inventory.stone===3 && player.actionTime===0')
+    page.wait_for_function("state.inventory.stone===0 && state.drops.some(d=>d.id==='stone'&&d.count===3) && player.actionTime===0")
+    stick_move('left',until='state.inventory.stone===3')
+    assert page.evaluate('state.drops.length===0 && player.lootPopups.some(n=>n.id==="stone"&&n.count===3)')
     assert page.evaluate("state.energy===95 && !tileAt(state,9,12).object && [0,48,96].every(x=>window.pickaxeFramesSeen.includes(x))")
     print('ART-03B: actual action button touch, all three drawn pickaxe phases, one reward passed')
     page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
@@ -725,7 +729,8 @@ with sync_playwright() as p:
     }""")
     energy=page.evaluate('state.energy')
     xp=page.evaluate('state.skills.farming.xp')
-    page.locator('[data-tool=harvest]').tap();reach_tile(9,11)
+    assert page.locator('[data-tool=harvest]').count()==0
+    assert page.evaluate('state.selectedTool===null');reach_tile(9,11)
     page.wait_for_function("!tileAt(state,9,11).crop && player.actionTime===0")
     assert page.evaluate('state.inventory.wheat')==1
     assert page.evaluate('state.energy')==energy-1

@@ -16,15 +16,11 @@ function homeWalls(ctx,atlas,t){
  }
 }
 function homeTrim(ctx,atlas,t){
- const last=HOME_ROOM.h-1,right=HOME_ROOM.w-1,door=HOME_INSIDE_DOOR.x;
- for(let y=0;y<last;y++){
-  homeArtCell(ctx,atlas,y===0?15:12,0,y,t);
-  homeArtCell(ctx,atlas,y===0?16:13,right,y,t);
- }
- for(let x=0;x<HOME_ROOM.w;x++){
-  const id=x===0?17:x===right?18:x===door?22:x===door-1?20:x===door+1?19:14;
-  homeArtCell(ctx,atlas,id,x,last,t);
- }
+ if(!atlas)return;const w=HOME_ROOM.w,h=HOME_ROOM.h,door=HOME_INSIDE_DOOR.x,k=t/32;
+ const strip=(id,sx,sy,sw,sh,x,y)=>ctx.drawImage(atlas,(id%6)*32+sx,Math.floor(id/6)*32+sy,sw,sh,x*k,y*k,sw*k,sh*k);
+ for(let y=0;y<h;y++){strip(y===0?15:12,0,0,9,32,-9,y*32);strip(y===0?16:13,23,0,9,32,w*32,y*32);}
+ for(let x=0;x<w;x++){const id=x===door?22:x===door-1?20:x===door+1?19:14;strip(id,0,23,32,9,x*32,h*32);}
+ strip(14,0,23,9,9,-9,h*32);strip(14,23,23,9,9,w*32,h*32);
 }
 export function renderHomeRoom(ctx,camera,state,grid,assets,player){
  const {w,h,zoom}=camera,t=CONFIG.tile,left=camera.x-w/2/zoom,top=camera.y-h/2/zoom;
