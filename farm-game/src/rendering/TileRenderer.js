@@ -4,7 +4,6 @@ import {CROPS,cropFrame} from '../config/crops.js';
 import {calendarAt} from '../systems/CalendarSystem.js';
 import {CONFIG} from '../config/game.js';
 import {renderHomeRoom} from './HomeRenderer.js';
-import {renderBarnRoom} from './BarnRenderer.js';
 import {LANDMARKS} from '../config/locations.js';
 import {tileAt} from '../systems/WorldSystem.js';
 import {dropPose} from '../systems/DropSystem.js';
@@ -14,7 +13,7 @@ const TREE_DRAW_SCALE=3; // 64×96 source, 192×288 world; fixed anchor (32,86).
 const palettes={spring:'#8eaf58',summer:'#829f4b',autumn:'#858474',winter:'#a3adb5'};
 function rect(ctx,x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
 function sprite(ctx,assets,id,x,y,w,h,fallback){if(!assets.draw(ctx,id,x,y,w,h)&&fallback)rect(ctx,x,y,w,h,fallback);}
-export function render(ctx,camera,state,grid,assets,player){if(state.activeLocation==='barn')return renderBarnRoom(ctx,camera,state,grid,assets,player);if(state.activeLocation==='home')return renderHomeRoom(ctx,camera,state,grid,assets,player);const {w,h,zoom}=camera,t=CONFIG.tile,left=camera.x-w/2/zoom,top=camera.y-h/2/zoom;const x0=Math.floor(left/t),y0=Math.floor(top/t),x1=Math.ceil((left+w/zoom)/t),y1=Math.ceil((top+h/zoom)/t),season=calendarAt(state.day).season;
+export function render(ctx,camera,state,grid,assets,player){if(state.activeLocation==='home')return renderHomeRoom(ctx,camera,state,grid,assets,player);const {w,h,zoom}=camera,t=CONFIG.tile,left=camera.x-w/2/zoom,top=camera.y-h/2/zoom;const x0=Math.floor(left/t),y0=Math.floor(top/t),x1=Math.ceil((left+w/zoom)/t),y1=Math.ceil((top+h/zoom)/t),season=calendarAt(state.day).season;
  rect(ctx,0,0,w,h,'#35463a');ctx.save();ctx.imageSmoothingEnabled=false;
  // Align camera transform to physical pixels to avoid seams at noninteger zoom.
  const transform=ctx.getTransform();ctx.translate(Math.round(-left*zoom*transform.a)/transform.a,Math.round(-top*zoom*transform.d)/transform.d);ctx.scale(zoom,zoom);
@@ -40,7 +39,6 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
  }
  // Large buildings must render even when their bottom-right tile is outside the viewport.
  for(const l of LANDMARKS.filter(l=>l.type==='house')){const bx=l.x*t,by=l.y*t,base=by+l.h*t-10;const winter=season==='winter',scale=winter?4:2,sw=winter?96:192,sh=winter?96:160,ax=sw/2,ay=winter?87:150;depth.push({y:base,x:bx,draw:()=>sprite(ctx,assets,`house_${season}`,bx+l.w*t/2-ax*scale,base-ay*scale,sw*scale,sh*scale)});}
- for(const l of LANDMARKS.filter(l=>l.type==='barn')){const bx=l.x*t,by=l.y*t,base=by+l.h*t-10;const scale=camera.barnPreviewSize==='A'?1.75:camera.barnPreviewSize==='B'?1.5:2;depth.push({y:base,x:bx,draw:()=>sprite(ctx,assets,season==='winter'?'barn_winter_01':'barn_01',bx+l.w*t/2-96*scale,base-150*scale,192*scale,160*scale)});}
  for(const l of LANDMARKS.filter(l=>l.type==='well')){const bx=l.x*t,by=l.y*t,base=by+l.h*t-10;depth.push({y:base,x:bx,draw:()=>sprite(ctx,assets,season==='winter'?'well_winter_01':'well_01',bx-8,base-148,144,160)});}
  // Falling trees reuse the approved seasonal sprite, pivoting at the trunk.
  for(const f of player?.falls||[]){const px=f.x*t+32,py=f.y*t+38;depth.push({y:py,x:px,draw:()=>{

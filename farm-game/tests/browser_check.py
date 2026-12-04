@@ -16,76 +16,15 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 110
+    assert page.evaluate('assets.images.size') == 105
     assert page.evaluate("""() => {
       const s=createState();s.player={...BARN_ENTRANCE};
-      if(!enterBarn(s,'up')||s.activeLocation!=='barn')return false;
-      const c=document.createElement('canvas');c.width=640;c.height=640;const g=c.getContext('2d'),draw=g.drawImage.bind(g),calls=[];
-      const shelf=assets.images.get('barn_shelf_01');
-      const floor=assets.images.get('barn_floor_01'),atlas=assets.images.get('barn_interior_atlas');
-      if(!shelf||shelf.width!==64||shelf.height!==64||!floor||floor.width!==96||floor.height!==96||!atlas||atlas.width!==192||atlas.height!==96)return false;
-      const native=document.createElement('canvas');native.width=96;native.height=96;
-      const ng=native.getContext('2d');ng.drawImage(floor,0,0);
-      const rgba=ng.getImageData(0,0,96,96).data;
-      for(let y=0;y<96;y++)for(let x=0;x<96;x++)if(rgba[(y*96+x)*4+3]!==255)return false;
-      for(let i=0;i<96;i++)for(let j=0;j<4;j++)if(rgba[(i*96)*4+j]!==rgba[(i*96+95)*4+j]||rgba[i*4+j]!==rgba[(95*96+i)*4+j])return false;
-      const layers=getBarnRoomLayers(floor,atlas);
-      if(layers!==getBarnRoomLayers(floor,atlas)||layers.back.width!==178||layers.back.height!==201)return false;
-      const bg=layers.back.getContext('2d').getImageData(9,0,160,192).data;
-      for(let i=3;i<bg.length;i+=4)if(bg[i]!==255)return false;
-      g.drawImage=(im,...args)=>{if(im===shelf)calls.push(args);return draw(im,...args);};
-      render(g,{x:160,y:64,w:640,h:640,zoom:1},s,false,assets,null);
-      if(calls.length!==4||!calls.every(a=>a.length===4&&a[2]===128&&a[3]===128))return false;
-      if(!walkable(s,2,0)||walkable(s,0,0)||walkable(s,4,3))return false;
-      window.barnInteriorPreview=c.toDataURL();
-      calls.length=0;render(g,{x:160,y:64,w:640,h:640,zoom:1.10},s,false,assets,null);
-      if(calls.length!==4)return false;
-      window.barnInteriorFractionalPreview=c.toDataURL();
+      if(Object.keys(ART_DATA).some(k=>k.startsWith('barn_'))||LANDMARKS.some(l=>l.id==='barn'))return false;
+      if(barnAction(s,'up')!==null)return false;
+      s.activeLocation='barn';s.player={x:2,y:1};s.coins=777;
       const restored=deserializeState(serializeState(s));
-      return restored.activeLocation==='barn'&&exitBarn(restored,'down')&&restored.player.x===20&&restored.player.y===10;
+      return restored.activeLocation==='farm'&&restored.coins===777&&canOccupy(restored,restored.player.x,restored.player.y);
     }""")
-    (report/'barn-interior-preview.png').write_bytes(base64.b64decode(page.evaluate('window.barnInteriorPreview').split(',')[1]))
-    (report/'barn-interior-fractional-preview.png').write_bytes(base64.b64decode(page.evaluate('window.barnInteriorFractionalPreview').split(',')[1]))
-    assert page.evaluate("""() => {
-      const images=['barn_01','barn_winter_01'].map(k=>assets.images.get(k));
-      if(images.some(i=>!i||i.width!==192||i.height!==160))return false;
-      const native=document.createElement('canvas');native.width=192;native.height=160;
-      const ng=native.getContext('2d');
-      const pixels=images.map(im=>{ng.clearRect(0,0,192,160);ng.drawImage(im,0,0);return ng.getImageData(0,0,192,160).data;});
-      let changed=0;
-      for(let i=0;i<pixels[0].length;i+=4){
-        const a=pixels[0][i+3],b=pixels[1][i+3];
-        if(a!==b||(a!==0&&a!==255))return false;
-        if(pixels[0].slice(i,i+4).some((v,j)=>v!==pixels[1][i+j])){
-          if(Math.floor(i/4/192)>82)return false;
-          changed++;
-        }
-      }
-      if(changed!==3197)return false;
-      const s=createState(),c=document.createElement('canvas');c.width=960;c.height=640;
-      const g=c.getContext('2d'),draw=g.drawImage.bind(g),calls=[];
-      g.drawImage=(im,...args)=>{if(images.includes(im))calls.push(im);return draw(im,...args);};
-      for(const [day,index] of [[1,0],[29,0],[57,0],[85,1]]){s.day=day;calls.length=0;render(g,{x:18*64,y:9*64,w:960,h:640,zoom:1},s,false,assets,null);if(calls.length!==1||calls[0]!==images[index])return false;}
-      for(let y=7;y<=9;y++)for(let x=18;x<=22;x++)if(tileAt(s,x,y).landmark?.id!=='barn'||walkable(s,x,y))return false;
-      window.barnPreview=c.toDataURL();
-      const bounds=[];
-      g.drawImage=(im,...args)=>{if(images.includes(im))bounds.push({im,args});return draw(im,...args);};
-      for(const [mode,scale] of [['A',1.75],['B',1.5],[null,2]]){
-        for(const [day,index] of [[29,0],[85,1]]){
-          s.day=day;bounds.length=0;
-          render(g,{x:18*64,y:9*64,w:960,h:640,zoom:1,barnPreviewSize:mode},s,false,assets,null);
-          const hit=bounds[0],base=10*64-10;
-          if(bounds.length!==1||hit.im!==images[index]||hit.args.length!==4)return false;
-          const [x,y,w,h]=hit.args;
-          if(x!==18*64+160-96*scale||y!==base-150*scale||w!==192*scale||h!==160*scale)return false;
-          if(day===85&&mode)window['barnSize'+mode]=c.toDataURL();
-        }
-      }
-      return true;
-    }""")
-    (report/'barn-preview.png').write_bytes(base64.b64decode(page.evaluate('window.barnPreview').split(',')[1]))
-    for mode in ('A','B'):
-        (report/f'barn-size-{mode}.png').write_bytes(base64.b64decode(page.evaluate(f'window.barnSize{mode}').split(',')[1]))
     assert page.evaluate("""() => {
       const tiles=Array.from({length:4},(_,i)=>assets.images.get('grass_winter_0'+(i+1)));
       if(tiles.some(im=>!im||im.width!==32||im.height!==32))return false;

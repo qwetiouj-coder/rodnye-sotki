@@ -158,43 +158,6 @@
       "status": "BASELINE_NOT_REVIEWED",
       "alphaPolicy": "legacy-report"
     },
-    "public/assets/objects/barn_01.png": {
-      "gitBlob": "eb2d67da5d92b4170c8c0a89365615a08538af40",
-      "status": "APPROVED_FOR_PREVIEW",
-      "sha256": "da3551ab22da0ffdcfc28a148bedefdc019bf1d0f49e8ed3a81872253cc8ca7a",
-      "dimensions": [
-        192,
-        160
-      ],
-      "alphaPolicy": "binary",
-      "approvalRef": "2026-12-04 14:04:57 UTC — владелец: «Да» в ответ на предложение проверить точную сезонную пару v6 в игре; окончательная приёмка Android открыта."
-    },
-    "public/assets/objects/barn_floor_01.png": {
-      "gitBlob": "5c76b6581859078d8d545258f1d0c409c1d7d4a3",
-      "status": "REJECTED_BASELINE",
-      "alphaPolicy": "legacy-report"
-    },
-    "public/assets/objects/barn_interior_atlas.png": {
-      "gitBlob": "b7084475691be4494db01ed9280f9ad2998c65f9",
-      "status": "REJECTED_BASELINE",
-      "alphaPolicy": "legacy-report"
-    },
-    "public/assets/objects/barn_shelf_01.png": {
-      "gitBlob": "02e15c52d65a96ef6182aa72accd53d6aa3cd97c",
-      "status": "REJECTED_BASELINE",
-      "alphaPolicy": "legacy-report"
-    },
-    "public/assets/objects/barn_winter_01.png": {
-      "gitBlob": "15858cc332a03f06355d4a04ad108834c464d044",
-      "status": "APPROVED_FOR_PREVIEW",
-      "sha256": "e3f095e1da0b0c4a844abd9cf6959a1b1235848e2e15d2f711478aefb8a2a293",
-      "dimensions": [
-        192,
-        160
-      ],
-      "alphaPolicy": "binary",
-      "approvalRef": "2026-12-04 14:04:57 UTC — владелец: «Да» в ответ на предложение проверить точную сезонную пару v6 в игре; окончательная приёмка Android открыта."
-    },
     "public/assets/objects/bed_01.png": {
       "gitBlob": "a6e9d46db5da872258894f7eddbc70fb3e046b1a",
       "status": "BASELINE_NOT_REVIEWED",

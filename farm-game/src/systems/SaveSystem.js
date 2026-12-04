@@ -1,7 +1,7 @@
 import {DROP_ITEMS} from './DropSystem.js';
 import {syncSlots} from './InventoryLayout.js';
 import {CONFIG} from '../config/game.js';
-import {HOME_DOOR,WELL_ACCESS,HOME_ROOM,HOME_SLEEP_SPOT,HOME_INSIDE_DOOR} from '../config/locations.js';
+import {HOME_DOOR,WELL_ACCESS,HOME_ROOM,HOME_SLEEP_SPOT,HOME_INSIDE_DOOR,BARN_ENTRANCE} from '../config/locations.js';
 import {CROPS,SELL_PRICES,RIPE_GRACE_DAYS} from '../config/crops.js';
 import {createState} from '../core/GameState.js';
 import {pondCell} from '../config/pond.js';
@@ -16,6 +16,7 @@ export const HOME_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-home-room';
 export const BED_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-home-bed';
 export const STOVE_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-home-stove';
 export const BARN_BACKUP_KEY=SAVE_KEY+':before-barn';
+export const BARN_REMOVAL_BACKUP_KEY=SAVE_KEY+':before-barn-removal';
 export const COMPACT_HOME_BACKUP_KEY=SAVE_KEY+':before-home-5x3';
 const integer=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 export function serializeState(state){const {selectedTool,selectedTile,...data}=state;syncSlots(state);data.inventorySlots=state.inventorySlots;return JSON.stringify(data);}
@@ -68,7 +69,9 @@ export function deserializeState(raw){
  if(v.activeLocation==='barn'){
   if(v.version!==5||v.mapRevision!==4||v.barnRevision!==1||!v.player)throw Error('Неверное сохранение сарая');
   s.activeLocation='barn';if(!canOccupy(s,v.player.x,v.player.y))throw Error('Фермер вне сарая или внутри мебели');
-  s.player={x:v.player.x,y:v.player.y};return s;
+  s.activeLocation='farm';
+  const free=[];for(let yy=0;yy<CONFIG.farmHeight;yy++)for(let xx=0;xx<CONFIG.farmWidth;xx++)if(canOccupy(s,xx,yy))free.push({x:xx,y:yy,d:(xx-BARN_ENTRANCE.x)**2+(yy-BARN_ENTRANCE.y)**2});
+  free.sort((a,b)=>a.d-b.d);if(!free.length)throw Error('Нет безопасной позиции после удаления сарая');s.player={x:free[0].x,y:free[0].y};return s;
  }
  if(v.activeLocation==='home'){
   if(v.version!==5||v.mapRevision!==4||![1,2,3,4].includes(v.homeRevision)||!v.player)throw Error('Неверное сохранение дома');
@@ -88,7 +91,7 @@ export function deserializeState(raw){
   candidates.sort((a,b)=>a.d-b.d);if(!candidates.length)throw Error('Нет места в комнате');
   s.player={x:candidates[0].x,y:candidates[0].y};return s;
  }
- if(v.player!==undefined){const original=v.player;if(!original||(shift?(!integer(original.x,0,23)||!integer(original.y,0,legacy&&v.version===5?35:23)):(!Number.isFinite(original.x)||!Number.isFinite(original.y)||original.x<-.5||original.y<-.5||original.x>=CONFIG.farmWidth-.5||original.y>=CONFIG.farmHeight-.5)))throw Error('Неверная позиция фермера');const p={x:original.x+dx,y:original.y+dy},q=tileAt(s,Math.round(p.x),Math.round(p.y));if(legacy&&original.y>=24){const old=pondCell(p.x,p.y-12),next=tileAt(s,p.x,p.y-12);s.player=old&&(old.kind==='='||old.kind==='b')&&next?.open&&!next.object?{x:p.x,y:p.y-12}:{...HOME_DOOR};}else if((legacy&&q?.pond&&q.object)||(oldFence&&q?.object?.type==='fence'))s.player={...HOME_DOOR};else if(q?.landmark?.id==='home')s.player={...HOME_DOOR};else if(q?.landmark?.id==='well')s.player={...WELL_ACCESS};else if(oldBarn&&!canOccupy(s,p.x,p.y)&&p.x>=17&&p.x<=23&&p.y>=6&&p.y<=10){const free=[];for(let yy=0;yy<CONFIG.farmHeight;yy++)for(let xx=0;xx<CONFIG.farmWidth;xx++)if(canOccupy(s,xx,yy))free.push({x:xx,y:yy,d:(xx-p.x)**2+(yy-p.y)**2});free.sort((a,b)=>a.d-b.d);if(!free.length)throw Error('Нет безопасной позиции');s.player={x:free[0].x,y:free[0].y};}else{if(!q?.open||q.object||!canOccupy(s,p.x,p.y))throw Error('Фермер внутри препятствия');s.player={x:p.x,y:p.y};}}return s;
+ if(v.player!==undefined){const original=v.player;if(!original||(shift?(!integer(original.x,0,23)||!integer(original.y,0,legacy&&v.version===5?35:23)):(!Number.isFinite(original.x)||!Number.isFinite(original.y)||original.x<-.5||original.y<-.5||original.x>=CONFIG.farmWidth-.5||original.y>=CONFIG.farmHeight-.5)))throw Error('Неверная позиция фермера');const p={x:original.x+dx,y:original.y+dy},q=tileAt(s,Math.round(p.x),Math.round(p.y));if(legacy&&original.y>=24){const old=pondCell(p.x,p.y-12),next=tileAt(s,p.x,p.y-12);s.player=old&&(old.kind==='='||old.kind==='b')&&next?.open&&!next.object?{x:p.x,y:p.y-12}:{...HOME_DOOR};}else if((legacy&&q?.pond&&q.object)||(oldFence&&q?.object?.type==='fence'))s.player={...HOME_DOOR};else if(q?.landmark?.id==='home')s.player={...HOME_DOOR};else if(q?.landmark?.id==='well')s.player={...WELL_ACCESS};else if(!canOccupy(s,p.x,p.y)&&p.x>=17&&p.x<=23&&p.y>=6&&p.y<=10){const free=[];for(let yy=0;yy<CONFIG.farmHeight;yy++)for(let xx=0;xx<CONFIG.farmWidth;xx++)if(canOccupy(s,xx,yy))free.push({x:xx,y:yy,d:(xx-p.x)**2+(yy-p.y)**2});free.sort((a,b)=>a.d-b.d);if(!free.length)throw Error('Нет безопасной позиции');s.player={x:free[0].x,y:free[0].y};}else{if(!q?.open||q.object||!canOccupy(s,p.x,p.y))throw Error('Фермер внутри препятствия');s.player={x:p.x,y:p.y};}}return s;
 }
 export function loadLocal(storage){try{const raw=storage.getItem(SAVE_KEY);return {state:raw?deserializeState(raw):createState(),message:raw?'Прогресс загружен':'Новая игра',ok:true};}catch{return {state:createState(),message:'Сохранение недоступно или повреждено. Можно импортировать копию.',ok:false};}}
 export function saveLocal(storage,state){try{
@@ -112,5 +115,6 @@ export function saveLocal(storage,state){try{
  if(raw&&!storage.getItem(STOVE_MIGRATION_BACKUP_KEY)){let previous=false;try{previous=JSON.parse(raw)?.homeRevision===2;}catch{}if(previous)storage.setItem(STOVE_MIGRATION_BACKUP_KEY,raw);}
  if(raw&&!storage.getItem(COMPACT_HOME_BACKUP_KEY)){let previous=false;try{previous=[1,2,3].includes(JSON.parse(raw)?.homeRevision);}catch{}if(previous)storage.setItem(COMPACT_HOME_BACKUP_KEY,raw);}
  if(raw&&!storage.getItem(BARN_BACKUP_KEY)){let previous=false;try{previous=JSON.parse(raw)?.barnRevision===undefined;}catch{}if(previous)storage.setItem(BARN_BACKUP_KEY,raw);}
+ if(raw&&!storage.getItem(BARN_REMOVAL_BACKUP_KEY)){let previous=false;try{previous=JSON.parse(raw)?.activeLocation==='barn';}catch{}if(previous)storage.setItem(BARN_REMOVAL_BACKUP_KEY,raw);}
  storage.setItem(SAVE_KEY,serializeState(state));return true;
 }catch{return false;}}
