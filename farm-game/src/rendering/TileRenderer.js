@@ -7,6 +7,7 @@ import {renderHomeRoom} from './HomeRenderer.js';
 import {LANDMARKS} from '../config/locations.js';
 import {tileAt} from '../systems/WorldSystem.js';
 import {dropPose} from '../systems/DropSystem.js';
+import {drawFarmPath} from '../config/paths.js';
 const TREE_DRAW_SCALE=3; // 64×96 source, 192×288 world; fixed anchor (32,86).
 const palettes={spring:'#8eaf58',summer:'#829f4b',autumn:'#858474',winter:'#a3adb5'};
 function rect(ctx,x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
@@ -20,8 +21,9 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
   const q=tileAt(state,x,y);if(!q)continue;tiles.push(q);const px=x*t,py=y*t;rect(ctx,px,py,t+.5,t+.5,palettes[season]);
   sprite(ctx,assets,q.terrain==='dirt'?`dirt_0${q.variant%2+1}`:`grass_${season}_0${q.variant+1}`,px,py,t+.8,t+.8);
   if(q.pond){const img=assets.images?.get('pond_atlas_01');if(img)ctx.drawImage(img,q.pond.col*32,q.pond.row*32,32,32,px,py,t,t);}
+  const pathDrawn=drawFarmPath(ctx,assets,season,q,px,py,t);
   if(q.soil==='tilled')drawSoilTile(ctx,assets,state,q,px,py,t);
-  if(q.decoration&&q.soil!=='tilled')sprite(ctx,assets,`decor_${season}_0${q.decoration}`,px,py,t,t);
+  if(q.decoration&&!pathDrawn&&q.soil!=='tilled')sprite(ctx,assets,`decor_${season}_0${q.decoration}`,px,py,t,t);
   if(grid){ctx.strokeStyle='#31432e55';ctx.lineWidth=1/zoom;ctx.strokeRect(px,py,t,t);}
   if(q.crop){const c=q.crop,d=CROPS[c.type],frame=cropFrame(c,q.watered);depth.push({y:py+52,x:px,draw:()=>{const img=assets.images?.get(`${c.type}_growth_6x32`);if(img)ctx.drawImage(img,frame*32,0,32,32,px,py,t,t);if(!c.rotten&&c.growthDays>=d.days){rect(ctx,px+50,py+5,9,9,'#614a36');rect(ctx,px+52,py+7,5,5,'#ffdb75');}}});}
   const o=q.object;if(!o)continue;

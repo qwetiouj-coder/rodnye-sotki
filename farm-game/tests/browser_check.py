@@ -16,7 +16,8 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 98
+    assert page.evaluate('assets.images.size') == 102
+    assert page.evaluate("['spring','summer','autumn','winter'].every(s=>{const i=assets.images.get('path_'+s+'_atlas');return i?.naturalWidth===256&&i?.naturalHeight===96;})")
     assert page.evaluate("""() => {
       const sample=createState();if(devSample(sample)!==12)return false;
       const surface=document.createElement('canvas');surface.width=640;surface.height=320;
