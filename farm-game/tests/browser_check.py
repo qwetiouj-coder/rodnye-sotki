@@ -16,7 +16,7 @@ with sync_playwright() as p:
     shim='<script>const testStorage=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
-    assert page.evaluate('assets.images.size') == 102
+    assert page.evaluate('assets.images.size') == 105
     assert page.evaluate("['spring','summer','autumn','winter'].every(s=>{const i=assets.images.get('path_'+s+'_atlas');return i?.naturalWidth===256&&i?.naturalHeight===96;})")
     assert page.evaluate("""() => {
       const sample=createState();if(devSample(sample)!==12)return false;
@@ -602,7 +602,7 @@ with sync_playwright() as p:
     print('ART-07A: 9 fence cells, 9 atlas slots, alpha, fixed scale and collision passed')
     # ART-06A: exact atlas crops, pond geometry, walkable pier and real mobile tap.
     assert page.evaluate("""() => {
-      const img=assets.images.get('pond_atlas_01'),s=createState();
+      const img=assets.images.get('pond_atlas_01'),s=createState();s.day=29;
       if(!img||img.width!==384||img.height!==320)return false;
       const c=document.createElement('canvas');c.width=800;c.height=720;
       const g=c.getContext('2d'),calls=[],draw=g.drawImage.bind(g);
@@ -612,7 +612,17 @@ with sync_playwright() as p:
       if(calls.length!==expected||!calls.every(a=>a.length===8&&a[2]===32&&a[3]===32&&a[6]===64&&a[7]===64))return false;
       for(const row of [17,18,19])if(!walkable(s,13,row)||!findPath(s,s.player,{x:13,y:row}))return false;
       if(walkable(s,14,19)||applyTool(s,'hoe',13,18).ok)return false;
-      window.pondPreview=c.toDataURL();return true;
+      window.pondPreview=c.toDataURL();
+      const names=['pond_spring_atlas','pond_atlas_01','pond_autumn_atlas','pond_winter_atlas'];
+      const layers=names.map(k=>assets.images.get(k));
+      if(layers.some(im=>!im||im.width!==384||im.height!==320)||new Set(layers).size!==4)return false;
+      const check=document.createElement('canvas');check.width=384;check.height=320;const cg=check.getContext('2d');
+      const alpha=im=>{cg.clearRect(0,0,384,320);cg.drawImage(im,0,0);return cg.getImageData(0,0,384,320).data;};
+      const reference=alpha(img);
+      for(const im of layers){const a=alpha(im);for(let i=3;i<a.length;i+=4)if(a[i]!==reference[i])return false;}
+      const seasonCalls=[];g.drawImage=(im,...args)=>{if(layers.includes(im))seasonCalls.push(im);return draw(im,...args);};
+      for(let i=0;i<4;i++){seasonCalls.length=0;s.day=1+28*i;render(g,{x:14*64,y:21*64,w:800,h:720,zoom:1},s,false,assets,null);if(seasonCalls.length!==expected||seasonCalls.some(im=>im!==layers[i]))return false;}
+      return true;
     }""")
     (report/'pond-preview.png').write_bytes(base64.b64decode(page.evaluate('window.pondPreview').split(',')[1]))
     page.evaluate("state.player={x:13,y:16};player.reset(state);centerPlayer();commit()")
