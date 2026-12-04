@@ -1,1 +1,1 @@
-export const CONFIG = Object.freeze({width:1280,height:720,tile:64,world:28,farmWidth:28,farmHeight:28,expansionHeight:12,expansions:5,chunk:16,cameraZoom:.95,walkTilesPerSecond:3,seed:7391,seasonDays:28,mineRefresh:'daily',locationUnlock:'progress',merchantPriceMultiplier:1});
+export const CONFIG = Object.freeze({width:1280,height:720,tile:64,world:28,farmWidth:28,farmHeight:28,expansionHeight:12,expansions:5,chunk:16,cameraZoom:1.10,walkTilesPerSecond:3,seed:7391,seasonDays:28,mineRefresh:'daily',locationUnlock:'progress',merchantPriceMultiplier:1});

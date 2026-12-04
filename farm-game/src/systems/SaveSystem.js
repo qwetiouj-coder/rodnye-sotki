@@ -1,3 +1,4 @@
+import {DROP_ITEMS} from './DropSystem.js';
 import {syncSlots} from './InventoryLayout.js';
 import {CONFIG} from '../config/game.js';
 import {HOME_DOOR,WELL_ACCESS,HOME_ROOM,HOME_SLEEP_SPOT,HOME_INSIDE_DOOR} from '../config/locations.js';
@@ -49,6 +50,10 @@ export function deserializeState(raw){
  // Displaced gardens retain crops and water; removed trees/rocks on lost land stay credited in inventory.
  for(const a of displaced){const candidates=[];for(let y=0;y<CONFIG.farmHeight;y++)for(let x=0;x<CONFIG.farmWidth;x++){const k=`${x},${y}`,q=tileAt(clean,x,y);if(q?.open&&!q.object&&!q.landmark&&!q.pond&&!Object.hasOwn(s.tileOverrides,k))candidates.push({k,d:Math.abs(x-a.x)+Math.abs(y-a.y)});}candidates.sort((a,b)=>a.d-b.d);if(!candidates.length)throw Error('Нет свободного места для переноса грядки');s.tileOverrides[candidates[0].k]=a.out;}
  if(v.version>=4){if(!v.shipping?.items||typeof v.shipping.items!=='object'||Array.isArray(v.shipping.items)||!integer(v.shipping.lastPayout,0,10000000000))throw Error('Неверная отгрузка');for(const [id,n] of Object.entries(v.shipping.items)){if(!Object.hasOwn(SELL_PRICES,id)||!integer(n,1,100000000))throw Error('Неверный предмет');s.shipping.items[id]=n;}s.shipping.lastPayout=v.shipping.lastPayout;}s.day=v.day;s.energy=v.energy;s.coins=v.coins;if(Array.isArray(v.inventorySlots))s.inventorySlots=v.inventorySlots;syncSlots(s);
+ if(v.drops!==undefined){
+  if(!Array.isArray(v.drops)||v.drops.length>CONFIG.farmWidth*CONFIG.farmHeight*DROP_ITEMS.length||(shift&&v.drops.length))throw Error('Неверные выпавшие ресурсы');
+  const keys=new Set();for(const d of v.drops){if(!d||!DROP_ITEMS.includes(d.id)||!integer(d.count,1,100000000)||!integer(d.x,0,CONFIG.farmWidth-1)||!integer(d.y,0,CONFIG.farmHeight-1))throw Error('Неверный ресурс');const q=tileAt(s,d.x,d.y),key=`${d.x},${d.y},${d.id}`;if(!q?.open||q.object||q.landmark||q.pond||keys.has(key))throw Error('Неверная позиция ресурса');keys.add(key);s.drops.push({id:d.id,count:d.count,x:d.x,y:d.y});}
+ }
  if(v.homeRevision!==undefined&&![1,2,3,4].includes(v.homeRevision))throw Error('Неизвестная версия дома');
  if(v.activeLocation!==undefined&&!['farm','home'].includes(v.activeLocation))throw Error('Неизвестная локация');
  if(v.activeLocation==='home'){

@@ -18,7 +18,9 @@ with sync_playwright() as p:
     for w,h in [(844,390),(568,320),(390,844),(320,568)]:layout(w,h)
     page.set_viewport_size({'width':844,'height':390});page.wait_for_timeout(120)
     print('HUD: 4 viewport sizes, centered calendar, edge-aligned energy and inventory, 6 exact square slots, HP below energy, compact meters, no permanent hint, no overlap')
-    page.evaluate("status('Проверка')");assert page.locator('#status').is_visible();page.wait_for_function("document.getElementById('status').hidden",timeout=3500)
+    page.evaluate("status('Проверка')");assert page.locator('#status').is_hidden()
+    page.locator('[data-tool=axe]').tap();assert page.locator('#status').inner_text()=='Топор';page.wait_for_timeout(2400);assert page.locator('#status').is_visible();page.wait_for_function("document.getElementById('status').hidden",timeout=1500)
+    page.locator('[data-tool=axe]').tap();assert page.locator('#status').is_hidden()
     page.evaluate("state.energy=72;state.hp=63;commit()");assert page.locator('#energy').inner_text()=='72/100' and page.locator('#hp').inner_text()=='63/100'
     page.evaluate("state.energy=100;state.hp=100;commit()")
     print('HUD: live twin values, transient messages hide automatically')
@@ -36,7 +38,7 @@ with sync_playwright() as p:
         print(f'{tool}: real touch, contact-time particle spawn, actual canvas pixels, expiry')
     # Final hit does not leave a standing shake or duplicate reward.
     page.evaluate('''()=>{state=createState();state.tileOverrides['9,12']={object:{type:"tree",variant:1},hits:7};player.reset(state);player.direction='left';selectTool(null);centerPlayer();commit()}''')
-    page.locator('[data-tool=axe]').tap();page.locator('#actionButton').tap();page.wait_for_function('player.falls.length===1&&player.effects.particles.length>0');assert page.evaluate('player.effects.shakes.size===0&&state.inventory.wood===3')
+    page.locator('[data-tool=axe]').tap();page.locator('#actionButton').tap();page.wait_for_function('player.falls.length===1&&player.effects.particles.length>0');assert page.evaluate('player.effects.shakes.size===0&&state.inventory.wood===0&&state.drops[0].count===3')
     page.wait_for_function('player.falls.length===0&&player.effects.particles.length===0')
     page.evaluate('state=createState();player.reset(state);state.hp=63;commit()');assert page.locator('#hp').inner_text()=='63/100';assert page.evaluate('deserializeState(testStorage.get(SAVE_KEY)).hp===63')
     page.locator('#inventoryToggle').tap();assert page.locator('#inventoryDialog').is_visible();page.locator('#closeInventory').tap()

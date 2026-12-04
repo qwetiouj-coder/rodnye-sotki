@@ -39,6 +39,7 @@ jobs:
           set -o pipefail
           BROWSER_REPORT=../reports python tests/inventory_browser.py 2>&1 | tee ../reports/inventory.txt
           BROWSER_REPORT=../reports python tests/merged_browser.py 2>&1 | tee ../reports/merged.txt
+          BROWSER_REPORT=../reports python tests/drops_browser.py 2>&1 | tee ../reports/drops.txt
       - name: Save preview HTML and PNG
         run: |
           mkdir -p ../preview

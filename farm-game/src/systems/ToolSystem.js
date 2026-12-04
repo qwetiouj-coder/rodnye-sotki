@@ -2,7 +2,7 @@ import {plantCrop,harvestCrop} from './FarmingSystem.js';
 import {TOOL_RULES,SKILL_NAMES,MAX_SKILL_LEVEL} from '../config/tools.js';
 import {tileAt} from './WorldSystem.js';
 import {hasEnergy,spendEnergy} from './EnergySystem.js';
-import {addItem} from './InventorySystem.js';
+import {dropResource} from './DropSystem.js';
 import {gainSkill} from './SkillSystem.js';
 export function applyTool(state,tool,x,y,checkOnly=false){
  const fail=message=>({ok:false,message});
@@ -12,13 +12,14 @@ export function applyTool(state,tool,x,y,checkOnly=false){
  if(!q||!q.open)return fail('Территория закрыта или вне карты.');
  if(q.landmark)return fail('Это особый объект.');
  if(q.pond)return fail('Здесь пруд; инструменты недоступны.');
+ if(tool==='seed:potatoProduce')return plantCrop(state,'potato',x,y,checkOnly,'potato');
  if(tool.startsWith('seed:'))return plantCrop(state,tool.slice(5),x,y,checkOnly);
  if(tool==='seed')return plantCrop(state,'wheat',x,y,checkOnly);
  if(tool==='harvest')return harvestCrop(state,x,y,checkOnly);
  const r=TOOL_RULES[tool];if(!r||!state.tools.includes(tool))return fail('Выбери инструмент.');
  let patch,message;
- if(tool==='axe'){if(q.object?.type!=='tree')return fail('Топор нужен для дерева.');patch={object:null};message='+3 древесины';}
- if(tool==='pickaxe'){if(q.object?.type!=='rock')return fail('Кирка нужна для камня.');patch={object:null};message='+3 камня';}
+ if(tool==='axe'){if(q.object?.type!=='tree')return fail('Топор нужен для дерева.');patch={object:null};message='Древесина выпала на землю';}
+ if(tool==='pickaxe'){if(q.object?.type!=='rock')return fail('Кирка нужна для камня.');patch={object:null};message='Камень выпал на землю';}
  if(tool==='hoe'){if(q.object||q.terrain!=='grass'||q.crop||q.soil==='tilled')return fail('Мотыга нужна для свободной необработанной земли.');patch={soil:'tilled',watered:false,decoration:null};message='Земля вспахана';}
  if(tool==='wateringCan'){if(q.object||q.soil!=='tilled'||q.watered)return fail('Нужна сухая вспаханная земля.');patch={watered:true};message='Грядка полита';}
  if(!patch)return fail('Действие недоступно.');
@@ -29,7 +30,7 @@ export function applyTool(state,tool,x,y,checkOnly=false){
  const key=`${x},${y}`;spendEnergy(state,cost);
  if(!complete){state.tileOverrides[key]={...state.tileOverrides[key],hits};return {ok:true,message:`${tool==='axe'?'Дерево':'Камень'} · ${hits}/${r.hits} ударов${cost?' · −'+cost+' ⚡':''}`,hits,remaining:r.hits-hits};}
  state.tileOverrides[key]={...state.tileOverrides[key],...patch};delete state.tileOverrides[key].hits;
- if(r.resource)addItem(state,r.resource,r.amount);
+ if(r.resource)dropResource(state,r.resource,r.amount,x,y);
  const xp=state.skills[r.skill].level>=MAX_SKILL_LEVEL?0:r.xp;
  const leveled=gainSkill(state,r.skill,xp);
  return {ok:true,message:`${message}${cost?' · −'+cost+' ⚡':''} ${xp?`· +${xp} XP`:``}${leveled?` · ${SKILL_NAMES[r.skill]}: ур. ${state.skills[r.skill].level}!`:''}`,destroyed:r.hits?q.object:null};
