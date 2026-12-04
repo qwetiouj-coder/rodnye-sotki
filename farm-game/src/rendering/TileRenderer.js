@@ -8,6 +8,7 @@ import {LANDMARKS} from '../config/locations.js';
 import {tileAt} from '../systems/WorldSystem.js';
 import {dropPose} from '../systems/DropSystem.js';
 import {drawFarmPath} from '../config/paths.js';
+import {winterGroundVariant} from '../config/winter-ground.js';
 const TREE_DRAW_SCALE=3; // 64×96 source, 192×288 world; fixed anchor (32,86).
 const palettes={spring:'#8eaf58',summer:'#829f4b',autumn:'#858474',winter:'#a3adb5'};
 function rect(ctx,x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
@@ -19,7 +20,7 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
  const tiles=[],depth=[];
  for(let y=Math.max(0,y0-1);y<Math.min(CONFIG.farmHeight,y1+5);y++)for(let x=Math.max(0,x0-2);x<Math.min(CONFIG.farmWidth,x1+4);x++){
   const q=tileAt(state,x,y);if(!q)continue;tiles.push(q);const px=x*t,py=y*t;rect(ctx,px,py,t+.5,t+.5,palettes[season]);
-  sprite(ctx,assets,q.terrain==='dirt'?`dirt_0${q.variant%2+1}`:`grass_${season}_0${q.variant+1}`,px,py,t+.8,t+.8);
+  sprite(ctx,assets,q.terrain==='dirt'?`dirt_0${q.variant%2+1}`:`grass_${season}_0${(season==='winter'?winterGroundVariant(x,y):q.variant)+1}`,px,py,t+.8,t+.8);
   if(q.pond){const img=assets.images?.get(season==='summer'?'pond_atlas_01':'pond_'+season+'_atlas')||assets.images?.get('pond_atlas_01');if(img)ctx.drawImage(img,q.pond.col*32,q.pond.row*32,32,32,px,py,t,t);}
   const pathDrawn=drawFarmPath(ctx,assets,season,q,px,py,t);
   if(q.soil==='tilled')drawSoilTile(ctx,assets,state,q,px,py,t);

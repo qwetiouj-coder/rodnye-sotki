@@ -17,6 +17,23 @@ with sync_playwright() as p:
     page.set_content(html.replace('<head>','<head>'+shim))
     page.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
     assert page.evaluate('assets.images.size') == 105
+    assert page.evaluate("""() => {
+      const tiles=Array.from({length:4},(_,i)=>assets.images.get('grass_winter_0'+(i+1)));
+      if(tiles.some(im=>!im||im.width!==32||im.height!==32))return false;
+      const c=document.createElement('canvas');c.width=32;c.height=32;const g=c.getContext('2d');
+      const data=tiles.map(im=>{g.clearRect(0,0,32,32);g.drawImage(im,0,0);return g.getImageData(0,0,32,32).data;});
+      for(const a of data)for(const b of data)for(let j=0;j<32;j++)for(let k=0;k<4;k++){
+        if(a[(j*32+31)*4+k]!==b[j*32*4+k]||a[(31*32+j)*4+k]!==b[j*4+k])return false;
+      }
+      if(data.some(a=>a.some((v,i)=>i%4===3&&v!==255)))return false;
+      const scene=document.createElement('canvas');scene.width=800;scene.height=640;const ctx2=scene.getContext('2d');
+      const draw=ctx2.drawImage.bind(ctx2),seen=new Set();let mismatch=false;
+      ctx2.drawImage=(im,...args)=>{if(tiles.includes(im)){seen.add(im);if(args.length!==4||tiles[winterGroundVariant(args[0]/64,args[1]/64)]!==im)mismatch=true;}return draw(im,...args);};
+      const s=createState();s.day=85;render(ctx2,{x:14*64,y:10*64,w:800,h:640,zoom:1.10},s,false,assets,null);
+      window.winterGroundPreview=scene.toDataURL();return !mismatch&&seen.size===4;
+    }""")
+    (report/'winter-ground-preview.png').write_bytes(base64.b64decode(page.evaluate('window.winterGroundPreview').split(',')[1]))
+    print('ART-01 winter: 32 exact edge joins, opaque tiles, four deterministic variants on actual Canvas')
     assert page.evaluate("['spring','summer','autumn','winter'].every(s=>{const i=assets.images.get('path_'+s+'_atlas');return i?.naturalWidth===256&&i?.naturalHeight===96;})")
     assert page.evaluate("""() => {
       const sample=createState();if(devSample(sample)!==12)return false;
