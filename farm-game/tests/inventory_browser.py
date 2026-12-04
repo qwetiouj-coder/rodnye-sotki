@@ -13,7 +13,15 @@ with sync_playwright() as p:
    shim='<script>const testStorage=new Map();if('+initial+')testStorage.set("farm-game-art02-preview-v053",'+initial+');Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
    page.set_content(html.replace('<head>','<head>'+shim))
   load(page);page.wait_for_function('assets.images.size===Object.keys(ART_DATA).length');assert not errors,errors
-  page.locator('#inventoryToggle').tap();assert page.locator('#activeSlots button').count()==6;assert page.locator('#inventoryList button').count()==24
+  # A visible, unclipped bar is required, not just an ARIA counter.
+  def check_water(scope,amount):
+   actual=page.evaluate('''([scope,amount])=>{const b=document.querySelector(scope+' [data-item=wateringCan]'),t=b.querySelector('.waterTrack'),f=t.firstElementChild,br=b.getBoundingClientRect(),tr=t.getBoundingClientRect(),fr=f.getBoundingClientRect(),ts=getComputedStyle(t),fs=getComputedStyle(f);return !t.hidden&&ts.clipPath==='none'&&fs.clipPath==='none'&&tr.width>15&&tr.height>=4&&fr.height>=2&&Math.abs(fr.width-(tr.width-2)*amount/12)<1&&tr.left>=br.left&&tr.right<=br.right&&tr.bottom<=br.bottom&&t.textContent===''&&b.querySelector('.slotCount').textContent==='';}''',[scope,amount])
+   assert actual,(w,h,scope,amount)
+  for amount in [12,6,0]:
+   page.evaluate('(n)=>{state.wateringWater=n;commit()}',amount);check_water('#hotbar',amount)
+  page.evaluate('state.wateringWater=6;commit()')
+  page.screenshot(path=str(Path(os.environ.get('BROWSER_REPORT','browser-report')) / f'water-{w}x{h}.png')) if Path(os.environ.get('BROWSER_REPORT','browser-report')).exists() else None
+  page.locator('#inventoryToggle').tap();check_water('#activeSlots',6);assert page.locator('#activeSlots button').count()==6;assert page.locator('#inventoryList button').count()==24
   assert page.evaluate('document.querySelectorAll("#inventoryList img").length===0')
   assert page.evaluate('getComputedStyle(document.querySelector("#inventoryList")).gridTemplateColumns.split(" ").length===6')
   # Every visible slot shares the hotbar skin, including empty cells; no stretching or clipping.

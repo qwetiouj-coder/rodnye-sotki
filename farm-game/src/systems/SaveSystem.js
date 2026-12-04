@@ -28,7 +28,8 @@ export function deserializeState(raw){
  if(typeof raw!=='string'||raw.length>1000000)throw Error('Размер сохранения недопустим');
  const v=JSON.parse(raw),s=createState();
  if(!v||![3,4,5].includes(v.version)||!integer(v.day,1,10000000)||v.maxEnergy!==100||!integer(v.energy,0,100)||!integer(v.coins,0)||v.unlockedExpansion!==0||JSON.stringify(v.openLocations)!=='["farm"]')throw Error('Несовместимое сохранение');
- if(v.dayClockMs!==undefined){if(!Number.isFinite(v.dayClockMs)||v.dayClockMs<0||v.dayClockMs>=DAY_MS)throw Error('Неверное время');s.dayClockMs=v.dayClockMs;}
+ if(v.clockDayMs!==undefined&&v.clockDayMs!==DAY_MS&&v.clockDayMs!==1200000)throw Error('Неверная длительность суток');
+ if(v.dayClockMs!==undefined){const oldPeriod=v.clockDayMs??1200000;if(!Number.isFinite(v.dayClockMs)||v.dayClockMs<0||v.dayClockMs>=oldPeriod)throw Error('Неверное время');s.dayClockMs=oldPeriod===DAY_MS?v.dayClockMs:v.dayClockMs*DAY_MS/oldPeriod;}
  if(v.wateringWater!==undefined){if(!integer(v.wateringWater,0,WATER_CAPACITY))throw Error('Неверный запас воды');s.wateringWater=v.wateringWater;}
  if(v.hp!==undefined||v.maxHp!==undefined){if(v.maxHp!==100||!integer(v.hp,0,100))throw Error('Неверное здоровье');s.hp=v.hp;}
  for(const k of Object.keys(s.inventory)){if(v.version===3&&!Object.hasOwn(v.inventory||{},k)&&['potatoSeed','wheat','potato'].includes(k))continue;if(!integer(v.inventory?.[k],0,100000000))throw Error('Неверный инвентарь');s.inventory[k]=v.inventory[k];}
@@ -131,5 +132,6 @@ export function saveLocal(storage,state){try{
  if(raw&&!storage.getItem(BARN_PLACEMENT_BACKUP_KEY)){let previous=false;try{previous=JSON.parse(raw)?.barnPlacementRevision===undefined;}catch{}if(previous)storage.setItem(BARN_PLACEMENT_BACKUP_KEY,raw);}
  if(raw&&!storage.getItem(BARN_EXPANSION_BACKUP_KEY)){let previous=false;try{previous=JSON.parse(raw)?.barnPlacementRevision!==2;}catch{}if(previous)storage.setItem(BARN_EXPANSION_BACKUP_KEY,raw);}
  if(raw&&!storage.getItem(SAVE_KEY+':before-time-water')){let previous=false;try{const old=JSON.parse(raw);previous=old.dayClockMs===undefined||old.wateringWater===undefined;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-time-water',raw);}
+ if(raw&&!storage.getItem(SAVE_KEY+':before-14-minute-day')){let previous=false;try{const old=JSON.parse(raw);previous=old.dayClockMs!==undefined&&old.clockDayMs!==DAY_MS;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-14-minute-day',raw);}
  storage.setItem(SAVE_KEY,serializeState(state));return true;
 }catch{return false;}}

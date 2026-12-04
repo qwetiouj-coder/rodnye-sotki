@@ -19,7 +19,7 @@ import {tileAt} from './systems/WorldSystem.js';
 import {locationAt,isLocationOpen} from './systems/LocationSystem.js';
 import {tickClock,clockLabel,daylight} from './systems/DaySystem.js';
 import {canRefillWater,refillWater} from './systems/WaterSystem.js';
-import {WATER_CAPACITY,DAY_START_MS} from './config/time-water.js';
+import {DAY_START_MS} from './config/time-water.js';
 import {calendarAt} from './systems/CalendarSystem.js';
 import {CameraSystem} from './systems/CameraSystem.js';
 import {AssetManager} from './rendering/AssetManager.js';
@@ -85,7 +85,7 @@ function performAction(){
  if(s.landmark){
   if(s.landmark.id==='home')status('Вход в дом — у крыльца справа.');
   else if(s.landmark.id==='shipping')openShipping();
-  else if(s.landmark.id==='well'){if(refillWater(state,direction)){commit();showItemName('Вода: '+WATER_CAPACITY+'/'+WATER_CAPACITY);}else status();}
+  else if(s.landmark.id==='well'){if(refillWater(state,direction)){commit();showItemName('Лейка наполнена');}else status();}
   else if(s.landmark.id==='barn')status('Сарай. Вход через ворота.');
   return;
  }

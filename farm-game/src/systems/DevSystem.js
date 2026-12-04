@@ -1,11 +1,14 @@
 import {CONFIG} from '../config/game.js';
 import {CROPS} from '../config/crops.js';
 import {tileAt} from '../systems/WorldSystem.js';
-import {finishDay} from '../systems/DaySystem.js';
+import {DAY_MS,WATER_CAPACITY} from '../config/time-water.js';
+import {finishDay,clockLabel} from '../systems/DaySystem.js';
 import {createState} from '../core/GameState.js';
 import {ART_DATA} from '../config/art-data.js';
 export function devStorage(storage,enabled){if(!enabled||!storage)return storage;return {getItem:key=>storage.getItem('dev:'+key),setItem:(key,value)=>storage.setItem('dev:'+key,value)};}
 export function devGrant(s,item,n){if(!Number.isSafeInteger(n)||n<0)throw Error('Invalid quantity');if(item==='coins')s.coins=Math.min(Number.MAX_SAFE_INTEGER,s.coins+n);else if(Object.hasOwn(s.inventory,item))s.inventory[item]=Math.min(100000000,s.inventory[item]+n);else throw Error('Invalid item');}
+export function devSetHour(s,hour){if(!Number.isFinite(hour)||hour<0||hour>=24)throw Error('Invalid hour');s.dayClockMs=DAY_MS*hour/24;}
+export function devSetWater(s,water){if(!Number.isInteger(water)||water<0||water>WATER_CAPACITY)throw Error('Invalid water');s.wateringWater=water;}
 export function devSeason(s,index){if(!Number.isInteger(index)||index<0||index>3)throw Error('Invalid season');const year=Math.floor((s.day-1)/(4*CONFIG.seasonDays));s.day=year*4*CONFIG.seasonDays+index*CONFIG.seasonDays+1;}
 export function devClear(s){let count=0;for(let y=0;y<CONFIG.farmHeight;y++)for(let x=0;x<CONFIG.farmWidth;x++){const q=tileAt(s,x,y);if(q?.open&&!q.landmark&&['tree','rock'].includes(q.object?.type)){s.tileOverrides[x+','+y]={...s.tileOverrides[x+','+y],object:null};delete s.tileOverrides[x+','+y].hits;count++;}}return count;}
 export function devRipen(s){let count=0;for(const p of Object.values(s.tileOverrides)){if(p.crop&&!p.crop.rotten){p.crop.growthDays=CROPS[p.crop.type].days;count++;}}return count;}
@@ -24,18 +27,20 @@ export function installDevPanel(api){
  const desc=make('p','Изолированное сохранение. Основная ферма не изменяется. Сезон переключается без выплаты и роста.',dialog);desc.className='hint';
  const info=make('p','',dialog);info.id='devInfo';info.className='hint';
  const feedback=make('p','',dialog);feedback.id='devFeedback';feedback.setAttribute('role','status');
- const refresh=()=>{const s=api.state();const d=api.diagnostics();info.textContent='День '+s.day+' · '+s.coins+' монет · '+s.energy+' энергии · '+d.fps+' FPS · '+d.loaded+'/'+Object.keys(ART_DATA).length+' PNG · ошибок '+errors.length;};
+ const refresh=()=>{const s=api.state();const d=api.diagnostics();info.textContent='День '+s.day+' · '+clockLabel(s)+' · '+s.coins+' монет · '+s.energy+' энергии · '+d.fps+' FPS · '+d.loaded+'/'+Object.keys(ART_DATA).length+' PNG · ошибок '+errors.length;};
  function section(title){make('h3',title,dialog);const group=make('div','',dialog);group.className='devGrid';return group;}
  function button(group,id,label,fn){const b=make('button',label,group);b.id=id;b.onclick=()=>{try{const result=fn();if(result!==undefined)feedback.textContent=result;refresh();}catch(e){log('DEV',e);feedback.textContent='Ошибка: '+e.message;refresh();}};return b;}
  function mutate(fn){api.cancel();const result=fn(api.state());api.commit();return result;}
  const r=section('Ресурсы');button(r,'devCoins','+1000 монет',()=>mutate(s=>{devGrant(s,'coins',1000);return 'Монеты добавлены';}));button(r,'devEnergy','100 энергии',()=>mutate(s=>{s.energy=s.maxEnergy;return 'Энергия восстановлена';}));button(r,'devSeeds','+50 семян каждого вида',()=>mutate(s=>{for(const c of Object.values(CROPS))devGrant(s,c.seed,50);return 'Семена добавлены';}));button(r,'devMaterials','+100 дерева и камня',()=>mutate(s=>{devGrant(s,'wood',100);devGrant(s,'stone',100);return 'Материалы добавлены';}));
  const t=section('Время и сезоны');for(const [i,name] of ['Весна','Лето','Осень','Зима'].entries())button(t,'devSeason'+i,name,()=>mutate(s=>{devSeason(s,i);return 'Сезон: '+name;}));button(t,'devNextDay','Следующий день',()=>mutate(s=>{finishDay(s);return 'День '+s.day;}));
+ for(const [hour,label] of [[6,'Утро · 06:00'],[12,'День · 12:00'],[18,'Вечер · 18:00'],[0,'Ночь · 00:00']])button(t,'devHour'+hour,label,()=>mutate(s=>{devSetHour(s,hour);return 'Время: '+clockLabel(s);}));
+ const water=section('Лейка');button(water,'devWaterFull','Наполнить лейку',()=>mutate(s=>{devSetWater(s,WATER_CAPACITY);return 'Лейка наполнена';}));button(water,'devWaterHalf','Половина воды',()=>mutate(s=>{devSetWater(s,WATER_CAPACITY/2);return 'Лейка наполовину полная';}));button(water,'devWaterEmpty','Опустошить лейку',()=>mutate(s=>{devSetWater(s,0);return 'Лейка пуста';}));
  const w=section('Ферма');button(w,'devRipen','Созреть всем растениям',()=>mutate(s=>'Созрело: '+devRipen(s)));button(w,'devSample','Грядки всех стадий',()=>mutate(s=>'Создано: '+devSample(s)+' · клетки 8–13, 13–14'));button(w,'devClear','Убрать деревья и камни',()=>{if(!window.confirm('Расчистить тестовую ферму? Дом, ларь и грядки останутся.'))return 'Отменено';return mutate(s=>'Удалено: '+devClear(s));});
  button(w,'devReset','Новая тестовая ферма',()=>{if(!window.confirm('Сбросить только тестовое сохранение?'))return 'Отменено';api.reset(createState());return 'Тестовая ферма сброшена';});
  const d=section('Диагностика');button(d,'devFPS','FPS и координаты',()=>{api.toggleFPS();return 'Диагностика переключена';});button(d,'devGrid','Сетка тайлов',()=>{api.toggleGrid();return 'Сетка переключена';});
  const gallery=make('details','',dialog);gallery.id='devGallery';make('summary','Галерея всех спрайтов',gallery);const images=make('div','',gallery);images.className='devGallery';gallery.addEventListener('toggle',()=>{if(!gallery.open||images.childElementCount)return;for(const [id,url] of Object.entries(ART_DATA)){const cell=make('div','',images),img=make('img','',cell);img.src=url;img.alt=id;img.loading='lazy';make('small',id,cell);}});
  const report=make('textarea','',dialog);report.id='devReport';report.rows=5;report.readOnly=true;report.placeholder='Отчёт диагностики';report.setAttribute('aria-label','Отчёт диагностики');
- function reportText(){const s=api.state(),d=api.diagnostics();return JSON.stringify({version:document.title,mode:'DEV',time:new Date().toISOString(),day:s.day,player:s.player,energy:s.energy,coins:s.coins,inventory:s.inventory,diagnostics:d,errors:[...errors],viewport:{w:innerWidth,h:innerHeight,dpr:devicePixelRatio}},null,2);}
+ function reportText(){const s=api.state(),d=api.diagnostics();return JSON.stringify({version:document.title,mode:'DEV',time:new Date().toISOString(),day:s.day,clock:clockLabel(s),wateringWater:s.wateringWater,player:s.player,energy:s.energy,coins:s.coins,inventory:s.inventory,diagnostics:d,errors:[...errors],viewport:{w:innerWidth,h:innerHeight,dpr:devicePixelRatio}},null,2);}
  button(d,'devExport','Показать отчёт',()=>{report.value=reportText();report.focus();report.select();return 'Отчёт готов — можно скопировать';});
  button(d,'devDownload','Скачать JSON',()=>{report.value=reportText();const url=URL.createObjectURL(new Blob([report.value],{type:'application/json'}));const a=make('a','',dialog);a.href=url;a.download='rodnye-sotki-dev-report.json';a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);return 'Отчёт подготовлен';});
  const exit=make('button','Выйти в обычную игру',dialog);exit.id='devExit';exit.className='wide';exit.onclick=()=>{api.commit();const url=new URL(location.href);url.searchParams.delete('dev');location.assign(url.href);};

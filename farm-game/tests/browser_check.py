@@ -851,6 +851,16 @@ with sync_playwright() as p:
         dev.evaluate('state.energy=1;commit()')
         dev.locator('#devEnergy').tap()
         assert dev.locator('#energy').inner_text()=='100/100'
+        dev.locator('#devHour12').tap()
+        assert dev.locator('#clock').inner_text()=='12:00'
+        dev.locator('#devHour0').tap()
+        assert dev.locator('#clock').inner_text()=='00:00'
+        dev.locator('#devWaterEmpty').tap()
+        assert dev.evaluate('state.wateringWater===0')
+        dev.locator('#devWaterHalf').tap()
+        assert dev.evaluate('state.wateringWater===6')
+        dev.locator('#devWaterFull').tap()
+        assert dev.evaluate('state.wateringWater===12')
         dev.locator('#devSeeds').tap()
         dev.locator('#devMaterials').tap()
         dev.locator('#devSeason3').tap()
