@@ -1,3 +1,4 @@
+import {SNOWDRIFTS_ENABLED,validateSnowdrifts} from './SnowdriftSystem.js';
 import {WEATHER_TYPES} from './WeatherSystem.js';
 import {DAY_MS,WATER_CAPACITY} from '../config/time-water.js';
 import {treeHits,TREE_DAYS} from './TreeSystem.js';
@@ -81,6 +82,7 @@ export function deserializeState(raw){
   }
   if(!q?.open||q.object||q.landmark||q.pond)throw Error('Неверная позиция ресурса');s.drops.push({id:d.id,count:d.count,x,y});}
  }
+ if(v.snowdrifts!==undefined){const drifts=validateSnowdrifts(s,v.snowdrifts,(v.activeLocation===undefined||v.activeLocation==='farm')?v.player:null);if(SNOWDRIFTS_ENABLED)s.snowdrifts=drifts;else if(drifts.length)throw Error('Сугробы ещё не активированы');}
  if(v.homeRevision!==undefined&&![1,2,3,4].includes(v.homeRevision))throw Error('Неизвестная версия дома');
  if(v.activeLocation!==undefined&&!['farm','home','barn'].includes(v.activeLocation))throw Error('Неизвестная локация');
  if(v.activeLocation==='barn'){
