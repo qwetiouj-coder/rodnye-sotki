@@ -1,3 +1,5 @@
+import {FOREST_AREA} from '../config/locations.js';
+import {forestTileAt} from '../systems/ForestSystem.js';
 import {checkFencePlacement} from '../systems/BuildSystem.js';
 import {builtFenceAt} from '../config/fence.js';
 import {drawConnectedBuiltFence} from './BuiltFenceRenderer.js';
@@ -27,9 +29,10 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
  rect(ctx,0,0,w,h,'#35463a');ctx.save();ctx.imageSmoothingEnabled=false;
  // Align camera transform to physical pixels to avoid seams at noninteger zoom.
  const transform=ctx.getTransform();ctx.translate(Math.round(-left*zoom*transform.a)/transform.a,Math.round(-top*zoom*transform.d)/transform.d);ctx.scale(zoom,zoom);
+ const forest=state.activeLocation==='forest_01',mapWidth=forest?FOREST_AREA.w:CONFIG.farmWidth,mapHeight=forest?FOREST_AREA.h:CONFIG.farmHeight;
  const tiles=[],depth=[];
- for(let y=Math.max(0,y0-1);y<Math.min(CONFIG.farmHeight,y1+5);y++)for(let x=Math.max(0,x0-2);x<Math.min(CONFIG.farmWidth,x1+4);x++){
-  const q=tileAt(state,x,y);if(!q)continue;tiles.push(q);const px=x*t,py=y*t;rect(ctx,px,py,t+.5,t+.5,palettes[season]);
+ for(let y=Math.max(0,y0-1);y<Math.min(mapHeight,y1+5);y++)for(let x=Math.max(0,x0-2);x<Math.min(mapWidth,x1+4);x++){
+  const q=forest?forestTileAt(x,y):tileAt(state,x,y);if(!q)continue;tiles.push(q);const px=x*t,py=y*t;rect(ctx,px,py,t+.5,t+.5,palettes[season]);
   sprite(ctx,assets,q.terrain==='dirt'?`dirt_0${q.variant%2+1}`:`grass_${season}_0${(season==='winter'?winterGroundVariant(x,y):q.variant)+1}`,px,py,t+.8,t+.8);
   if(q.pond){const img=assets.images?.get(season==='summer'?'pond_atlas_01':'pond_'+season+'_atlas')||assets.images?.get('pond_atlas_01');if(img)ctx.drawImage(img,q.pond.col*32,q.pond.row*32,32,32,px,py,t,t);}
   const pathDrawn=drawFarmPath(ctx,assets,season,q,px,py,t);
@@ -50,11 +53,11 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
  }
  const rainNow=performance.now();drawRainSplashes(ctx,state,assets,tiles,t,rainNow);
  // Each drift is rendered once, including anchors just outside the viewport.
- const driftArt=assets.images?.get('snowdrift_growth_6x96');if(driftArt)for(const d of state.snowdrifts||[]){const [dw,dh]=SNOWDRIFT_SIZES[d.stage-1];if(d.x+dw<x0-2||d.x>x1+2||d.y+dh<y0-2||d.y>y1+2)continue;depth.push({y:(d.y+dh)*t,x:d.x*t,draw:()=>ctx.drawImage(driftArt,(d.stage-1)*96,0,96,96,(d.x+(dw-3)/2)*t,(d.y+dh-3)*t,3*t,3*t)});}
+ const driftArt=assets.images?.get('snowdrift_growth_6x96');if(!forest&&driftArt)for(const d of state.snowdrifts||[]){const [dw,dh]=SNOWDRIFT_SIZES[d.stage-1];if(d.x+dw<x0-2||d.x>x1+2||d.y+dh<y0-2||d.y>y1+2)continue;depth.push({y:(d.y+dh)*t,x:d.x*t,draw:()=>ctx.drawImage(driftArt,(d.stage-1)*96,0,96,96,(d.x+(dw-3)/2)*t,(d.y+dh-3)*t,3*t,3*t)});}
  // Large buildings must render even when their bottom-right tile is outside the viewport.
- for(const l of LANDMARKS.filter(l=>l.type==='house')){const bx=l.x*t,by=l.y*t,base=by+l.h*t-10;const winter=season==='winter',scale=winter?4:2,sw=winter?96:192,sh=winter?96:160,ax=sw/2,ay=winter?87:150;depth.push({y:base,x:bx,draw:()=>sprite(ctx,assets,`house_${season}`,bx+l.w*t/2-ax*scale,base-ay*scale,sw*scale,sh*scale)});}
- for(const l of LANDMARKS.filter(l=>l.type==='barn')){const bx=l.x*t,by=l.y*t;depth.push({y:by+l.h*t,x:bx,draw:()=>sprite(ctx,assets,season==='winter'?'barn_winter_01':'barn_01',bx,by,l.w*t,l.h*t)});}
- for(const l of LANDMARKS.filter(l=>l.type==='well')){const bx=l.x*t,by=l.y*t,base=by+l.h*t-10;depth.push({y:base,x:bx,draw:()=>sprite(ctx,assets,season==='winter'?'well_winter_01':'well_01',bx-8,base-148,144,160)});}
+ for(const l of LANDMARKS.filter(l=>!forest&&l.type==='house')){const bx=l.x*t,by=l.y*t,base=by+l.h*t-10;const winter=season==='winter',scale=winter?4:2,sw=winter?96:192,sh=winter?96:160,ax=sw/2,ay=winter?87:150;depth.push({y:base,x:bx,draw:()=>sprite(ctx,assets,`house_${season}`,bx+l.w*t/2-ax*scale,base-ay*scale,sw*scale,sh*scale)});}
+ for(const l of LANDMARKS.filter(l=>!forest&&l.type==='barn')){const bx=l.x*t,by=l.y*t;depth.push({y:by+l.h*t,x:bx,draw:()=>sprite(ctx,assets,season==='winter'?'barn_winter_01':'barn_01',bx,by,l.w*t,l.h*t)});}
+ for(const l of LANDMARKS.filter(l=>!forest&&l.type==='well')){const bx=l.x*t,by=l.y*t,base=by+l.h*t-10;depth.push({y:base,x:bx,draw:()=>sprite(ctx,assets,season==='winter'?'well_winter_01':'well_01',bx-8,base-148,144,160)});}
  // Falling trees reuse the approved seasonal sprite, pivoting at the trunk.
  for(const f of player?.falls||[]){const px=f.x*t+32,py=f.y*t+38;depth.push({y:py,x:px,draw:()=>{
   const progress=Math.min(1,f.time/.72),angle=f.side*Math.PI/2*progress*progress;
@@ -62,7 +65,7 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
   treeSprite(ctx,assets,f,f.season,-32*TREE_DRAW_SCALE,-86*TREE_DRAW_SCALE);ctx.restore();
  }});}
  const lootNow=performance.now();
- for(const d of state.drops||[]){if(d.x<x0-1||d.x>x1+1||d.y<y0-1||d.y>y1+1)continue;const px=d.x*t,py=d.y*t;depth.push({y:py+50,x:px,draw:()=>{
+ for(const d of forest?[]:state.drops||[]){if(d.x<x0-1||d.x>x1+1||d.y<y0-1||d.y>y1+1)continue;const px=d.x*t,py=d.y*t;depth.push({y:py+50,x:px,draw:()=>{
   const poses=Array.from({length:Math.min(3,d.count)},(_,i)=>dropPose(d,i,lootNow)).sort((a,b)=>a.y-b.y);
   ctx.save();ctx.fillStyle='#25201966';for(const p of poses){ctx.beginPath();ctx.ellipse(px+32+p.x,py+44+p.y,8,3,0,0,Math.PI*2);ctx.fill();}ctx.restore();
   for(const p of poses)sprite(ctx,assets,'icon_'+d.id,Math.round(px+18+p.x),Math.round(py+16+p.y-p.lift),28,28);

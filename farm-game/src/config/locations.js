@@ -1,5 +1,7 @@
 import {CONFIG} from './game.js';
 export const LOCATIONS=Object.freeze([{id:'farm',name:'Усадьба',x:0,y:0,w:CONFIG.farmWidth,h:CONFIG.farmHeight,focus:[10.5,12.5],type:'farm'}]);
+export const FOREST_AREA=Object.freeze({id:"forest_01",name:"Лес",w:40,h:28,minX:0,minY:0,maxX:40,maxY:28,focus:[38.5,10.5]});
+export const FOREST_GATE_Y=10;
 export const WORLD_BOUNDS=Object.freeze({minX:0,minY:0,maxX:CONFIG.farmWidth,maxY:CONFIG.farmHeight});
 export const LANDMARKS=Object.freeze([{id:'shipping',type:'shipping',name:'Ларь отгрузки',x:11,y:10,location:'farm',description:'Продажа на следующий игровой день.'},{id:'home',type:'house',name:'Дом',x:12,y:7,w:5,h:3,location:'farm',description:'Вход с крыльца справа.'},{id:'barn',type:'barn',name:'Сарай',x:18,y:7,w:4,h:3,location:'farm',description:'Хозяйственная постройка. Вход через ворота.'},{id:'well',type:'well',name:'Колодец',x:8,y:8,w:2,h:2,location:'farm',description:'Деревенский колодец.'}]);
 export const HOME_DOOR=Object.freeze({x:12,y:10});
