@@ -29,7 +29,15 @@ with sync_playwright() as p:
  print('Combined: entry, indoor hotbar blocked, backpack touch drag, saved room + layout reload, exit, energy and counts preserved',flush=True)
  # Open an actual rack through the action button, move items, and verify isolation.
  page.evaluate("state.player={x:20,y:10};player.reset(state);player.direction='up';player.aim='up';commit();updateActionButton()")
- page.locator('#actionButton').tap();page.wait_for_function("state.activeLocation==='barn'")
+ # A held action must not open the next modal while its touch is still active.
+ box=page.locator('#actionButton').bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2
+ client=ctx.new_cdp_session(page);client.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+ page.wait_for_timeout(150)
+ assert page.evaluate("state.activeLocation==='farm'"),'action triggered before release'
+ client.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});page.wait_for_function("state.activeLocation==='barn'")
+ page.evaluate("state.player={x:1,y:1};player.reset(state);player.direction='up';player.aim='up';commit();updateActionButton();document.getElementById('actionButton').dispatchEvent(new PointerEvent('click',{button:0,pointerType:'touch',detail:0,bubbles:true}))")
+ page.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
+ assert page.locator('#inventoryDialog').is_hidden(),'late touch click reopened rack'
  def open_rack(x):
   page.evaluate("(x)=>{state.player={x,y:1};player.reset(state);player.direction='up';player.aim='up';commit();updateActionButton()}",x)
   page.wait_for_function("document.getElementById('actionLabel').textContent==='Открыть'")

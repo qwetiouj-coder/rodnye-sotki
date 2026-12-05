@@ -22,9 +22,20 @@ export class ControlSystem{
   const stop=e=>{if(e.pointerId===this.pointer)this.resetStick();};
   for(const name of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(name,stop);
   stick.addEventListener('contextmenu',e=>e.preventDefault());
-  // Handle the second finger independently of the primary stick pointer.
-  action.addEventListener('pointerdown',e=>{if(e.button===0&&!blocked()){e.preventDefault();onAction();}});
-  action.addEventListener('click',e=>{if(e.detail===0&&!blocked())onAction();});
+  // A separate action pointer; commit only on release, before any compatibility click.
+  this.actionPointer=null;this.actionButton=action;
+  action.addEventListener('pointerdown',e=>{
+   if(e.button!==0||this.actionPointer!==null||blocked())return;
+   e.preventDefault();this.actionPointer=e.pointerId;action.setPointerCapture(e.pointerId);
+  });
+  action.addEventListener('pointerup',e=>{
+   if(e.pointerId!==this.actionPointer)return;
+   e.preventDefault();this.resetAction();const r=action.getBoundingClientRect();
+   if(!blocked()&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)onAction();
+  });
+  for(const name of ['pointercancel','lostpointercapture'])action.addEventListener(name,e=>{if(e.pointerId===this.actionPointer)this.resetAction();});
+  // Native keyboard/assistive activation only; touch/mouse click is already handled.
+  action.addEventListener('click',e=>{if(e.detail===0&&!e.pointerType&&!e.sourceCapabilities?.firesTouchEvents&&!blocked())onAction();});
   window.addEventListener('keydown',e=>{
    if(blocked()||e.target?.closest?.('input,textarea,select,[contenteditable]')||e.ctrlKey||e.altKey||e.metaKey)return;
    if(CONTROL_KEYS[e.code]){e.preventDefault();if(!this.keys.has(e.code))this.keys.set(e.code,CONTROL_KEYS[e.code]);}
@@ -38,6 +49,7 @@ export class ControlSystem{
   const id=this.pointer;this.pointer=null;this.touchDirection=null;this.knob.style.transform='translate(0px,0px)';
   if(id!==null&&this.stick.hasPointerCapture(id))this.stick.releasePointerCapture(id);
  }
- clear(){this.resetStick();this.keys.clear();}
+ resetAction(){const id=this.actionPointer;this.actionPointer=null;if(id!==null&&this.actionButton.hasPointerCapture(id))this.actionButton.releasePointerCapture(id);}
+ clear(){this.resetStick();this.resetAction();this.keys.clear();}
  get direction(){if(this.pointer!==null)return this.touchDirection;const keys=new Set(this.keys.values()),dx=Number(keys.has('right'))-Number(keys.has('left')),dy=Number(keys.has('down'))-Number(keys.has('up'));return stickDirection(dx,dy,0);}
 }
