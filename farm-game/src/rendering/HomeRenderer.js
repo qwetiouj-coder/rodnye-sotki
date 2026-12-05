@@ -1,4 +1,4 @@
-import {HOME_ROOM,HOME_INSIDE_DOOR,HOME_BED,HOME_STOVE,HOME_HATCH} from '../config/locations.js';
+import {HOME_ROOM,HOME_INSIDE_DOOR,HOME_BED,HOME_STOVE,HOME_HATCH,CELLAR_LADDER} from '../config/locations.js';
 import {CONFIG} from '../config/game.js';
 import {drawPlayer} from './PlayerRenderer.js';
 import {drawHomeWindow} from './WindowRenderer.js';
@@ -38,8 +38,9 @@ export function renderHomeRoom(ctx,camera,state,grid,assets,player){
  }
  homeWalls(ctx,atlas,t);
  if(!cellar)drawHomeWindow(ctx,assets,state,t);
+ else {const ladder=assets.images?.get(CELLAR_LADDER.sprite);if(ladder)ctx.drawImage(ladder,CELLAR_LADDER.x*t,CELLAR_LADDER.y*t,CELLAR_LADDER.w*t,CELLAR_LADDER.h*t);}
  if(!cellar&&atlas)ctx.drawImage(atlas,64,128,64,64,HOME_RUG.x*t,HOME_RUG.y*t,HOME_RUG.w*t,HOME_RUG.h*t);
- const hatch=assets.images?.get(HOME_HATCH.sprite);if(hatch)ctx.drawImage(hatch,HOME_HATCH.x*t,HOME_HATCH.y*t,t,t);
+ const hatch=assets.images?.get(HOME_HATCH.sprite);if(!cellar&&hatch)ctx.drawImage(hatch,HOME_HATCH.x*t,HOME_HATCH.y*t,t,t);
  const ms=performance.now();
  const furniture=cellar?[]:[
   {depth:(HOME_BED.y+HOME_BED.h)*t,draw:()=>assets.draw(ctx,HOME_BED.sprite,HOME_BED.x*t,HOME_BED.y*t,HOME_BED.w*t,HOME_BED.h*t)},
@@ -50,7 +51,7 @@ export function renderHomeRoom(ctx,camera,state,grid,assets,player){
  homeTrim(ctx,atlas,t,cellar);
  shadeInterior(ctx,state,cellar?'cellar':'home',t,HOME_ROOM.w,HOME_ROOM.h,ms);
  const a=player&&(cellarAction(state,player.aim||player.direction)||homeAction(state,player.aim||player.direction));
- if(a==='enterCellar'||a==='exitCellar'){ctx.strokeStyle='#fff0ad';ctx.lineWidth=2/zoom;ctx.strokeRect(HOME_HATCH.x*t+2,HOME_HATCH.y*t+2,t-4,t-4);}
+ if(a==='enterCellar'||a==='exitCellar'){ctx.strokeStyle='#fff0ad';ctx.lineWidth=2/zoom;const p=cellar?{x:CELLAR_LADDER.x,y:-1}:HOME_HATCH;ctx.strokeRect(p.x*t+2,p.y*t+2,t-4,t-4);}
  if(a==='exit'||a==='sleep'){const p=a==='exit'?HOME_INSIDE_DOOR:HOME_BED;ctx.strokeStyle='#fff0ad';ctx.lineWidth=2/zoom;ctx.strokeRect(p.x*t+2,p.y*t+2,(p.w||1)*t-4,(p.h||1)*t-4);}
  ctx.restore();return HOME_ROOM.w*HOME_ROOM.h;
 }
