@@ -65,12 +65,11 @@ const actionLabels={buildFence:'Поставить',buildFenceSection:'Пост�
 let lastActionKey=null;
 function updateActionButton(){
  const tool=state.selectedTool,action=cellarAction(state,player.aim||player.direction)||barnAction(state,player.aim||player.direction)||homeAction(state,player.aim||player.direction),inside=!['farm','forest_01'].includes(state.activeLocation);
- const building=['buildFence','buildFenceSection'].includes(tool)&&!inside;const special=building?null:canRefillWater(state,player.aim||player.direction)?['💧','Набрать']: (action==='enter'||action==='enterBarn')?['↗','Войти']:(action==='exit'||action==='exitBarn')?['↙','Выйти']:action==='enterCellar'?['↓','Спуститься']:action==='exitCellar'?['↑','Подняться']:inside&&nearestCrate(state)&&heldCrateItem(state)?['↓','Положить']:action==='sleep'?['☾','Спать']:action==='openRack'?['▤','Открыть']:action==='stoveOpen'?['▤','Открыть']:action==='stoveClose'?['▣','Закрыть']:action==='stoveFuel'?['♨','Подложить дрова']:inside?['✦','Действие']:null;
+ const building=['buildFence','buildFenceSection'].includes(tool)&&state.activeLocation==='farm';const special=building?null:canRefillWater(state,player.aim||player.direction)?['💧','Набрать']: (action==='enter'||action==='enterBarn')?['↗','Войти']:(action==='exit'||action==='exitBarn')?['↙','Выйти']:action==='enterCellar'?['↓','Спуститься']:action==='exitCellar'?['↑','Подняться']:inside&&nearestCrate(state)&&heldCrateItem(state)?['↓','Положить']:action==='sleep'?['☾','Спать']:action==='openRack'?['▤','Открыть']:action==='stoveOpen'?['▤','Открыть']:action==='stoveClose'?['▣','Закрыть']:action==='stoveFuel'?['♨','Подложить дрова']:inside?['✦','Действие']:null;
  $('cancelBuild').hidden=!building;const label=special?.[1]||(tool==='axe'&&facingTile(state,player.aim||player.direction)?.object?.type==='builtFence'?'Разобрать':actionLabels[tool])||(!tool&&facingTile(state,player.aim||player.direction)?.crop?'Собрать':'Действие'),id=special?null:Object.keys(SLOT_ITEMS).find(k=>SLOT_ITEMS[k][2]===tool),key=label+'|'+id;
  if(key!==lastActionKey){lastActionKey=key;if(id)renderItemIcon($('actionIcon'),id);else $('actionIcon').textContent=special?.[0]||'✦';$('actionLabel').textContent=label;$('actionButton').setAttribute('aria-label',label);}
 }
 function selectTool(tool){
- if(state.activeLocation==='forest_01'&&tool!=='axe')tool=null;
  if(!['farm','forest_01','cellar'].includes(state.activeLocation)&&!(state.activeLocation==='home'&&tool==='wood'))tool=null;
  if(player.actionTime>0)player.cancel();
  actionQueued=false;state.selectedTool=tool&&activeToolAvailable(state,tool)?tool:null;
@@ -119,11 +118,11 @@ function performAction(){
 const controls=new ControlSystem($('moveStick'),$('stickKnob'),$('actionButton'),queueAction,modalOpen);
 // Map input is intentionally disabled: the camera follows the farmer only.
 function selectActiveSlot(i){
- const id=syncSlots(state)[i];if(state.activeLocation==='cellar'){const tool=id?'crate:'+id:null;selectTool(state.selectedTool===tool?null:tool);showItemName(id?SLOT_ITEMS[id][0]:'');return;}if(state.activeLocation==='forest_01'&&id!=='axe')return;if(!['farm','forest_01'].includes(state.activeLocation)&&!(state.activeLocation==='home'&&id==='wood'))return;
+ const id=syncSlots(state)[i];if(state.activeLocation==='cellar'){const tool=id?'crate:'+id:null;selectTool(state.selectedTool===tool?null:tool);showItemName(id?SLOT_ITEMS[id][0]:'');return;}if(!['farm','forest_01'].includes(state.activeLocation)&&!(state.activeLocation==='home'&&id==='wood'))return;
  const tool=state.activeLocation==='home'&&id==='wood'?'wood':SLOT_ITEMS[id]?.[2];
  if(!tool){selectTool(null);showItemName(id?SLOT_ITEMS[id][0]:'');return;}
  if(state.selectedTool===tool){selectTool(null);status();return;}
- selectTool(tool);showItemName(tool==='buildFence'?'Строительство: 1 древесина за секцию':tool==='buildFenceSection'?'Строительство: готовая секция забора':SLOT_ITEMS[id][0]);
+ selectTool(tool);showItemName(state.activeLocation==='forest_01'?SLOT_ITEMS[id][0]:tool==='buildFence'?'Строительство: 1 древесина за секцию':tool==='buildFenceSection'?'Строительство: готовая секция забора':SLOT_ITEMS[id][0]);
 }
 const inventoryUI=new InventoryUI({state:()=>state,select:selectActiveSlot,move:(from,to,amount=null)=>{if(inventoryUI.rackId?moveStorageSlot(state,inventoryUI.rackId,from,to,amount):moveSlot(state,from,to)){if(state.selectedTool&&!activeToolAvailable(state,state.selectedTool))selectTool(null);commit();}},dialog:$('inventoryDialog'),hotbar:$('hotbar'),active:$('activeSlots'),bag:$('inventoryList'),hint:$('slotHint'),capacity:$('capacity'),rack:$('rackSlots'),rackCapacity:$('rackCapacity')});
 const cratePopup=new CratePopup($('viewport'),(id,i)=>{if(!modalOpen()&&takeCrateItem(state,id,i)){commit();showItemName('Стопка получена');}});
