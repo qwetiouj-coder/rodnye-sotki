@@ -1,3 +1,4 @@
+import {forestTileAt} from './ForestSystem.js';
 import {CONFIG} from '../config/game.js';
 import {farmPathAt} from '../config/paths.js';
 import {HOME_DOOR,HOME_ENTRANCE,WELL_ACCESS,BARN_ENTRANCE} from '../config/locations.js';
@@ -28,16 +29,18 @@ export function freeTreeTile(s,x,y){
 }
 function insert(s,x,y,variant){s.tileOverrides[x+','+y]={object:{type:'tree',variant,age:0}};}
 export function plantTree(s,id,x,y,checkOnly=false){
- if(s.activeLocation!=='farm'||!Object.hasOwn(TREE_SEEDS,id)||!freeTreeTile(s,x,y))return {ok:false,message:'Для дерева нужна свободная трава вне дорожек и грядок.'};
+ const forest=s.activeLocation==='forest_01',q=forest?forestTileAt(x,y,s):null;
+ const free=forest?!!q&&q.terrain==='grass'&&!q.object&&!s.forestDrops.some(d=>d.x===x&&d.y===y)&&!(Math.abs(s.player.x-x)<.68&&Math.abs(s.player.y-y)<.68):s.activeLocation==='farm'&&freeTreeTile(s,x,y);
+ if(!Object.hasOwn(TREE_SEEDS,id)||!free)return {ok:false,message:'Для дерева нужна свободная трава вне дорожек и грядок.'};
  if(!s.inventory[id])return {ok:false,message:'Нет семян дерева.'};
  if(!hasEnergy(s,1))return {ok:false,message:'Не хватает энергии.'};
  if(checkOnly)return {ok:true,message:'Посадка дерева…'};
- s.inventory[id]--;spendEnergy(s,1);gainSkill(s,'farming',3);insert(s,x,y,TREE_SEEDS[id]);
+ s.inventory[id]--;spendEnergy(s,1);gainSkill(s,'farming',3);if(forest)s.forestPlantings[x+','+y]={object:{type:'tree',variant:TREE_SEEDS[id],age:0}};else insert(s,x,y,TREE_SEEDS[id]);
  return {ok:true,message:(id==='pine_cone'?'Сосна':id==='spruce_cone'?'Ель':'Берёза')+' посажена'};
 }
 export function advanceTrees(s,nextDay,roll=null){
  let grown=0,spawned=0;
- if(calendarAt(s.day).season!=='winter')for(const p of Object.values(s.tileOverrides)){if(p.object?.type==='tree'&&treeAge(p.object)<TREE_DAYS){p.object.age++;grown++;}}
+ if(calendarAt(s.day).season!=='winter')for(const p of [...Object.values(s.tileOverrides),...Object.values(s.forestPlantings||{})]){if(p.object?.type==='tree'&&treeAge(p.object)<TREE_DAYS){p.object.age++;grown++;}}
  if(calendarAt(nextDay).season==='winter')return {treesGrown:grown,treesSpawned:0};
  const candidates=[];
  for(let y=0;y<CONFIG.farmHeight;y++)for(let x=0;x<CONFIG.farmWidth;x++)if(freeTreeTile(s,x,y)){
