@@ -1,3 +1,4 @@
+import {forestTileAt} from './ForestSystem.js';
 import {removeBuiltFence} from './BuildSystem.js';
 import {snowdriftAt,hitSnowdrift} from './SnowdriftSystem.js';
 import {toolStored} from './InventoryLayout.js';
@@ -10,6 +11,18 @@ import {dropResource} from './DropSystem.js';
 import {gainSkill} from './SkillSystem.js';
 export function applyTool(state,tool,x,y,checkOnly=false){
  const fail=message=>({ok:false,message});
+ if(state.activeLocation==='forest_01'){
+  const q=forestTileAt(x,y,state);if(q?.object?.type==='protectedTree')return fail('Старая сосна — часть леса, рубить нельзя.');
+  if(tool!=='axe'||!state.tools.includes('axe')||toolStored(state,'axe')||q?.object?.type!=='tree')return fail('В лесу можно рубить только обычные деревья.');
+  const hits=(q.hits||0)+1,max=treeHits(q.object),cost=Math.floor(5*hits/max)-Math.floor(5*(hits-1)/max);
+  if(!hasEnergy(state,Math.max(1,cost)))return fail('Не хватает энергии. Отдохни в кровати.');
+  if(checkOnly)return {ok:true,message:'Замах топором…'};
+  spendEnergy(state,cost);state.forestChanges[x+','+y]=hits>=max?null:hits;
+  if(hits<max)return {ok:true,message:'Дерево · '+hits+'/'+max+' ударов',hits,remaining:max-hits};
+  const loot=treeLoot(q.object,hash(x+Math.imul(state.day,4567)+1000,y+Math.imul(state.day,7919))/4294967296);
+  if(loot.wood)dropResource(state,'wood',loot.wood,x,y);if(loot.seed)dropResource(state,loot.seed,1,x,y);gainSkill(state,'woodcutting',loot.xp);
+  return {ok:true,message:'Древесина выпала на землю',destroyed:q.object};
+ }
  if(state.activeLocation!=='farm')return fail('В доме инструменты не используются.');
  if(typeof tool!=='string')return fail('Выбери инструмент.');
  const q=tileAt(state,x,y);
