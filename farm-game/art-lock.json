@@ -791,6 +791,17 @@
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
       "approvalRef": "2026-12-05 owner approved simplified eight-frame window sheet and requested in-game placement; cropped and nearest-neighbor adapted to 32px cells."
+    },
+    "public/assets/objects/cellar_ladder.png": {
+      "gitBlob": "c71dbc8bbb69be864531d99e465597122c9482a5",
+      "sha256": "095873dfd459d17a10d40234f8008466b6953080bfdb6d3f4d62392badff30c5",
+      "dimensions": [
+        32,
+        96
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved the wooden ladder and requested it in the cellar; approved source cropped and nearest-neighbor adapted to wall height."
     }
   }
 }
