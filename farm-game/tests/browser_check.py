@@ -689,10 +689,11 @@ with sync_playwright() as p:
       const g=c.getContext('2d');g.drawImage(img,0,0);
       const data=g.getImageData(0,0,120,120).data;
       for(let j=0;j<3;j++)for(let i=0;i<3;i++){let count=0;for(let y=j*40;y<j*40+40;y++)for(let x=i*40;x<i*40+40;x++){const a=data[(y*120+x)*4+3];if(a!==0&&a!==255)return false;count+=a>0;}if(!count)return false;}
+      const env=assets.images.get('environment_fence_2x40');if(!env||env.width!==80||env.height!==40)return false;
       const calls=[],draw=g.drawImage.bind(g);
-      g.drawImage=(im,...args)=>{if(im===img)calls.push(args);return draw(im,...args);};
+      g.drawImage=(im,...args)=>{if(im===env)calls.push(args);return draw(im,...args);};
       render(g,{x:896,y:896,w:1792,h:1792,zoom:1},s,false,assets,null);
-      if(calls.length!==9||!calls.every((a,i)=>a.join(',')===[40,0,40,40,(10+i)*64-8,236,80,80].join(',')))return false;
+      if(calls.length!==9||!calls.every((a,i)=>a.join(',')===[0,0,40,40,(10+i)*64-8,236,80,80].join(',')))return false;
       for(let x=10;x<=18;x++)if(tileAt(s,x,4).object?.type!=='fence'||walkable(s,x,4)||applyTool(s,'axe',x,4).ok)return false;
       window.fencePreview=c.toDataURL();return true;
     }""")

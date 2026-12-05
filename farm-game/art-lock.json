@@ -747,6 +747,17 @@
         96
       ],
       "alphaPolicy": "binary"
+    },
+    "public/assets/objects/environment_fence_2x40.png": {
+      "gitBlob": "68da1bb3720415135cc36fb79fcee91284963f9f",
+      "status": "APPROVED_FOR_PREVIEW",
+      "sha256": "92afff06bfc930cbae362a88a11f00dcc23c951bbac100de9a2e8ebef103aa6b",
+      "approvalRef": "2026-12-05 owner approved exact two-section muted wood concept and requested in-game replacement; cropped and nearest-neighbor adapted to native 40px cells, final game appearance pending manual acceptance",
+      "alphaPolicy": "binary",
+      "dimensions": [
+        80,
+        40
+      ]
     }
   }
 }
