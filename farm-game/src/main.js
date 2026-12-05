@@ -1,53 +1,69 @@
 import {SLOT_ITEMS,ACTIVE_SLOTS,syncSlots,moveSlot,activeToolAvailable} from './systems/InventoryLayout.js';
 import {InventoryUI,itemIcon,renderItemIcon,installStaticIcons} from './ui/InventoryUI.js';
-import {canSleep,sleepAtHome,enterHome,exitHome,homeAction} from './systems/HomeSystem.js';
+import {canSleep,sleepAtHome,enterHome,exitHome,homeAction,interactStove} from './systems/HomeSystem.js';
+import {moveStorageSlot} from './systems/StorageSystem.js';
+import {barnAction,enterBarn,exitBarn,facingRack} from './systems/BarnSystem.js';
 import {PlayerSystem,facingTile,activeTileAt} from './systems/PlayerSystem.js';
 import {ControlSystem} from './systems/ControlSystem.js';
 import {CROPS,SELL_PRICES} from './config/crops.js';
 import {shippingTotal,transferShipping,buySeeds} from './systems/ShippingSystem.js';
 import {isRipe} from './systems/FarmingSystem.js';
+import {collectDrops} from './systems/DropSystem.js';
 import {CONFIG} from './config/game.js';
 import {LOCATIONS} from './config/locations.js';
 import {createState} from './core/GameState.js';
 import {applyTool} from './systems/ToolSystem.js';
+import {treeAge,treeStage,treeSpecies} from './systems/TreeSystem.js';
 import {skillThreshold} from './systems/SkillSystem.js';
 import {TOOL_RULES,SKILL_NAMES,MAX_SKILL_LEVEL} from './config/tools.js';
 import {loadLocal,saveLocal,serializeState,deserializeState} from './systems/SaveSystem.js';
 import {tileAt} from './systems/WorldSystem.js';
 import {locationAt,isLocationOpen} from './systems/LocationSystem.js';
+import {isFatigued} from './systems/EnergySystem.js';
+import {weatherCloud} from './systems/WeatherSystem.js';
+import {tickClock,clockLabel,daylight} from './systems/DaySystem.js';
+import {canRefillWater,refillWater} from './systems/WaterSystem.js';
+import {DAY_MS,SLEEP_MS} from './config/time-water.js';
 import {calendarAt} from './systems/CalendarSystem.js';
 import {CameraSystem} from './systems/CameraSystem.js';
 import {AssetManager} from './rendering/AssetManager.js';
 import {render} from './rendering/TileRenderer.js';
 import {devStorage,installDevPanel} from './systems/DevSystem.js';
 const devEnabled=document.querySelector('meta[name="farm-dev-enabled"]')?.content==='true'&&new URLSearchParams(location.search).get('dev')==='1';
+let devClockSpeed=1,sleepAnimation=null;
 let storage;try{storage=devStorage(window.localStorage,devEnabled);}catch{}
 const loaded=loadLocal(storage);let state=loaded.state,saveOK=loaded.ok;
 const player=new PlayerSystem(state);
 const camera=new CameraSystem(),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false}),assets=new AssetManager();let grid=false,debug=false,frames=0,last=performance.now(),fps=0;const $=id=>document.getElementById(id);
 function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const w=r.width>=r.height?CONFIG.width:CONFIG.height;camera.resize(w,w*r.height/r.width);centerPlayer();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(canvas.width/camera.w,0,0,canvas.height/camera.h,0,0);}
 new ResizeObserver(resize).observe(canvas);resize();
-function status(msg){const el=$('status');if(el.textContent!==msg)el.textContent=msg;}
+let statusUntil=0;
+function status(msg=''){if(!msg){$('status').textContent='';$('status').hidden=true;statusUntil=0;}}
+function showItemName(name){const el=$('status');el.textContent=name;el.hidden=!name;statusUntil=name?performance.now()+3000:0;}
+function resourcePopup(gained){if(gained)player.lootPopups.push({...gained,age:0});}
 const seasonNames={spring:'Весна',summer:'Лето',autumn:'Осень',winter:'Зима'};
 const itemNames=Object.fromEntries(Object.entries(SLOT_ITEMS).map(([id,m])=>[id,m[0]]));
+function updateClockHUD(){const tired=isFatigued(state);if($('fatigueIcon').hidden===tired){$('fatigueIcon').hidden=!tired;$('normalEnergyIcon').hidden=tired;$('energyTrack').setAttribute('aria-label',tired?'Энергия — переутомление, расход ×3':'Энергия');}const label=clockLabel(state);if($('clock').textContent!==label)$('clock').textContent=label;const light=state.activeLocation==='farm'?daylight(state)*weatherCloud(state):1;const filter=light>=1?'none':`brightness(${(.24+.76*light).toFixed(3)}) saturate(${(.62+.38*light).toFixed(3)})`;if(canvas.style.filter!==filter)canvas.style.filter=filter;}
 function updateHUD(){
+ updateClockHUD();
  $('energy').textContent=`${state.energy}/${state.maxEnergy}`;$('coins').textContent=state.coins;syncSlots(state);if(state.selectedTool&&!activeToolAvailable(state,state.selectedTool)){state.selectedTool=null;updateActionButton();}inventoryUI.render();
- $('energyFill').style.width=`${100*state.energy/state.maxEnergy}%`;
- const cal=calendarAt(state.day);$('day').textContent=`${seasonNames[cal.season]} ${cal.seasonDay}/${CONFIG.seasonDays}`;$('day').title=`Год ${cal.year}, день ${state.day}`;
+ $('energyFill').style.width=`${100*state.energy/state.maxEnergy}%`;$('energyTrack').setAttribute('aria-valuenow',String(state.energy));
+ $('hp').textContent=`${state.hp}/${state.maxHp}`;$('hpFill').style.width=`${100*state.hp/state.maxHp}%`;$('hpTrack').setAttribute('aria-valuenow',String(state.hp));
+ const cal=calendarAt(state.day);$('season').textContent=seasonNames[cal.season];$('day').textContent=`День ${cal.seasonDay}/${CONFIG.seasonDays}`;$('day').title=`Год ${cal.year}, день ${state.day}`;
  $('saveStatus').textContent=saveOK?'✓ Локально':'⚠ Нет автосохранения';
  $('saveDetails').textContent=saveOK?'Автосохранение при движении, после действий и смены дня. Оно привязано к браузеру и адресу файла. Сделай резервную копию перед обновлением сборки.':'Автосохранение недоступно. Скопируй код резервной копии и сохрани его в заметках.';
 }
 function commit(){saveOK=saveLocal(storage,state);updateHUD();}
-const actionLabels={axe:'Рубить',pickaxe:'Добыть',hoe:'Вспахать',wateringCan:'Полить',harvest:'Собрать','seed:wheat':'Посадить','seed:potato':'Посадить'};
+const actionLabels={axe:'Рубить',pickaxe:'Добыть',hoe:'Вспахать',wateringCan:'Полить',harvest:'Собрать','seed:wheat':'Посадить','seed:potato':'Посадить','seed:potatoProduce':'Посадить','seed:birch_catkin':'Посадить','seed:spruce_cone':'Посадить'};
 let lastActionKey=null;
 function updateActionButton(){
- const tool=state.selectedTool,action=homeAction(state,player.aim||player.direction),inside=state.activeLocation==='home';
- const special=action==='enter'?['🚪','Войти']:action==='exit'?['🚪','Выйти']:action==='sleep'?['🌙','Спать']:inside?['✋','Действие']:null;
- const label=special?.[1]||actionLabels[tool]||'Действие',id=special?null:Object.keys(SLOT_ITEMS).find(k=>SLOT_ITEMS[k][2]===tool),key=label+'|'+id;
- if(key!==lastActionKey){lastActionKey=key;if(id)renderItemIcon($('actionIcon'),id);else $('actionIcon').textContent=special?.[0]||'✋';$('actionLabel').textContent=label;$('actionButton').setAttribute('aria-label',label);}
+ const tool=state.selectedTool,action=barnAction(state,player.aim||player.direction)||homeAction(state,player.aim||player.direction),inside=state.activeLocation!=='farm';
+ const special=canRefillWater(state,player.aim||player.direction)?['💧','Набрать']: (action==='enter'||action==='enterBarn')?['↗','Войти']:(action==='exit'||action==='exitBarn')?['↙','Выйти']:action==='sleep'?['☾','Спать']:action==='openRack'?['▤','Открыть']:action==='stoveOpen'?['▤','Открыть']:action==='stoveClose'?['▣','Закрыть']:action==='stoveFuel'?['♨','Подложить дрова']:inside?['✦','Действие']:null;
+ const label=special?.[1]||actionLabels[tool]||(!tool&&facingTile(state,player.aim||player.direction)?.crop?'Собрать':'Действие'),id=special?null:Object.keys(SLOT_ITEMS).find(k=>SLOT_ITEMS[k][2]===tool),key=label+'|'+id;
+ if(key!==lastActionKey){lastActionKey=key;if(id)renderItemIcon($('actionIcon'),id);else $('actionIcon').textContent=special?.[0]||'✦';$('actionLabel').textContent=label;$('actionButton').setAttribute('aria-label',label);}
 }
 function selectTool(tool){
- if(state.activeLocation==='home')tool=null;
+ if(state.activeLocation!=='farm'&&!(state.activeLocation==='home'&&tool==='wood'))tool=null;
  if(player.actionTime>0)player.cancel();
  actionQueued=false;state.selectedTool=tool&&activeToolAvailable(state,tool)?tool:null;
  inventoryUI.render();updateActionButton();
@@ -57,42 +73,47 @@ const modalOpen=()=>!!document.querySelector('dialog[open]');
 function queueAction(){if(!modalOpen()&&!document.hidden&&player.actionTime<=0)actionQueued=true;}
 function performAction(){
  if(player.actionTime>0||modalOpen())return;
- const direction=player.aim||player.direction,home=homeAction(state,direction);
+ const direction=player.aim||player.direction,home=homeAction(state,direction),barn=barnAction(state,direction);
+ if(barn==='openRack'){openRack(facingRack(state,direction));return;}
+ if(barn){const entered=barn==='enterBarn',changed=entered?enterBarn(state,direction):exitBarn(state,direction);if(changed){controls.clear();player.reset(state);player.direction=entered?'up':'down';selectTool(null);centerPlayer();commit();status();}return;}
+ if(state.activeLocation==='barn'){status();return;}
  if(home==='enter'||home==='exit'){
   const changed=home==='enter'?enterHome(state,direction):exitHome(state,direction);
-  if(changed){controls.clear();player.reset(state);player.direction=home==='enter'?'up':'down';selectTool(null);centerPlayer();commit();status(home==='enter'?'Дом · выход внизу по центру; сон у дальней стены по центру.':'Усадьба · у крыльца');}
+  if(changed){controls.clear();player.reset(state);player.direction=home==='enter'?'up':'down';selectTool(null);centerPlayer();commit();status();}
   return;
  }
- if(state.activeLocation==='home'){if(home==='sleep')openHome();else status('Дом · выход внизу по центру; сон у дальней стены по центру.');return;}
- const s=facingTile(state,direction),tool=state.selectedTool;
+ if(state.activeLocation==='home'){if(home==='sleep')openHome();else if(home?.startsWith('stove')){if(interactStove(state,direction)){commit();showItemName(home==='stoveFuel'?'Дрова в печи':home==='stoveOpen'?'Печь открыта':'Печь закрыта');updateActionButton();}else showItemName('Печь заполнена или нет дров');}else status();return;}
+ const s=facingTile(state,direction),tool=state.selectedTool|| (s?.crop?'harvest':null);
  state.selectedTile=s;
  if(!s||!s.open){status('За пределами карты');return;}
  if(s.object?.type==='fence'){status('Деревянный забор.');return;}
- if(s.pond){status(s.object?'В воду и заросли нельзя зайти.':s.terrain==='pier'?'Фермер на пирсе.':'Берег пруда.');return;}
+ if(s.pond){if(refillWater(state,direction)){commit();showItemName('Лейка наполнена');}else status(s.object?'В воду и заросли нельзя зайти.':s.terrain==='pier'?'Пирс.':'Берег пруда.');return;}
  if(s.landmark){
   if(s.landmark.id==='home')status('Вход в дом — у крыльца справа.');
   else if(s.landmark.id==='shipping')openShipping();
-  else if(s.landmark.id==='well')status('Колодец.');
+  else if(s.landmark.id==='well'){if(refillWater(state,direction)){commit();showItemName('Лейка наполнена');}else status();}
+  else if(s.landmark.id==='barn')status('Сарай. Вход через ворота.');
   return;
  }
  if(tool){
-  const checked=applyTool(state,tool,s.x,s.y,true);if(!checked.ok){status(checked.message);return;}
+  const checked=applyTool(state,tool,s.x,s.y,true);if(!checked.ok){if(tool==='wateringCan'&&state.wateringWater===0)showItemName('Лейка пуста — набери воду в колодце или пруду');else if(isFatigued(state)&&checked.message.includes('энергии'))showItemName('Переутомление — отдохни в кровати');else status(checked.message);return;}
   status(checked.message);
-  player.animate(tool,()=>{const result=applyTool(state,tool,s.x,s.y);if(result.ok){if(result.destroyed?.type==='tree')player.fallTree(s.x,s.y,result.destroyed.variant,calendarAt(state.day).season);state.selectedTile=tileAt(state,s.x,s.y);commit();}status(result.message);});return;
+  player.animate(tool,()=>{const result=applyTool(state,tool,s.x,s.y);if(result.ok){player.effects.hit(tool,s.x,s.y,player.x,player.y,!result.destroyed);if(result.destroyed?.type==='tree')player.fallTree(s.x,s.y,result.destroyed.variant,calendarAt(state.day).season,result.destroyed.age);state.selectedTile=tileAt(state,s.x,s.y);resourcePopup(result.gained);commit();}status(result.message);});return;
  }
- if(s.crop){status(`${CROPS[s.crop.type].name} · ${s.crop.rotten?'сгнило':isRipe(s.crop)?'созрело':s.crop.growthDays+'/'+CROPS[s.crop.type].days+' дней'} · ${s.watered?'полито':'сухо'}`);return;}
- status(s.object?'Осмотр: '+(s.object.type==='tree'?'дерево':'камень'):'Выбери инструмент для действия.');
+ if(s.crop){status(`${CROPS[s.crop.type].name} · ${s.crop.rotten?'засохло':isRipe(s.crop)?'созрело':s.crop.growthDays+'/'+CROPS[s.crop.type].days+' дней'} · ${s.watered?'полито':'сухо'}`);return;}
+ if(s.object?.type==='tree'){const age=treeAge(s.object);status((treeSpecies(s.object)==='spruce'?'Ель':'Берёза')+' · '+['Семечко','Росток','Саженец','Молодое дерево','Подросшее дерево','Взрослое дерево'][treeStage(s.object)]+' · '+age+'/28 дней роста'+(age<28&&calendarAt(state.day).season==='winter'?' · рост приостановлен':''));return;}
+ status(s.object?'Осмотр: камень':'Выбери инструмент для действия.');
 }
 const controls=new ControlSystem($('moveStick'),$('stickKnob'),$('actionButton'),queueAction,modalOpen);
 // Map input is intentionally disabled: the camera follows the farmer only.
 function selectActiveSlot(i){
- if(state.activeLocation==='home')return;
- const id=syncSlots(state)[i],tool=SLOT_ITEMS[id]?.[2];
- if(!tool){selectTool(null);status(id?SLOT_ITEMS[id][0]+' · предмет в активной ячейке.':'Пустая ячейка.');return;}
- if(state.selectedTool===tool){selectTool(null);status('Стик — движение. Кнопка справа — действие перед фермером.');return;}
- selectTool(tool);status(tool.startsWith('seed:')?SLOT_ITEMS[id][0]+': повернись к вспаханной грядке и нажми «Посадить».':tool==='harvest'?'Сбор: повернись к растению и нажми кнопку справа.':`${SLOT_ITEMS[id][0]} · ${TOOL_RULES[tool].hits?TOOL_RULES[tool].hits+' ударов · '+TOOL_RULES[tool].energy+' ⚡ за объект':TOOL_RULES[tool].energy+' ⚡ за действие'}.`);
+ const id=syncSlots(state)[i];if(state.activeLocation!=='farm'&&!(state.activeLocation==='home'&&id==='wood'))return;
+ const tool=state.activeLocation==='home'&&id==='wood'?'wood':SLOT_ITEMS[id]?.[2];
+ if(!tool){selectTool(null);showItemName(id?SLOT_ITEMS[id][0]:'');return;}
+ if(state.selectedTool===tool){selectTool(null);status();return;}
+ selectTool(tool);showItemName(SLOT_ITEMS[id][0]);
 }
-const inventoryUI=new InventoryUI({state:()=>state,select:selectActiveSlot,move:(from,to)=>{if(moveSlot(state,from,to)){if(state.selectedTool&&!activeToolAvailable(state,state.selectedTool))selectTool(null);commit();}},dialog:$('inventoryDialog'),hotbar:$('hotbar'),active:$('activeSlots'),bag:$('inventoryList'),hint:$('slotHint'),capacity:$('capacity')});
+const inventoryUI=new InventoryUI({state:()=>state,select:selectActiveSlot,move:(from,to,amount=null)=>{if(inventoryUI.rackId?moveStorageSlot(state,inventoryUI.rackId,from,to,amount):moveSlot(state,from,to)){if(state.selectedTool&&!activeToolAvailable(state,state.selectedTool))selectTool(null);commit();}},dialog:$('inventoryDialog'),hotbar:$('hotbar'),active:$('activeSlots'),bag:$('inventoryList'),hint:$('slotHint'),capacity:$('capacity'),rack:$('rackSlots'),rackCapacity:$('rackCapacity')});
 installStaticIcons();
 function quantity(max){const el=document.createElement('input');el.type='number';el.min='1';el.max=String(max);el.step='1';el.value='1';el.inputMode='numeric';el.setAttribute('aria-label','Количество');return el;}
 function renderShop(){const list=$('shopList');list.replaceChildren();$('shopCoins').textContent=state.coins;for(const [id,c] of Object.entries(CROPS)){const row=document.createElement('div');row.className='tradeRow';const label=document.createElement('div');label.append(itemIcon(id==='wheat'?'wheat_seed':'potato'),document.createTextNode(` ${c.name} · ${c.buy} `),itemIcon('coin'),document.createTextNode('/шт.'));const hint=document.createElement('small');hint.textContent=`${c.days} дн. · ${c.seasons.map(k=>seasonNames[k]).join(', ')} · в наличии ${state.inventory[c.seed]}`;label.append(hint);const controls=document.createElement('div');controls.className='tradeControls';const input=quantity(Math.floor(state.coins/c.buy));const b=document.createElement('button');b.textContent='Купить';b.disabled=state.coins<c.buy;b.onclick=()=>{if(buySeeds(state,id,Number(input.value))){commit();renderShop();$('shopMessage').textContent='Семена получены.';}else $('shopMessage').textContent='Проверь количество и монеты.';};controls.append(input,b);row.append(label,controls);list.append(row);}}
@@ -102,13 +123,23 @@ function dragItem(handle,id,input,toBox){let ghost=null,active=null;const clear=
 function renderShipping(){for(const [node,items,toBox] of [[$('shipFrom'),state.inventory,true],[$('shipTo'),state.shipping.items,false]]){node.replaceChildren();let count=0;for(const [id,n] of Object.entries(items)){if(!n||!Object.hasOwn(SELL_PRICES,id))continue;count++;const row=document.createElement('div');row.className='tradeRow';const label=document.createElement('div');if(SLOT_ITEMS[id]?.[1])label.append(itemIcon(SLOT_ITEMS[id][1]));label.append(document.createTextNode(` ${itemNames[id]} × ${n}`));const small=document.createElement('small');small.append(document.createTextNode(`${SELL_PRICES[id]} `),itemIcon('coin'),document.createTextNode('/шт.'));label.append(small);const handle=document.createElement('button');handle.className='dragHandle';handle.textContent='⋮⋮';handle.setAttribute('aria-label','Перетащить '+itemNames[id]);const controls=document.createElement('div');controls.className='tradeControls';const input=quantity(n);const all=document.createElement('button');all.textContent='Все';all.onclick=()=>{input.value=n;};const b=document.createElement('button');b.textContent=toBox?'В ларь':'Вернуть';b.onclick=()=>moveItem(id,Number(input.value),toBox);controls.append(input,all,b);row.append(label,handle,controls);node.append(row);dragItem(handle,id,input,toBox);}if(!count){const empty=document.createElement('small');empty.textContent='Пусто';node.append(empty);}}$('shipTotal').textContent=shippingTotal(state);}
 function openShipping(){$('shipMessage').textContent='';renderShipping();$('shippingDialog').showModal();}
 $('closeShipping').onclick=()=>$('shippingDialog').close();
-$('inventoryToggle').onclick=()=>{player.cancel();controls.clear();actionQueued=false;inventoryUI.cancel();$('inventoryDialog').showModal();inventoryUI.render();};
-$('closeInventory').onclick=()=>$('inventoryDialog').close();
+function openRack(id){if(!id||!state.rackStorage[id])return;player.cancel();controls.clear();actionQueued=false;inventoryUI.cancel();inventoryUI.setRack(id);$('inventoryDialog').showModal();inventoryUI.render();}
+$('inventoryToggle').onclick=()=>{player.cancel();controls.clear();actionQueued=false;inventoryUI.setRack(null);inventoryUI.cancel();$('inventoryDialog').showModal();inventoryUI.render();};
+function closeInventory(){const dialog=$('inventoryDialog');if(!dialog.open)return;inventoryUI.cancel();dialog.close();inventoryUI.setRack(null);}
+const closeInventoryButton=$('closeInventory');
+let inventoryClosePointer=null;
+closeInventoryButton.addEventListener('pointerdown',e=>{if(e.button!==0||inventoryClosePointer!==null)return;e.preventDefault();inventoryClosePointer=e.pointerId;closeInventoryButton.setPointerCapture(e.pointerId);});
+closeInventoryButton.addEventListener('pointerup',e=>{if(e.pointerId!==inventoryClosePointer)return;e.preventDefault();inventoryClosePointer=null;const r=closeInventoryButton.getBoundingClientRect();if(closeInventoryButton.hasPointerCapture(e.pointerId))closeInventoryButton.releasePointerCapture(e.pointerId);if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)closeInventory();});
+for(const event of ['pointercancel','lostpointercapture'])closeInventoryButton.addEventListener(event,e=>{if(e.pointerId===inventoryClosePointer)inventoryClosePointer=null;});
+closeInventoryButton.onclick=()=>closeInventory();
 $('skillsToggle').onclick=()=>{const list=$('skillsList');list.replaceChildren();for(const [id,s] of Object.entries(state.skills)){const row=document.createElement('div');row.className='skillRow';const title=document.createElement('strong');title.textContent=`${SKILL_NAMES[id]} · ур. ${s.level}`;const info=document.createElement('small');const max=s.level===MAX_SKILL_LEVEL;info.textContent=max?'Максимальный уровень':`${s.xp} / ${skillThreshold(s.level)} XP`;const bar=document.createElement('div'),fill=document.createElement('div');bar.className='skillTrack';fill.style.width=`${max?100:s.xp/skillThreshold(s.level)*100}%`;bar.append(fill);row.append(title,info,bar);list.append(row);}$('inventoryDialog').close();$('skillsDialog').showModal();};
 $('closeSkills').onclick=()=>$('skillsDialog').close();
-function openHome(){if(!canSleep(state))return;player.cancel();$('daySummary').textContent=`День ${state.day} завершится. Осталось ${state.energy} энергии. К выплате ${shippingTotal(state)} монет.`;$('dayDialog').showModal();}
+function openHome(){if(!canSleep(state))return;player.cancel();$('daySummary').textContent=`Сон 7 часов. ${clockLabel(state)} → ${clockLabel({dayClockMs:(state.dayClockMs+SLEEP_MS)%DAY_MS})}. Осталось ${state.energy} энергии.`;$('dayDialog').showModal();}
 $('closeDay').onclick=()=>$('dayDialog').close();
-$('confirmDay').onclick=()=>{if(!$('dayDialog').open)return;const report=sleepAtHome(state);if(!report){$('dayDialog').close();status('Подойди к дальней стене комнаты, чтобы спать.');return;}player.reset(state);player.direction='up';selectTool(null);centerPlayer();$('dayDialog').close();commit();status(`День ${state.day} · +${report.payout} 🪙 · созрело ${report.ripe} · сгнило ${report.rotten}`);};
+$('confirmDay').onclick=()=>{if(!$('dayDialog').open||sleepAnimation)return;const start=state.dayClockMs,report=sleepAtHome(state);if(!report){$('dayDialog').close();return;}const wakeDirection=player.direction;player.reset(state);player.direction=wakeDirection;selectTool(null);controls.clear();actionQueued=false;centerPlayer();$('dayDialog').close();sleepAnimation={start,elapsed:0};$('sleepClock').textContent=clockLabel({dayClockMs:start});$('wakeButton').hidden=true;$('sleepScreen').showModal();commit();status();};
+$('sleepScreen').addEventListener('cancel',e=>e.preventDefault());
+$('wakeButton').onclick=()=>{if(!sleepAnimation||$('wakeButton').hidden)return;sleepAnimation=null;$('sleepScreen').close();controls.clear();actionQueued=false;clockWasPaused=true;};
+function updateSleepAnimation(elapsed){if(!sleepAnimation||document.hidden||!$('wakeButton').hidden)return;sleepAnimation.elapsed=Math.min(2400,sleepAnimation.elapsed+elapsed);const progress=sleepAnimation.elapsed/2400;$('sleepClock').textContent=clockLabel({dayClockMs:(sleepAnimation.start+SLEEP_MS*progress)%DAY_MS});if(progress===1){$('wakeButton').hidden=false;$('wakeButton').focus();}}
 $('viewToggle').onclick=()=>{$('inventoryDialog').close();$('viewDialog').showModal();};$('closeView').onclick=()=>$('viewDialog').close();
 $('saveToggle').onclick=()=>{$('inventoryDialog').close();$('saveText').value='';$('backupStatus').textContent='';$('saveDialog').showModal();};
 $('closeSave').onclick=()=>$('saveDialog').close();
@@ -118,13 +149,16 @@ $('resetGame').onclick=()=>$('resetDialog').showModal();$('cancelReset').onclick
 $('confirmReset').onclick=()=>{state=createState();player.reset(state);camera.reset();centerPlayer();selectTool(null);$('resetDialog').close();$('saveDialog').close();commit();status('Новая игра');};
 function centerPlayer(){camera.follow(player,state.activeLocation);}
 $('grid').onclick=()=>{grid=!grid;$('grid').setAttribute('aria-pressed',String(grid));};$('debugToggle').onclick=()=>{debug=!debug;$('debug').hidden=!debug;$('debugToggle').setAttribute('aria-pressed',String(debug));};
-window.addEventListener('pagehide',()=>{controls.clear();actionQueued=false;saveLocal(storage,state);});window.addEventListener('blur',()=>{actionQueued=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden){actionQueued=false;saveLocal(storage,state);}});
-if(devEnabled)installDevPanel({state:()=>state,diagnostics:()=>({fps,zoom:camera.zoom,loaded:assets.images.size,selected:state.selectedTile?{x:state.selectedTile.x,y:state.selectedTile.y}:null}),cancel:()=>player.cancel(),commit,reset:next=>{state=next;player.reset(state);selectTool(null);camera.reset();centerPlayer();commit();},toggleFPS:()=>$('debugToggle').click(),toggleGrid:()=>$('grid').click()});
-centerPlayer();if(saveOK)saveOK=saveLocal(storage,state);updateHUD();updateActionButton();status(state.activeLocation==='home'?'Дом · выход внизу по центру; сон у дальней стены по центру.':'Стик — движение. Кнопка справа — действие перед фермером.');
-let prevFrame=performance.now(),positionDirty=false,lastPositionSave=0;
+window.addEventListener('pagehide',()=>{controls.clear();actionQueued=false;saveLocal(storage,state);});window.addEventListener('blur',()=>{actionQueued=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden){actionQueued=false;saveLocal(storage,state);}clockWasPaused=true;});
+if(devEnabled)installDevPanel({state:()=>state,diagnostics:()=>({fps,zoom:camera.zoom,loaded:assets.images.size,selected:state.selectedTile?{x:state.selectedTile.x,y:state.selectedTile.y}:null}),cancel:()=>player.cancel(),commit,reset:next=>{state=next;player.reset(state);selectTool(null);camera.reset();centerPlayer();commit();},clockSpeed:()=>devClockSpeed,setClockSpeed:n=>{devClockSpeed=devEnabled&&n===60?60:1;},toggleFPS:()=>$('debugToggle').click(),toggleGrid:()=>$('grid').click()});
+centerPlayer();if(saveOK)saveOK=saveLocal(storage,state);updateHUD();updateActionButton();status();
+let prevFrame=performance.now(),positionDirty=false,lastPositionSave=0,lastClockSave=prevFrame,clockWasPaused=true;
 function frame(now){
- const dt=Math.min(.05,Math.max(0,(now-prevFrame)/1000));prevFrame=now;
+ const elapsed=Math.max(0,now-prevFrame),dt=Math.min(.05,elapsed/1000);prevFrame=now;
+ if(statusUntil&&now>=statusUntil)status();
+ updateSleepAnimation(elapsed);
  const blocked=modalOpen()||document.hidden;
+ if(!blocked&&!clockWasPaused){const wasTired=isFatigued(state),changed=tickClock(state,elapsed*devClockSpeed);if(changed||wasTired!==isFatigued(state)){commit();lastClockSave=now;}else if(now-lastClockSave>=5000){saveOK=saveLocal(storage,state);lastClockSave=now;}updateClockHUD();}clockWasPaused=blocked;
  if(blocked){controls.clear();actionQueued=false;}
  const wasMoving=player.moving;player.stop();
  if(!blocked&&player.actionTime<=0){
@@ -134,14 +168,17 @@ function frame(now){
    if(player.move(controls.direction,dt)){
     positionDirty=true;
     const x=Math.round(state.player.x),y=Math.round(state.player.y);
-    if(x!==oldX||y!==oldY){const q=activeTileAt(state,x,y);if(q?.pond)status(q.terrain==='pier'?'Фермер на пирсе.':'Берег пруда.');}
+    if(x!==oldX||y!==oldY){const q=activeTileAt(state,x,y);if(q?.pond)status(q.terrain==='pier'?'Пирс.':'Берег пруда.');}
    }
    else {const q=facingTile(state,player.aim||player.direction);if(q?.pond&&q.object)status('В воду и заросли нельзя зайти.');}
   }
  }
  player.update(dt);
+ for(const n of player.lootPopups)n.age+=dt;player.lootPopups=player.lootPopups.filter(n=>n.age<1.8);
+ if(!blocked&&player.actionTime<=0&&player.moving){const gained=collectDrops(state);if(gained.length){for(const item of gained)resourcePopup(item);commit();}}
+
  if(positionDirty&&((wasMoving&&!player.moving)||now-lastPositionSave>=1000)){commit();positionDirty=false;lastPositionSave=now;}
- centerPlayer();if(player.actionTime<=0)state.selectedTile=state.activeLocation==='home'?null:facingTile(state,player.aim||player.direction);updateActionButton();
+ centerPlayer();if(player.actionTime<=0)state.selectedTile=state.activeLocation!=='farm'?null:facingTile(state,player.aim||player.direction);updateActionButton();
  const count=render(ctx,camera,state,grid,assets,player);frames++;if(now-last>=500){fps=Math.round(frames*1000/(now-last));frames=0;last=now;if(debug){const s=state.selectedTile;$('debug').textContent=`FPS ${fps} | Z ${camera.zoom.toFixed(2)} | X ${Math.floor(camera.x/64)} Y ${Math.floor(camera.y/64)} | Тайлов ${count} | Выбор ${s?`${s.x},${s.y}`:'—'}`;}}
  requestAnimationFrame(frame);
 }requestAnimationFrame(frame);

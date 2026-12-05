@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createState} from '../src/core/GameState.js';
+import {homeAction,interactStove} from '../src/systems/HomeSystem.js';
+import {LOG_BURN_MS,stoveBurning,stoveFrame} from '../src/systems/StoveSystem.js';
+import {syncSlots} from '../src/systems/InventoryLayout.js';
+import {tickClock,sleepSevenHours} from '../src/systems/DaySystem.js';
+import {serializeState,deserializeState} from '../src/systems/SaveSystem.js';
+import {interiorLight} from '../src/rendering/InteriorLight.js';
+import {DAY_MS} from '../src/config/time-water.js';
+test('stove opens, consumes exactly one active wood, closes without extinguishing, saves and burns down',()=>{const s=createState();s.activeLocation='home';s.player={x:3,y:1};assert.equal(homeAction(s,'up'),'stoveOpen');assert.ok(interactStove(s,'up'));assert.equal(s.stoveOpen,true);assert.ok(!interactStove(s,'down'));s.inventory.wood=2;syncSlots(s);s.inventorySlots[s.inventorySlots.indexOf('wood')]=null;s.inventorySlots[5]='wood';s.selectedTool='wood';assert.equal(homeAction(s,'up'),'stoveFuel');assert.ok(interactStove(s,'up'));assert.equal(s.inventory.wood,1);assert.equal(s.stoveFuelMs,LOG_BURN_MS);s.selectedTool=null;assert.ok(interactStove(s,'up'));assert.equal(s.stoveOpen,false);assert.ok(stoveBurning(s));const v=deserializeState(serializeState(s));assert.equal(v.stoveFuelMs,LOG_BURN_MS);assert.equal(v.stoveOpen,false);tickClock(v,LOG_BURN_MS/2);assert.ok(stoveBurning(v));tickClock(v,LOG_BURN_MS/2);assert.ok(!stoveBurning(v));sleepSevenHours(s);assert.equal(s.stoveFuelMs,0);assert.equal(s.energy,100);});
+test('daylight and fire lighting differ between rooms and door states; six-frame loop',()=>{const s=createState();s.dayClockMs=0;const night=interiorLight(s,'home');s.dayClockMs=DAY_MS/2;assert.ok(interiorLight(s,'home').ambient>night.ambient);s.dayClockMs=0;s.stoveFuelMs=LOG_BURN_MS;const closed=interiorLight(s,'home');s.stoveOpen=true;const open=interiorLight(s,'home');assert.ok(open.strength>closed.strength&&open.radius>closed.radius);assert.equal(interiorLight(s,'barn').strength,0);assert.deepEqual([0,130,260,390,520,650,780].map(stoveFrame),[0,1,2,3,4,5,0]);const raw=JSON.parse(serializeState(s));delete raw.stoveOpen;delete raw.stoveFuelMs;const legacy=deserializeState(JSON.stringify(raw));assert.equal(legacy.stoveOpen,false);assert.equal(legacy.stoveFuelMs,0);});

@@ -2,11 +2,12 @@
 export const ACTIVE_SLOTS=6;
 export const BACKPACK_SLOTS=24;
 export const SLOT_COUNT=ACTIVE_SLOTS+BACKPACK_SLOTS;
-export const DEFAULT_ACTIVE=['axe','pickaxe','hoe','wateringCan','wheatSeed','harvest'];
-export const SLOT_ITEMS=Object.freeze({axe:['Топор','iron_axe','axe'],pickaxe:['Кирка','iron_pickaxe','pickaxe'],hoe:['Мотыга','iron_hoe','hoe'],wateringCan:['Лейка','watering_can','wateringCan'],wheatSeed:['Семена пшеницы','wheat_seed','seed:wheat'],potatoSeed:['Семенной картофель','potato','seed:potato'],harvest:['Сбор','wheat','harvest'],wheat:['Пшеница','wheat'],potato:['Картофель','potato'],wood:['Древесина','wood'],stone:['Камень','stone'],coal:['Уголь',null]});
+export const DEFAULT_ACTIVE=['axe','pickaxe','hoe','wateringCan','wheatSeed',null];
+export const SLOT_ITEMS=Object.freeze({axe:['Топор','iron_axe','axe'],pickaxe:['Кирка','iron_pickaxe','pickaxe'],hoe:['Мотыга','iron_hoe','hoe'],wateringCan:['Лейка','watering_can','wateringCan'],wheatSeed:['Семена пшеницы','wheat_seed','seed:wheat'],potatoSeed:['Семенной картофель','potato','seed:potato'],wheat:['Пшеница','wheat'],potato:['Картофель','potato','seed:potatoProduce'],wood:['Древесина','wood'],stone:['Камень','stone'],coal:['Уголь',null],birch_catkin:['Берёзовая серёжка','birch_catkin','seed:birch_catkin'],spruce_cone:['Еловая шишка','spruce_cone','seed:spruce_cone']});
 export function slotCount(state,id){return Object.hasOwn(state.inventory,id)?state.inventory[id]:null;}
+export function toolStored(state,id){return Object.values(state.rackStorage||{}).some(r=>r.some(e=>e?.id===id));}
 export function syncSlots(state){
- const eligible=id=>Object.hasOwn(SLOT_ITEMS,id)&&(id==='harvest'||state.tools.includes(id)||slotCount(state,id)>0);
+ const eligible=id=>Object.hasOwn(SLOT_ITEMS,id)&&((state.tools.includes(id)&&!toolStored(state,id))||slotCount(state,id)>0);
  const source=Array.isArray(state.inventorySlots)?state.inventorySlots:DEFAULT_ACTIVE;
  const seen=new Set();const slots=Array.from({length:SLOT_COUNT},(_,i)=>{const id=source[i];if(!eligible(id)||seen.has(id))return null;seen.add(id);return id;});
  // New resources go to the backpack first; active slots are never displaced.
@@ -18,4 +19,4 @@ export function moveSlot(state,from,to){
  if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=SLOT_COUNT||to>=SLOT_COUNT||from===to||!slots[from])return false;
  [slots[from],slots[to]]=[slots[to],slots[from]];return true;
 }
-export function activeToolAvailable(state,tool){return syncSlots(state).slice(0,ACTIVE_SLOTS).some(id=>id&&SLOT_ITEMS[id][2]===tool);}
+export function activeToolAvailable(state,tool){const slots=syncSlots(state).slice(0,ACTIVE_SLOTS);if(tool==='wood')return state.activeLocation==='home'&&slots.includes('wood');return slots.some(id=>id&&SLOT_ITEMS[id][2]===tool);}
