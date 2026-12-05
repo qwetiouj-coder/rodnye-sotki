@@ -780,6 +780,17 @@
       ],
       "alphaPolicy": "binary",
       "approvalRef": "2026-12-05 owner approved wooden hatch and requested placement in home; exact concept cropped and nearest-neighbor adapted to one tile; in-game acceptance pending."
+    },
+    "public/assets/objects/home_window_8x32.png": {
+      "gitBlob": "21204e05c2508e35e4d3f664f329d62860061977",
+      "sha256": "c82e2756f6b4d71dad6090b13218e384bd0d136950f353e1abf23674679670ea",
+      "dimensions": [
+        128,
+        64
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved simplified eight-frame window sheet and requested in-game placement; cropped and nearest-neighbor adapted to 32px cells."
     }
   }
 }

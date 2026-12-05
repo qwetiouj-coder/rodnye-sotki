@@ -637,10 +637,10 @@ with sync_playwright() as p:
       g.drawImage=(im,...args)=>{calls.push([im,...args]);return draw(im,...args);};
       const count=render(g,{x:160,y:96,w:1280,h:720,zoom:1.10},state,false,assets,player);
       const tiles=calls.filter(a=>a[0]===img);
-      return count===15&&tiles.length===15&&tiles.every(a=>a[3]===32&&a[4]===32&&a[7]===64&&a[8]===64)&&calls.filter(a=>a[0]===assets.images.get('home_interior_atlas')).length===36&&calls.some(a=>a[0]===assets.images.get('bed_01')&&a.slice(1).join(',')==='256,64,64,128')&&calls.some(a=>a[0]===assets.images.get('home_interior_atlas')&&a.slice(1).join(',')==='0,128,64,128,192,-192,128,256');
+      return count===15&&tiles.length===15&&tiles.every(a=>a[3]===32&&a[4]===32&&a[7]===64&&a[8]===64)&&calls.filter(a=>a[0]===assets.images.get('home_interior_atlas')).length===36&&calls.some(a=>a[0]===assets.images.get('bed_01')&&a.slice(1).join(',')==='256,64,64,128')&&calls.some(a=>a[0]===assets.images.get('home_interior_atlas')&&a.slice(1).join(',')==='0,128,64,128,128,-192,128,256');
     }""")
     assert page.evaluate("assets.images.get('bed_01').width===32 && assets.images.get('bed_01').height===64 && !walkable(state,4,1) && !walkable(state,4,2) && walkable(state,1,1)")
-    assert page.evaluate("assets.images.get('stove_01').width===64 && assets.images.get('stove_01').height===32 && [3,4].every(x=>!walkable(state,x,0)) && walkable(state,3,1)")
+    assert page.evaluate("assets.images.get('stove_01').width===64 && assets.images.get('stove_01').height===32 && [2,3].every(x=>!walkable(state,x,0)) && walkable(state,3,1)")
     assert page.evaluate("assets.images.get('home_interior_atlas').width===192 && assets.images.get('home_interior_atlas').height===256 && [1,2].every(x=>[1,2].every(y=>walkable(state,x,y))) && camera.bounds.minY===-3")
     page.screenshot(path=str(report/'home-room-interior.png'))
     # New room layout: lower edge hides only hotbar; top-left hatch remains usable.
