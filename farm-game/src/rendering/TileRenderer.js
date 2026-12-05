@@ -31,8 +31,8 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
  const transform=ctx.getTransform();ctx.translate(Math.round(-left*zoom*transform.a)/transform.a,Math.round(-top*zoom*transform.d)/transform.d);ctx.scale(zoom,zoom);
  const forest=state.activeLocation==='forest_01',mapWidth=forest?FOREST_AREA.w:CONFIG.farmWidth,mapHeight=forest?FOREST_AREA.h:CONFIG.farmHeight;
  const tiles=[],depth=[];
- for(let y=Math.max(0,y0-1);y<Math.min(mapHeight,y1+5);y++)for(let x=Math.max(0,x0-2);x<Math.min(mapWidth,x1+4);x++){
-  const q=forest?forestTileAt(x,y):tileAt(state,x,y);if(!q)continue;tiles.push(q);const px=x*t,py=y*t;rect(ctx,px,py,t+.5,t+.5,palettes[season]);
+ for(let y=Math.max(0,y0-1);y<Math.min(mapHeight,y1+(forest?8:5));y++)for(let x=Math.max(0,x0-2);x<Math.min(mapWidth,x1+4);x++){
+  const q=forest?forestTileAt(x,y,state):tileAt(state,x,y);if(!q)continue;tiles.push(q);const px=x*t,py=y*t;rect(ctx,px,py,t+.5,t+.5,palettes[season]);
   sprite(ctx,assets,q.terrain==='dirt'?`dirt_0${q.variant%2+1}`:`grass_${season}_0${(season==='winter'?winterGroundVariant(x,y):q.variant)+1}`,px,py,t+.8,t+.8);
   if(q.pond){const img=assets.images?.get(season==='summer'?'pond_atlas_01':'pond_'+season+'_atlas')||assets.images?.get('pond_atlas_01');if(img)ctx.drawImage(img,q.pond.col*32,q.pond.row*32,32,32,px,py,t,t);}
   const pathDrawn=drawFarmPath(ctx,assets,season,q,px,py,t);
@@ -46,6 +46,7 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
    if(!angle){treeSprite(ctx,assets,o,season,px+32-32*TREE_DRAW_SCALE,py+38-86*TREE_DRAW_SCALE);return;}
    ctx.save();ctx.translate(px+32,py+38);ctx.rotate(angle);treeSprite(ctx,assets,o,season,-32*TREE_DRAW_SCALE,-86*TREE_DRAW_SCALE);ctx.restore();
   }});
+  else if(o.type==='protectedTree')depth.push({y:py+38,x:px,draw:()=>sprite(ctx,assets,'tree_protected_'+season+'_'+o.variant,px+32-48*3,py+38-134*3,96*3,144*3)});
   else if(o.type==='rock')depth.push({y:py+52,x:px,draw:()=>{const size=o.variant===1?88:t; sprite(ctx,assets,`rock_0${o.variant}`,px+(t-size)/2,py+54-size*27/32,size,size);}});
   else if(o.type==='fence')depth.push({y:py+52,x:px,draw:()=>{const img=assets.images?.get('environment_fence_2x40');if(img)ctx.drawImage(img,o.environmentFrame*48,0,48,48,px-16,py-36,96,96);}});
   else if(o.type==='builtFence')depth.push({y:py+52,x:px,draw:()=>drawConnectedBuiltFence(ctx,assets,x,y,(xx,yy)=>builtFenceAt(state,xx,yy))});
@@ -65,7 +66,7 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
   treeSprite(ctx,assets,f,f.season,-32*TREE_DRAW_SCALE,-86*TREE_DRAW_SCALE);ctx.restore();
  }});}
  const lootNow=performance.now();
- for(const d of forest?[]:state.drops||[]){if(d.x<x0-1||d.x>x1+1||d.y<y0-1||d.y>y1+1)continue;const px=d.x*t,py=d.y*t;depth.push({y:py+50,x:px,draw:()=>{
+ for(const d of (forest?state.forestDrops:state.drops)||[]){if(d.x<x0-1||d.x>x1+1||d.y<y0-1||d.y>y1+1)continue;const px=d.x*t,py=d.y*t;depth.push({y:py+50,x:px,draw:()=>{
   const poses=Array.from({length:Math.min(3,d.count)},(_,i)=>dropPose(d,i,lootNow)).sort((a,b)=>a.y-b.y);
   ctx.save();ctx.fillStyle='#25201966';for(const p of poses){ctx.beginPath();ctx.ellipse(px+32+p.x,py+44+p.y,8,3,0,0,Math.PI*2);ctx.fill();}ctx.restore();
   for(const p of poses)sprite(ctx,assets,'icon_'+d.id,Math.round(px+18+p.x),Math.round(py+16+p.y-p.lift),28,28);

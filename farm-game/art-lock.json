@@ -857,6 +857,193 @@
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
       "approvalRef": "2026-12-05 owner requested four time-of-day icons and their integration into sleep dial; approved for trial PREVIEW. In-game Android acceptance pending."
+    },
+    "public/assets/objects/tree_spring_04.png": {
+      "gitBlob": "f5cca67e4e37d47df55ae9b70aeef60bfc217ec4",
+      "sha256": "e07ca3b81429e2943b04e3145881d14d7d57e52e1ef0ddc6084c57eb79b0682f",
+      "dimensions": [
+        64,
+        96
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+    },
+    "public/assets/objects/tree_growth_pine_spring.png": {
+      "gitBlob": "ad1d60d2cdb3762afab369f12f1f15e6c3b90c18",
+      "sha256": "0028e68f42cca0a71a2c8bc5158f80a7d9b9fb8bdd83ccc20535c7cc93956dac",
+      "dimensions": [
+        320,
+        96
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+    },
+    "public/assets/objects/tree_protected_spring_1.png": {
+      "gitBlob": "73367cf436f9247df217a3b3e28380f4327561fc",
+      "sha256": "37c971ca16266ae4d0feec5d01fcdb03b322dc147ed810a85cfee72997ab1398",
+      "dimensions": [
+        96,
+        144
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+    },
+    "public/assets/objects/tree_protected_spring_2.png": {
+      "gitBlob": "76bc8df086a492430a2ac506d0f2c3db31715310",
+      "sha256": "9f54d5c44a4651aef3cb339b9181c9f1f4876fdf31c68e0b213d2b654ade727e",
+      "dimensions": [
+        96,
+        144
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+    },
+    "public/assets/objects/tree_summer_04.png": {
+      "gitBlob": "adf6e539f6c84b7195a60a3802b39ed7a7a204c0",
+      "sha256": "79383bb17441044fc533fa1207ac58618a602cade39560a112659cfffde5a173",
+      "dimensions": [
+        64,
+        96
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+    },
+    "public/assets/objects/tree_growth_pine_summer.png": {
+      "gitBlob": "3e9e35c72808e34694a3a9e80f90bee6f545cd46",
+      "sha256": "bc471f2ada52e249ad4f2cc4b314bf84f7e6f3792c1fda6f96bd40e32ec9de66",
+      "dimensions": [
+        320,
+        96
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+    },
+    "public/assets/objects/tree_protected_summer_1.png": {
+      "gitBlob": "ca058f0de916b33495a4c63070c5776e2943ab41",
+      "sha256": "c25c3de53910eff945a5b6ca99f2089b89d63c8907ff4ce672f08932ff441da0",
+      "dimensions": [
+        96,
+        144
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+    },
+    "public/assets/objects/tree_protected_summer_2.png": {
+      "gitBlob": "e1ded4efbbb01bc384110c8cb485d8e8f1e8e197",
+      "sha256": "e47ca3206fa52420e396664a5643b48495cd998a026e5959f814674797c2f796",
+      "dimensions": [
+        96,
+        144
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+    },
+    "public/assets/objects/tree_autumn_04.png": {
+      "gitBlob": "ce627d47f0de11062ff92bf5f6e1849d8954a087",
+      "sha256": "e2b792fb6ede252c15e773207abd0462a3ce4b16734300c44c8b4b27e23e2f88",
+      "dimensions": [
+        64,
+        96
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+    },
+    "public/assets/objects/tree_growth_pine_autumn.png": {
+      "gitBlob": "202537e5568a03d03901b1f4d9e5524a6705f039",
+      "sha256": "275ca533dfef650ea9e7ac357defa8f06fb4a72c0d87ac99dafa32ea0ce93a69",
+      "dimensions": [
+        320,
+        96
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+    },
+    "public/assets/objects/tree_protected_autumn_1.png": {
+      "gitBlob": "af5b89918c07c99326a1fe2c5dd2f9b20befac4e",
+      "sha256": "21677814210aa6043bdcb790e7b218a8f6a25e2cf4b60d937491987dc978f224",
+      "dimensions": [
+        96,
+        144
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+    },
+    "public/assets/objects/tree_protected_autumn_2.png": {
+      "gitBlob": "5b1c96def216117dccfbdf71f781673254289386",
+      "sha256": "f48b0f225fee1e886c1743748364cd40524ca8977449f369bce37987720b0b18",
+      "dimensions": [
+        96,
+        144
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+    },
+    "public/assets/objects/tree_winter_04.png": {
+      "gitBlob": "080c45b39e5b0dfc328aa16544d4fc85969fed06",
+      "sha256": "833d7d25e8e25d917619b05c0c9e283711eec983e5712b72333f7e20df25715a",
+      "dimensions": [
+        64,
+        96
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+    },
+    "public/assets/objects/tree_growth_pine_winter.png": {
+      "gitBlob": "88c79aa5bc4b60c75bcb26f6277a886b08eb0dd9",
+      "sha256": "8ef5659d3da82a381a439cf310b6fb978890fd84ff85a03574942ca07f671f5d",
+      "dimensions": [
+        320,
+        96
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+    },
+    "public/assets/objects/tree_protected_winter_1.png": {
+      "gitBlob": "9c788c7fa1a48bcaebc5d7463375705799daa786",
+      "sha256": "14a40dcdbc8d0a7f4849e6a6677a02d06ba61b3b063deebdea4f57cab20919d9",
+      "dimensions": [
+        96,
+        144
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+    },
+    "public/assets/objects/tree_protected_winter_2.png": {
+      "gitBlob": "b466b2cc3a9d153cd6408190f7456629ff4c19c8",
+      "sha256": "12c8a01a78c9e643c47cea0bcc591471309c5ef329655e925e91a395566bb814",
+      "dimensions": [
+        96,
+        144
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+    },
+    "public/assets/icons/icon_pine_cone.png": {
+      "gitBlob": "f6e3f211ab70645c26590b7c90b51860f87f2a3d",
+      "sha256": "c65374e28d957315fbc0d5f675ed249ebb787789d9102e1dfe5925331c2ed319",
+      "dimensions": [
+        32,
+        32
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
     }
   }
 }

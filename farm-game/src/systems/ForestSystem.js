@@ -2,9 +2,13 @@ import {FOREST_AREA,FOREST_GATE_Y} from '../config/locations.js';
 import {forestPathAt} from '../config/paths.js';
 import {hash} from './WorldSystem.js';
 // Separate outdoor scene, not an expansion of farm mutation coordinates.
-export function forestTileAt(x,y){
+export const FOREST_TREES=(()=>{
+ const points=[];for(let y of [1,4,7,13,16,19,22,25])for(let x=2;x<=35;x+=3){const n=hash(x+1010,y+2020);points.push({x:x+(n%3)-1,y:y+((n>>>8)%3)-1,n});}
+ points.sort((a,b)=>a.n-b.n);return Object.freeze(Object.fromEntries(points.map((p,i)=>[p.x+','+p.y,Object.freeze(i%4===0?{type:'tree',variant:[4,4,1,2][Math.floor(i/4)%4]}:{type:'protectedTree',variant:1+((p.n>>>20)&1)})])));
+})();
+export function forestTileAt(x,y,state=null){
  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=FOREST_AREA.w||y>=FOREST_AREA.h)return null;
- return {x,y,location:'forest_01',open:true,terrain:forestPathAt(x,y)?'path':'grass',soil:'none',watered:false,crop:null,object:null,decoration:null,landmark:null,pond:null,variant:hash(x+1000,y+1000)%4};
+ return {x,y,location:'forest_01',open:true,terrain:forestPathAt(x,y)?'path':'grass',soil:'none',watered:false,crop:null,object:state?.forestChanges?.[x+','+y]===null?null:FOREST_TREES[x+','+y]||null,hits:state?.forestChanges?.[x+','+y]||0,decoration:null,landmark:null,pond:null,variant:hash(x+1000,y+1000)%4};
 }
 export function transitionForest(state,direction){
  const {x,y}=state.player;if(Math.abs(y-FOREST_GATE_Y)>.32)return false;
