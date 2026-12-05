@@ -1,4 +1,4 @@
-import {SNOWDRIFTS_ENABLED,validateSnowdrifts} from './SnowdriftSystem.js';
+import {SNOWDRIFTS_ENABLED,validateSnowdrifts,SNOWDRIFT_SIZES} from './SnowdriftSystem.js';
 import {WEATHER_TYPES} from './WeatherSystem.js';
 import {DAY_MS,WATER_CAPACITY} from '../config/time-water.js';
 import {treeHits,TREE_DAYS} from './TreeSystem.js';
@@ -16,6 +16,7 @@ import {skillThreshold} from './SkillSystem.js';
 import {canOccupy,PLAYER_RADIUS} from './PlayerSystem.js';
 import {TOOL_RULES,MAX_SKILL_LEVEL} from '../config/tools.js';
 export const SAVE_KEY='farm-game-art02-preview-v053';
+export const GROUND_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-path-soil-rules';
 export const STABLE_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-map-revision-4';
 export const MOVEMENT_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-free-movement';
 export const HOME_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-home-room';
@@ -33,6 +34,7 @@ export function deserializeState(raw){
  if(typeof raw!=='string'||raw.length>1000000)throw Error('Размер сохранения недопустим');
  const v=JSON.parse(raw),s=createState();
  if(!v||![3,4,5].includes(v.version)||!integer(v.day,1,10000000)||v.maxEnergy!==100||!integer(v.energy,0,100)||!integer(v.coins,0)||v.unlockedExpansion!==0||JSON.stringify(v.openLocations)!=='["farm"]')throw Error('Несовместимое сохранение');
+ if(v.groundRevision!==undefined&&v.groundRevision!==1)throw Error('Неизвестная версия почвы');
  if(v.clockDayMs!==undefined&&v.clockDayMs!==DAY_MS&&v.clockDayMs!==1200000)throw Error('Неверная длительность суток');
  if(v.dayClockMs!==undefined){const oldPeriod=v.clockDayMs??1200000;if(!Number.isFinite(v.dayClockMs)||v.dayClockMs<0||v.dayClockMs>=oldPeriod)throw Error('Неверное время');s.dayClockMs=oldPeriod===DAY_MS?v.dayClockMs:v.dayClockMs*DAY_MS/oldPeriod;}
  if(v.awakeMs!==undefined){if(!Number.isFinite(v.awakeMs)||v.awakeMs<0||v.awakeMs>DAY_MS)throw Error('Неверное время бодрствования');s.awakeMs=v.awakeMs;}
@@ -58,19 +60,20 @@ export function deserializeState(raw){
  const oldSouth=(x,y)=>{if(!legacy||v.version!==5||!integer(x,0,23)||!integer(y,24,35)||pondCell(x+2,y-8))return null;const n=hash(x+2,y+4),r=n%1000,clear=x>=5&&x<=18&&y<=34;return {open:true,landmark:null,object:clear?null:r<115?{type:'tree'}:r<210?{type:'rock'}:null};};
  for(const [key,p] of Object.entries(v.tileOverrides)){
   if(!/^\d+,\d+$/.test(key)||!p||typeof p!=='object'||Array.isArray(p))throw Error('Неверный тайл');
-  const [ox,oy]=key.split(',').map(Number),x=ox+dx,y=oy+dy,now=tileAt(clean,x,y),buildingFootprint=['home','well'].includes(now?.landmark?.id)||(oldBarn&&now?.landmark?.id==='barn'),newPond=legacy&&!!now?.pond,newFence=oldFence&&now?.object?.type==='fence',south=oldSouth(ox,oy);
+  const [ox,oy]=key.split(',').map(Number),x=ox+dx,y=oy+dy,now=tileAt(clean,x,y),buildingFootprint=['home','well'].includes(now?.landmark?.id)||(oldBarn&&now?.landmark?.id==='barn'),newPond=legacy&&!!now?.pond,newFence=oldFence&&now?.object?.type==='fence',path=farmPathAt(x,y),south=oldSouth(ox,oy);
   if(shift&&(!integer(ox,0,23)||(!integer(oy,0,23)&&!south)))throw Error('Недоступный тайл прежней карты');
-  const q=south||tileAt(clean,x,y,v.version>=5&&!buildingFootprint,!newPond,!newFence);
+  const q=south||tileAt(clean,x,y,v.version>=5&&!buildingFootprint,!newPond,!newFence,false,!path);
   if(!q?.open||q.landmark||q.pond||q.object?.type==='fence'||key!==`${ox},${oy}`)throw Error('Недоступный тайл');
   const out={};
   if('object' in p){if(p.object===null){if(!['tree','rock'].includes(q.object?.type))throw Error('Неверный объект');out.object=null;}else{const o=p.object;if(v.treeRevision!==1||!o||o.type!=='tree'||![1,2].includes(o.variant)||!integer(o.age,0,TREE_DAYS)||q.terrain!=='grass'||farmPathAt(x,y)||buildingFootprint||newPond||newFence||south||'soil' in p||'crop' in p)throw Error('Неверное посаженное дерево');out.object={type:'tree',variant:o.variant,age:o.age};}}
   if('hits' in p){const obj='object' in out?out.object:q.object;const max=obj?.type==='tree'?treeHits(obj):obj?.type==='rock'?TOOL_RULES.pickaxe.hits:0;if('soil' in p||!integer(p.hits,1,max-1))throw Error('Неверные повреждения');out.hits=p.hits;}
   if('soil' in p){if(p.soil!=='tilled'||(q.object&&out.object!==null))throw Error('Неверная почва');out.soil='tilled';out.decoration=null;}
+  if('lastSoilActionDay' in p){if(out.soil!=='tilled'||!integer(p.lastSoilActionDay,1,v.day))throw Error('Неверный день обработки почвы');out.lastSoilActionDay=p.lastSoilActionDay;}else if(out.soil==='tilled')out.lastSoilActionDay=v.day;
   if('watered' in p){if(typeof p.watered!=='boolean'||out.soil!=='tilled')throw Error('Неверный полив');out.watered=p.watered;}
-  if('crop' in p&&v.version>=4){const c=p.crop;if(out.soil!=='tilled')throw Error('Неверная грядка');if(c===null)out.crop=null;else {if(!c||!Object.hasOwn(CROPS,c.type)||!integer(c.growthDays,0,CROPS[c.type].days)||typeof c.rotten!=='boolean')throw Error('Неверное растение');out.crop={type:c.type,growthDays:c.growthDays,rotten:c.rotten};if(c.ripeDays!==undefined){if(!integer(c.ripeDays,0,RIPE_GRACE_DAYS)||(c.ripeDays>0&&c.growthDays!==CROPS[c.type].days)||(!c.rotten&&c.ripeDays>=RIPE_GRACE_DAYS))throw Error('Неверный срок урожая');out.crop.ripeDays=c.ripeDays;}}}if(buildingFootprint||newPond||newFence||south){if(out.soil==='tilled'){delete out.object;displaced.push({x,y,out});}}else s.tileOverrides[`${x},${y}`]=out;
+  if('crop' in p&&v.version>=4){const c=p.crop;if(out.soil!=='tilled')throw Error('Неверная грядка');if(c===null)out.crop=null;else {if(!c||!Object.hasOwn(CROPS,c.type)||!integer(c.growthDays,0,CROPS[c.type].days)||typeof c.rotten!=='boolean')throw Error('Неверное растение');out.crop={type:c.type,growthDays:c.growthDays,rotten:c.rotten};if(c.ripeDays!==undefined){if(!integer(c.ripeDays,0,RIPE_GRACE_DAYS)||(c.ripeDays>0&&c.growthDays!==CROPS[c.type].days)||(!c.rotten&&c.ripeDays>=RIPE_GRACE_DAYS))throw Error('Неверный срок урожая');out.crop.ripeDays=c.ripeDays;}}}if(buildingFootprint||newPond||newFence||south||path){if(out.soil==='tilled'){delete out.object;displaced.push({x,y,out});}}else s.tileOverrides[`${x},${y}`]=out;
  }
  // Displaced gardens retain crops and water; removed trees/rocks on lost land stay credited in inventory.
- for(const a of displaced){const candidates=[];for(let y=0;y<CONFIG.farmHeight;y++)for(let x=0;x<CONFIG.farmWidth;x++){const k=`${x},${y}`,q=tileAt(clean,x,y);if(q?.open&&!q.object&&!q.landmark&&!q.pond&&!Object.hasOwn(s.tileOverrides,k))candidates.push({k,d:Math.abs(x-a.x)+Math.abs(y-a.y)});}candidates.sort((a,b)=>a.d-b.d);if(!candidates.length)throw Error('Нет свободного места для переноса грядки');s.tileOverrides[candidates[0].k]=a.out;}
+ for(const a of displaced){const candidates=[];for(let y=0;y<CONFIG.farmHeight;y++)for(let x=0;x<CONFIG.farmWidth;x++){const k=`${x},${y}`,q=tileAt(clean,x,y);if(q?.open&&q.terrain==='grass'&&!q.object&&!q.landmark&&!q.pond&&!farmPathAt(x,y)&&!Object.hasOwn(s.tileOverrides,k)&&!(Array.isArray(v.snowdrifts)&&v.snowdrifts.some(d=>{const size=SNOWDRIFT_SIZES[d?.stage-1];return size&&x>=d.x&&x<d.x+size[0]&&y>=d.y&&y<d.y+size[1];})))candidates.push({k,d:Math.abs(x-a.x)+Math.abs(y-a.y)});}candidates.sort((a,b)=>a.d-b.d);if(!candidates.length)throw Error('Нет свободного места для переноса грядки');s.tileOverrides[candidates[0].k]=a.out;}
  if(v.version>=4){if(!v.shipping?.items||typeof v.shipping.items!=='object'||Array.isArray(v.shipping.items)||!integer(v.shipping.lastPayout,0,10000000000))throw Error('Неверная отгрузка');for(const [id,n] of Object.entries(v.shipping.items)){if(!Object.hasOwn(SELL_PRICES,id)||!integer(n,1,100000000))throw Error('Неверный предмет');s.shipping.items[id]=n;}s.shipping.lastPayout=v.shipping.lastPayout;}s.day=v.day;s.energy=v.energy;s.coins=v.coins;if(v.rackStorage!==undefined)s.rackStorage=validateRackStorage(v.rackStorage,s);if(Array.isArray(v.inventorySlots))s.inventorySlots=v.inventorySlots;syncSlots(s);
  if(v.drops!==undefined){
   if(!Array.isArray(v.drops)||v.drops.length>CONFIG.farmWidth*CONFIG.farmHeight*DROP_ITEMS.length||(shift&&v.drops.length))throw Error('Неверные выпавшие ресурсы');
@@ -123,6 +126,7 @@ export function saveLocal(storage,state){try{
  // Keep the exact original stable save before the first map migration or replacement.
  // If a backup cannot be stored, do not overwrite the old save.
  const raw=storage.getItem(SAVE_KEY);
+ if(raw&&!storage.getItem(GROUND_MIGRATION_BACKUP_KEY)){let previous=true;try{previous=JSON.parse(raw)?.groundRevision!==1;}catch{}if(previous)storage.setItem(GROUND_MIGRATION_BACKUP_KEY,raw);}
  if(raw&&!storage.getItem(STABLE_MIGRATION_BACKUP_KEY)){
   let current=false;try{current=JSON.parse(raw)?.mapRevision===4;}catch{}
   if(!current)storage.setItem(STABLE_MIGRATION_BACKUP_KEY,raw);

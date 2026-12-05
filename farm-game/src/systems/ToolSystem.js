@@ -15,6 +15,7 @@ export function applyTool(state,tool,x,y,checkOnly=false){
  if(!q||!q.open)return fail('Территория закрыта или вне карты.');
  if(q.landmark)return fail('Это особый объект.');
  if(q.pond)return fail('Здесь пруд; инструменты недоступны.');
+ if(q.terrain==='path')return fail('Тропинку нельзя обрабатывать.');
  if(tool==='seed:potatoProduce')return plantCrop(state,'potato',x,y,checkOnly,'potato');
  if(tool.startsWith('seed:')&&Object.hasOwn(TREE_SEEDS,tool.slice(5)))return plantTree(state,tool.slice(5),x,y,checkOnly);
  if(tool.startsWith('seed:'))return plantCrop(state,tool.slice(5),x,y,checkOnly);
@@ -25,8 +26,8 @@ export function applyTool(state,tool,x,y,checkOnly=false){
  let patch,message;
  if(tool==='axe'){if(q.object?.type!=='tree')return fail('Топор нужен для дерева.');const loot=treeLoot(q.object,hash(x+Math.imul(state.day,4567),y+Math.imul(state.day,7919))/4294967296);const hits=treeHits(q.object);r={...r,hits,energy:Math.max(1,Math.ceil(5*hits/8)),amount:loot.wood,xp:loot.xp,seed:loot.seed};patch={object:null};message=loot.wood?'Древесина выпала на землю':'Молодое дерево убрано';if(loot.seed)message+=' · выпало семя';}
  if(tool==='pickaxe'){if(q.object?.type!=='rock')return fail('Кирка нужна для камня.');patch={object:null};message='Камень выпал на землю';}
- if(tool==='hoe'){if(q.object||q.terrain!=='grass'||q.crop||q.soil==='tilled')return fail('Мотыга нужна для свободной необработанной земли.');patch={soil:'tilled',watered:false,decoration:null};message='Земля вспахана';}
- if(tool==='wateringCan'){if(q.object||q.soil!=='tilled'||q.watered)return fail('Нужна сухая вспаханная земля.');if(state.wateringWater<=0)return fail('Лейка пуста. Набери воду в колодце.');patch={watered:true};message='Грядка полита';}
+ if(tool==='hoe'){if(q.object||q.terrain!=='grass'||q.crop||q.soil==='tilled')return fail('Мотыга нужна для свободной необработанной земли.');patch={soil:'tilled',watered:false,decoration:null,lastSoilActionDay:state.day};message='Земля вспахана';}
+ if(tool==='wateringCan'){if(q.object||q.soil!=='tilled'||q.watered)return fail('Нужна сухая вспаханная земля.');if(state.wateringWater<=0)return fail('Лейка пуста. Набери воду в колодце.');patch={watered:true,lastSoilActionDay:state.day};message='Грядка полита';}
  if(!patch)return fail('Действие недоступно.');
  const hits=r.hits?(q.hits||0)+1:1,complete=!r.hits||hits>=r.hits;
  const cost=r.hits?Math.floor(r.energy*hits/r.hits)-Math.floor(r.energy*(hits-1)/r.hits):r.energy;
