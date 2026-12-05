@@ -1,3 +1,4 @@
+import {sleepDialFrame,renderSleepDial} from './ui/SleepDial.js';
 import {placeBuiltFence} from './systems/BuildSystem.js';
 import {SLOT_ITEMS,ACTIVE_SLOTS,syncSlots,moveSlot,activeToolAvailable} from './systems/InventoryLayout.js';
 import {InventoryUI,itemIcon,renderItemIcon,installStaticIcons} from './ui/InventoryUI.js';
@@ -146,10 +147,10 @@ $('skillsToggle').onclick=()=>{const list=$('skillsList');list.replaceChildren()
 $('closeSkills').onclick=()=>$('skillsDialog').close();
 function openHome(){if(!canSleep(state))return;player.cancel();$('daySummary').textContent=`Сон 7 часов. ${clockLabel(state)} → ${clockLabel({dayClockMs:(state.dayClockMs+SLEEP_MS)%DAY_MS})}. Осталось ${state.energy} энергии.`;$('dayDialog').showModal();}
 $('closeDay').onclick=()=>$('dayDialog').close();
-$('confirmDay').onclick=()=>{if(!$('dayDialog').open||sleepAnimation)return;const start=state.dayClockMs,report=sleepAtHome(state);if(!report){$('dayDialog').close();return;}const wakeDirection=player.direction;player.reset(state);player.direction=wakeDirection;selectTool(null);controls.clear();actionQueued=false;centerPlayer();$('dayDialog').close();sleepAnimation={start,elapsed:0};$('sleepClock').textContent=clockLabel({dayClockMs:start});$('wakeButton').hidden=true;$('sleepScreen').showModal();commit();status();};
+$('confirmDay').onclick=()=>{if(!$('dayDialog').open||sleepAnimation)return;const start=state.dayClockMs,startDay=state.day,report=sleepAtHome(state);if(!report){$('dayDialog').close();return;}const wakeDirection=player.direction;player.reset(state);player.direction=wakeDirection;selectTool(null);controls.clear();actionQueued=false;centerPlayer();$('dayDialog').close();sleepAnimation={start,startDay,elapsed:0};renderSleepDial($('sleepScreen'),sleepDialFrame(startDay,start,0));$('wakeButton').hidden=true;$('sleepScreen').showModal();commit();status();};
 $('sleepScreen').addEventListener('cancel',e=>e.preventDefault());
 $('wakeButton').onclick=()=>{if(!sleepAnimation||$('wakeButton').hidden)return;sleepAnimation=null;$('sleepScreen').close();controls.clear();actionQueued=false;clockWasPaused=true;};
-function updateSleepAnimation(elapsed){if(!sleepAnimation||document.hidden||!$('wakeButton').hidden)return;sleepAnimation.elapsed=Math.min(2400,sleepAnimation.elapsed+elapsed);const progress=sleepAnimation.elapsed/2400;$('sleepClock').textContent=clockLabel({dayClockMs:(sleepAnimation.start+SLEEP_MS*progress)%DAY_MS});if(progress===1){$('wakeButton').hidden=false;$('wakeButton').focus();}}
+function updateSleepAnimation(elapsed){if(!sleepAnimation||document.hidden||!$('wakeButton').hidden)return;sleepAnimation.elapsed=Math.min(2400,sleepAnimation.elapsed+elapsed);const progress=sleepAnimation.elapsed/2400;renderSleepDial($('sleepScreen'),sleepDialFrame(sleepAnimation.startDay,sleepAnimation.start,progress));if(progress===1){$('wakeButton').hidden=false;$('wakeButton').focus();}}
 $('viewToggle').onclick=()=>{$('inventoryDialog').close();$('viewDialog').showModal();};$('closeView').onclick=()=>$('viewDialog').close();
 $('saveToggle').onclick=()=>{$('inventoryDialog').close();$('saveText').value='';$('backupStatus').textContent='';$('saveDialog').showModal();};
 $('closeSave').onclick=()=>$('saveDialog').close();
