@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createState} from '../src/core/GameState.js';
+import {CELLAR_CRATES,CELLAR_LANDING} from '../src/config/locations.js';
+import {nearestCrate,putCrateItem,takeCrateItem} from '../src/systems/CrateSystem.js';
+import {syncSlots,toolStored} from '../src/systems/InventoryLayout.js';
+import {findPath,canOccupy} from '../src/systems/PlayerSystem.js';
+import {serializeState,deserializeState,saveLocal,SAVE_KEY} from '../src/systems/SaveSystem.js';
+function ready(){const s=createState();s.activeLocation='cellar';s.player={x:1,y:1};syncSlots(s);return s;}
+test('all crates accessible from central aisle; nearest is singular',()=>{const s=ready();for(const c of CELLAR_CRATES){assert.ok(findPath(s,CELLAR_LANDING,c,true));assert.ok(!canOccupy(s,c.x,c.y));s.player={x:c.x===0?1:3,y:c.y};assert.equal(nearestCrate(s).id,c.id);}s.player={x:2,y:1};assert.equal(nearestCrate(s),null);});
+test('nine individual units maximum; nearest only; no loss on full or distant transfer',()=>{const s=ready();s.selectedTool='crate:wheatSeed';for(let i=0;i<9;i++)assert.ok(putCrateItem(s));assert.equal(s.inventory.wheatSeed,1);assert.ok(!putCrateItem(s));assert.equal(s.inventory.wheatSeed,1);assert.ok(!takeCrateItem(s,'crate2',0));assert.ok(takeCrateItem(s,'crate1',0));assert.equal(s.inventory.wheatSeed,2);assert.ok(!takeCrateItem(s,'crate1',0));assert.ok(putCrateItem(s));const n=deserializeState(serializeState(s));assert.deepEqual(n.crateStorage,s.crateStorage);assert.equal(n.inventory.wheatSeed,1);});
+test('tools can be stored, removed from slots and returned without duplication',()=>{const s=ready();s.selectedTool='crate:axe';assert.ok(putCrateItem(s));assert.ok(toolStored(s,'axe'));assert.ok(!syncSlots(s).includes('axe'));assert.equal(s.selectedTool,null);let n=deserializeState(serializeState(s));assert.ok(toolStored(n,'axe'));assert.ok(takeCrateItem(n,'crate1',0));assert.ok(syncSlots(n).includes('axe'));assert.ok(!toolStored(n,'axe'));s.rackStorage.rack1[0]={id:'axe',count:1};assert.throws(()=>deserializeState(serializeState(s)));});
+test('old cellar save relocates safely and retains exact backup',()=>{const s=ready();s.cellarRevision=1;delete s.crateStorage;s.player={x:0,y:2};const raw=serializeState(s),n=deserializeState(raw);assert.equal(n.cellarRevision,2);assert.ok(canOccupy(n,n.player.x,n.player.y));assert.equal(n.inventory.wheatSeed,10);const data=new Map([[SAVE_KEY,raw]]),storage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};assert.ok(saveLocal(storage,n));assert.equal(data.get(SAVE_KEY+':before-cellar-crates'),raw);});
