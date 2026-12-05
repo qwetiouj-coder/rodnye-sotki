@@ -804,15 +804,15 @@
       "approvalRef": "2026-12-05 owner approved the wooden ladder and requested it in the cellar; approved source cropped and nearest-neighbor adapted to wall height."
     },
     "public/assets/objects/cellar_crates_4x32.png": {
-      "gitBlob": "145d48a53100fe5074794fcb44589e4f0b3a8aa6",
-      "sha256": "4a1b420b72b39afc0aaf9e28c53614fa19a94fcb897be3a3c91bbe6114601784",
+      "gitBlob": "a9c0589429fd14581583b86703b8a54b2becce07",
+      "sha256": "21aa6d42b6aa196d63f5b82ef7d9179d00c0947aa35830bb3afe7eeb93424ece",
       "dimensions": [
         128,
         32
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved four open wooden crate variants and requested cellar storage; cropped and nearest-neighbor adapted."
+      "approvalRef": "2026-12-05 owner requested trial import of latest simplified four empty crate variants; cropped and nearest-neighbor adapted to one tile; in-game acceptance pending."
     }
   }
 }

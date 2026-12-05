@@ -81,7 +81,7 @@ function performAction(){
  const direction=player.aim||player.direction,home=homeAction(state,direction),barn=barnAction(state,direction);
  if(state.activeLocation==='farm'&&['buildFence','buildFenceSection'].includes(state.selectedTool)){const q=facingTile(state,direction);const result=q?placeBuiltFence(state,q.x,q.y):{ok:false,message:'За пределами карты'};if(result.ok)commit();showItemName(result.message);return;}
  const cellar=cellarAction(state,direction);if(cellar){if(transitionCellar(state,direction)){controls.clear();player.reset(state);player.direction='left';selectTool(null);centerPlayer();commit();showItemName(state.activeLocation==='cellar'?'Кладовка':'Дом');}return;}
- if(state.activeLocation==='cellar'){if(nearestCrate(state)&&heldCrateItem(state)){if(putCrateItem(state)){commit();showItemName('Предмет в ящике');}else showItemName('Ящик заполнен');}else status();return;}
+ if(state.activeLocation==='cellar'){if(nearestCrate(state)&&heldCrateItem(state)){if(putCrateItem(state)){commit();showItemName('Стопка в ящике');}else showItemName('Ящик заполнен');}else status();return;}
  if(barn==='openRack'){openRack(facingRack(state,direction));return;}
  if(barn){const entered=barn==='enterBarn',changed=entered?enterBarn(state,direction):exitBarn(state,direction);if(changed){controls.clear();player.reset(state);player.direction=entered?'up':'down';selectTool(null);centerPlayer();commit();status();}return;}
  if(state.activeLocation==='barn'){status();return;}
@@ -122,7 +122,7 @@ function selectActiveSlot(i){
  selectTool(tool);showItemName(tool==='buildFence'?'Строительство: 1 древесина за секцию':tool==='buildFenceSection'?'Строительство: готовая секция забора':SLOT_ITEMS[id][0]);
 }
 const inventoryUI=new InventoryUI({state:()=>state,select:selectActiveSlot,move:(from,to,amount=null)=>{if(inventoryUI.rackId?moveStorageSlot(state,inventoryUI.rackId,from,to,amount):moveSlot(state,from,to)){if(state.selectedTool&&!activeToolAvailable(state,state.selectedTool))selectTool(null);commit();}},dialog:$('inventoryDialog'),hotbar:$('hotbar'),active:$('activeSlots'),bag:$('inventoryList'),hint:$('slotHint'),capacity:$('capacity'),rack:$('rackSlots'),rackCapacity:$('rackCapacity')});
-const cratePopup=new CratePopup($('viewport'),(id,i)=>{if(!modalOpen()&&takeCrateItem(state,id,i)){commit();showItemName('Предмет получен');}});
+const cratePopup=new CratePopup($('viewport'),(id,i)=>{if(!modalOpen()&&takeCrateItem(state,id,i)){commit();showItemName('Стопка получена');}});
 installStaticIcons();
 $('cancelBuild').onclick=()=>{selectTool(null);showItemName('Строительство отменено');};
 function quantity(max){const el=document.createElement('input');el.type='number';el.min='1';el.max=String(max);el.step='1';el.value='1';el.inputMode='numeric';el.setAttribute('aria-label','Количество');return el;}

@@ -36,7 +36,7 @@ export function deserializeState(raw){
  if(typeof raw!=='string'||raw.length>1000000)throw Error('Размер сохранения недопустим');
  const v=JSON.parse(raw),s=createState();
  if(!v||![3,4,5].includes(v.version)||!integer(v.day,1,10000000)||v.maxEnergy!==100||!integer(v.energy,0,100)||!integer(v.coins,0)||v.unlockedExpansion!==0||JSON.stringify(v.openLocations)!=='["farm"]')throw Error('Несовместимое сохранение');
- if(v.cellarRevision!==undefined&&![1,2].includes(v.cellarRevision))throw Error('Неизвестная версия кладовки');
+ if(v.cellarRevision!==undefined&&![1,2,3].includes(v.cellarRevision))throw Error('Неизвестная версия кладовки');
  if(v.constructionRevision!==undefined&&![1,2].includes(v.constructionRevision))throw Error('Неизвестная версия строительства');
  if(v.groundRevision!==undefined&&v.groundRevision!==1)throw Error('Неизвестная версия почвы');
  if(v.clockDayMs!==undefined&&v.clockDayMs!==DAY_MS&&v.clockDayMs!==1200000)throw Error('Неверная длительность суток');
@@ -78,7 +78,7 @@ export function deserializeState(raw){
  }
  // Displaced gardens retain crops and water; removed trees/rocks on lost land stay credited in inventory.
  for(const a of displaced){const candidates=[];for(let y=0;y<CONFIG.farmHeight;y++)for(let x=0;x<CONFIG.farmWidth;x++){const k=`${x},${y}`,q=tileAt(clean,x,y);if(q?.open&&q.terrain==='grass'&&!q.object&&!q.landmark&&!q.pond&&!farmPathAt(x,y)&&!Object.hasOwn(s.tileOverrides,k)&&!(Array.isArray(v.snowdrifts)&&v.snowdrifts.some(d=>{const size=SNOWDRIFT_SIZES[d?.stage-1];return size&&x>=d.x&&x<d.x+size[0]&&y>=d.y&&y<d.y+size[1];})))candidates.push({k,d:Math.abs(x-a.x)+Math.abs(y-a.y)});}candidates.sort((a,b)=>a.d-b.d);if(!candidates.length)throw Error('Нет свободного места для переноса грядки');s.tileOverrides[candidates[0].k]=a.out;}
- if(v.version>=4){if(!v.shipping?.items||typeof v.shipping.items!=='object'||Array.isArray(v.shipping.items)||!integer(v.shipping.lastPayout,0,10000000000))throw Error('Неверная отгрузка');for(const [id,n] of Object.entries(v.shipping.items)){if(!Object.hasOwn(SELL_PRICES,id)||!integer(n,1,100000000))throw Error('Неверный предмет');s.shipping.items[id]=n;}s.shipping.lastPayout=v.shipping.lastPayout;}s.day=v.day;s.energy=v.energy;s.coins=v.coins;if(v.rackStorage!==undefined)s.rackStorage=validateRackStorage(v.rackStorage,s);if(v.cellarRevision===2)s.crateStorage=validateCrateStorage(v.crateStorage,s);else if(v.crateStorage!==undefined)throw Error('Неизвестная версия ящиков');if(Array.isArray(v.inventorySlots))s.inventorySlots=v.inventorySlots;syncSlots(s);
+ if(v.version>=4){if(!v.shipping?.items||typeof v.shipping.items!=='object'||Array.isArray(v.shipping.items)||!integer(v.shipping.lastPayout,0,10000000000))throw Error('Неверная отгрузка');for(const [id,n] of Object.entries(v.shipping.items)){if(!Object.hasOwn(SELL_PRICES,id)||!integer(n,1,100000000))throw Error('Неверный предмет');s.shipping.items[id]=n;}s.shipping.lastPayout=v.shipping.lastPayout;}s.day=v.day;s.energy=v.energy;s.coins=v.coins;if(v.rackStorage!==undefined)s.rackStorage=validateRackStorage(v.rackStorage,s);if([2,3].includes(v.cellarRevision))s.crateStorage=validateCrateStorage(v.crateStorage,s,v.cellarRevision===2);else if(v.crateStorage!==undefined)throw Error('Неизвестная версия ящиков');if(Array.isArray(v.inventorySlots))s.inventorySlots=v.inventorySlots;syncSlots(s);
  if(v.drops!==undefined){
   if(!Array.isArray(v.drops)||v.drops.length>CONFIG.farmWidth*CONFIG.farmHeight*DROP_ITEMS.length||(shift&&v.drops.length))throw Error('Неверные выпавшие ресурсы');
   const keys=new Set();for(const d of v.drops){if(!d||!DROP_ITEMS.includes(d.id)||!integer(d.count,1,100000000)||!integer(d.x,0,CONFIG.farmWidth-1)||!integer(d.y,0,CONFIG.farmHeight-1))throw Error('Неверный ресурс');let x=d.x,y=d.y;const originalKey=`${x},${y},${d.id}`;if(keys.has(originalKey))throw Error('Неверная позиция ресурса');keys.add(originalKey);
@@ -94,7 +94,7 @@ export function deserializeState(raw){
  if(v.homeRevision!==undefined&&![1,2,3,4,5,6].includes(v.homeRevision))throw Error('Неизвестная версия дома');
  if(v.activeLocation!==undefined&&!['farm','home','barn','cellar'].includes(v.activeLocation))throw Error('Неизвестная локация');
  if(v.activeLocation==='cellar'){
-  if(v.version!==5||v.mapRevision!==4||![1,2].includes(v.cellarRevision)||!v.player)throw Error('Неверное сохранение кладовки');
+  if(v.version!==5||v.mapRevision!==4||![1,2,3].includes(v.cellarRevision)||!v.player)throw Error('Неверное сохранение кладовки');
   s.activeLocation='cellar';const p=v.player;
   if(canOccupy(s,p.x,p.y)){s.player={x:p.x,y:p.y};return s;}
   const r=PLAYER_RADIUS,e=1e-8;if(v.cellarRevision!==1||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<-.5+r-e||p.x>4.5-r+e||p.y<-.5+r-e||p.y>2.5-r+e)throw Error('Фермер вне кладовки');
@@ -150,8 +150,9 @@ export function saveLocal(storage,state){try{
  const raw=storage.getItem(SAVE_KEY);
  if(raw&&!storage.getItem(SAVE_KEY+':before-home-layout-6')){let previous=true;try{previous=JSON.parse(raw)?.homeRevision!==6;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-home-layout-6',raw);}
  if(raw&&!storage.getItem(SAVE_KEY+':before-home-layout-5')){let previous=true;try{previous=(JSON.parse(raw)?.homeRevision??0)<5;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-home-layout-5',raw);}
- if(raw&&!storage.getItem(SAVE_KEY+':before-cellar-crates')){let previous=true;try{previous=JSON.parse(raw)?.cellarRevision!==2;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-cellar-crates',raw);}
- if(raw&&!storage.getItem(SAVE_KEY+':before-cellar')){let previous=true;try{previous=![1,2].includes(JSON.parse(raw)?.cellarRevision);}catch{}if(previous)storage.setItem(SAVE_KEY+':before-cellar',raw);}
+ if(raw&&!storage.getItem(SAVE_KEY+':before-crate-stacks')){let previous=false;try{previous=JSON.parse(raw)?.cellarRevision===2;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-crate-stacks',raw);}
+ if(raw&&!storage.getItem(SAVE_KEY+':before-cellar-crates')){let previous=true;try{previous=![2,3].includes(JSON.parse(raw)?.cellarRevision);}catch{}if(previous)storage.setItem(SAVE_KEY+':before-cellar-crates',raw);}
+ if(raw&&!storage.getItem(SAVE_KEY+':before-cellar')){let previous=true;try{previous=![1,2,3].includes(JSON.parse(raw)?.cellarRevision);}catch{}if(previous)storage.setItem(SAVE_KEY+':before-cellar',raw);}
  if(raw&&!storage.getItem(SAVE_KEY+':before-construction')){let previous=true;try{previous=![1,2].includes(JSON.parse(raw)?.constructionRevision);}catch{}if(previous)storage.setItem(SAVE_KEY+':before-construction',raw);}
  if(raw&&!storage.getItem(GROUND_MIGRATION_BACKUP_KEY)){let previous=true;try{previous=JSON.parse(raw)?.groundRevision!==1;}catch{}if(previous)storage.setItem(GROUND_MIGRATION_BACKUP_KEY,raw);}
  if(raw&&!storage.getItem(STABLE_MIGRATION_BACKUP_KEY)){
