@@ -1,3 +1,4 @@
+import {transitionForest} from './systems/ForestSystem.js';
 import {sleepDialFrame,renderSleepDial} from './ui/SleepDial.js';
 import {placeBuiltFence} from './systems/BuildSystem.js';
 import {SLOT_ITEMS,ACTIVE_SLOTS,syncSlots,moveSlot,activeToolAvailable} from './systems/InventoryLayout.js';
@@ -49,7 +50,7 @@ function showItemName(name){const el=$('status');el.textContent=name;el.hidden=!
 function resourcePopup(gained){if(gained)player.lootPopups.push({...gained,age:0});}
 const seasonNames={spring:'Весна',summer:'Лето',autumn:'Осень',winter:'Зима'};
 const itemNames=Object.fromEntries(Object.entries(SLOT_ITEMS).map(([id,m])=>[id,m[0]]));
-function updateClockHUD(){const tired=isFatigued(state);if($('fatigueIcon').hidden===tired){$('fatigueIcon').hidden=!tired;$('normalEnergyIcon').hidden=tired;$('energyTrack').setAttribute('aria-label',tired?'Энергия — переутомление, расход ×3':'Энергия');}const label=clockLabel(state);if($('clock').textContent!==label)$('clock').textContent=label;const light=state.activeLocation==='farm'?daylight(state)*weatherCloud(state):1;const filter=light>=1?'none':`brightness(${(.24+.76*light).toFixed(3)}) saturate(${(.62+.38*light).toFixed(3)})`;if(canvas.style.filter!==filter)canvas.style.filter=filter;}
+function updateClockHUD(){const tired=isFatigued(state);if($('fatigueIcon').hidden===tired){$('fatigueIcon').hidden=!tired;$('normalEnergyIcon').hidden=tired;$('energyTrack').setAttribute('aria-label',tired?'Энергия — переутомление, расход ×3':'Энергия');}const label=clockLabel(state);if($('clock').textContent!==label)$('clock').textContent=label;const light=['farm','forest_01'].includes(state.activeLocation)?daylight(state)*weatherCloud(state):1;const filter=light>=1?'none':`brightness(${(.24+.76*light).toFixed(3)}) saturate(${(.62+.38*light).toFixed(3)})`;if(canvas.style.filter!==filter)canvas.style.filter=filter;}
 function updateHUD(){
  updateClockHUD();
  $('energy').textContent=`${state.energy}/${state.maxEnergy}`;$('coins').textContent=state.coins;syncSlots(state);if(state.selectedTool&&!activeToolAvailable(state,state.selectedTool)){state.selectedTool=null;updateActionButton();}inventoryUI.render();
@@ -79,6 +80,7 @@ const modalOpen=()=>!!document.querySelector('dialog[open]');
 function queueAction(){if(!modalOpen()&&!document.hidden&&player.actionTime<=0)actionQueued=true;}
 function performAction(){
  if(player.actionTime>0||modalOpen())return;
+ if(state.activeLocation==='forest_01')return;
  const direction=player.aim||player.direction,home=homeAction(state,direction),barn=barnAction(state,direction);
  if(state.activeLocation==='farm'&&['buildFence','buildFenceSection'].includes(state.selectedTool)){const q=facingTile(state,direction);const result=q?placeBuiltFence(state,q.x,q.y):{ok:false,message:'За пределами карты'};if(result.ok)commit();showItemName(result.message);return;}
  const cellar=cellarAction(state,direction);if(cellar){if(transitionCellar(state,direction)){controls.clear();player.reset(state);player.direction='left';selectTool(null);centerPlayer();commit();showItemName(state.activeLocation==='cellar'?'Кладовка':'Дом');}return;}
@@ -182,6 +184,7 @@ function frame(now){
     if(x!==oldX||y!==oldY){const q=activeTileAt(state,x,y);if(q?.pond)status(q.terrain==='pier'?'Пирс.':'Берег пруда.');}
    }
    else {const q=facingTile(state,player.aim||player.direction);if(q?.pond&&q.object)status('В воду и заросли нельзя зайти.');}
+   if(transitionForest(state,controls.direction)){const dir=state.activeLocation==='forest_01'?'left':'right';controls.clear();player.reset(state);player.direction=dir;selectTool(null);centerPlayer();commit();positionDirty=false;showItemName(state.activeLocation==='forest_01'?'Лес':'Усадьба');}
   }
  }
  player.update(dt);
