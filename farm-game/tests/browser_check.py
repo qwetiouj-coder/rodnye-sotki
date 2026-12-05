@@ -689,11 +689,14 @@ with sync_playwright() as p:
       const g=c.getContext('2d');g.drawImage(img,0,0);
       const data=g.getImageData(0,0,120,120).data;
       for(let j=0;j<3;j++)for(let i=0;i<3;i++){let count=0;for(let y=j*40;y<j*40+40;y++)for(let x=i*40;x<i*40+40;x++){const a=data[(y*120+x)*4+3];if(a!==0&&a!==255)return false;count+=a>0;}if(!count)return false;}
-      const env=assets.images.get('environment_fence_2x40');if(!env||env.width!==80||env.height!==40)return false;
+      const env=assets.images.get('environment_fence_2x40');if(!env||env.width!==96||env.height!==48)return false;
+      const ec=document.createElement('canvas');ec.width=96;ec.height=48;const eg=ec.getContext('2d');eg.drawImage(env,0,0);
+      const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+      if(!same(eg.getImageData(4,20,8,24).data,eg.getImageData(36,20,8,24).data)||!same(eg.getImageData(67,0,10,13).data,eg.getImageData(67,32,10,13).data))return false;
       const calls=[],draw=g.drawImage.bind(g);
       g.drawImage=(im,...args)=>{if(im===env)calls.push(args);return draw(im,...args);};
       render(g,{x:896,y:896,w:1792,h:1792,zoom:1},s,false,assets,null);
-      if(calls.length!==9||!calls.every((a,i)=>a.join(',')===[0,0,40,40,(10+i)*64-8,236,80,80].join(',')))return false;
+      if(calls.length!==9||!calls.every((a,i)=>a.join(',')===[0,0,48,48,(10+i)*64-16,220,96,96].join(',')))return false;
       for(let x=10;x<=18;x++)if(tileAt(s,x,4).object?.type!=='fence'||walkable(s,x,4)||applyTool(s,'axe',x,4).ok)return false;
       window.fencePreview=c.toDataURL();return true;
     }""")
@@ -942,6 +945,8 @@ with sync_playwright() as p:
         assert dev.evaluate('state.wateringWater===12')
         dev.locator('#devSeeds').tap()
         dev.locator('#devMaterials').tap()
+        dev.locator('#devFenceSections').tap()
+        assert dev.evaluate("state.inventory.fence_section===20 && syncSlots(state).includes('fence_section')")
         dev.locator('#devSeason3').tap()
         assert dev.evaluate('state.coins===1100 && state.inventory.wheatSeed===60 && state.inventory.wood===100 && state.day===85')
         # Winter weather: real DEV touches and actual rendered pixel particles.

@@ -35,7 +35,7 @@ export function deserializeState(raw){
  if(typeof raw!=='string'||raw.length>1000000)throw Error('Размер сохранения недопустим');
  const v=JSON.parse(raw),s=createState();
  if(!v||![3,4,5].includes(v.version)||!integer(v.day,1,10000000)||v.maxEnergy!==100||!integer(v.energy,0,100)||!integer(v.coins,0)||v.unlockedExpansion!==0||JSON.stringify(v.openLocations)!=='["farm"]')throw Error('Несовместимое сохранение');
- if(v.constructionRevision!==undefined&&v.constructionRevision!==1)throw Error('Неизвестная версия строительства');
+ if(v.constructionRevision!==undefined&&![1,2].includes(v.constructionRevision))throw Error('Неизвестная версия строительства');
  if(v.groundRevision!==undefined&&v.groundRevision!==1)throw Error('Неизвестная версия почвы');
  if(v.clockDayMs!==undefined&&v.clockDayMs!==DAY_MS&&v.clockDayMs!==1200000)throw Error('Неверная длительность суток');
  if(v.dayClockMs!==undefined){const oldPeriod=v.clockDayMs??1200000;if(!Number.isFinite(v.dayClockMs)||v.dayClockMs<0||v.dayClockMs>=oldPeriod)throw Error('Неверное время');s.dayClockMs=oldPeriod===DAY_MS?v.dayClockMs:v.dayClockMs*DAY_MS/oldPeriod;}
@@ -46,7 +46,7 @@ export function deserializeState(raw){
  if(v.wateringWater!==undefined){if(!integer(v.wateringWater,0,WATER_CAPACITY))throw Error('Неверный запас воды');s.wateringWater=v.wateringWater;}
  if(v.hp!==undefined||v.maxHp!==undefined){if(v.maxHp!==100||!integer(v.hp,0,100))throw Error('Неверное здоровье');s.hp=v.hp;}
  if(v.treeRevision!==undefined&&v.treeRevision!==1)throw Error('Неизвестная версия роста деревьев');
- for(const k of Object.keys(s.inventory)){if(v.treeRevision===undefined&&!Object.hasOwn(v.inventory||{},k)&&['birch_catkin','spruce_cone'].includes(k))continue;if(v.version===3&&!Object.hasOwn(v.inventory||{},k)&&['potatoSeed','wheat','potato'].includes(k))continue;if(!integer(v.inventory?.[k],0,100000000))throw Error('Неверный инвентарь');s.inventory[k]=v.inventory[k];}
+ for(const k of Object.keys(s.inventory)){if(k==='fence_section'&&v.constructionRevision!==2&&!Object.hasOwn(v.inventory||{},k))continue;if(v.treeRevision===undefined&&!Object.hasOwn(v.inventory||{},k)&&['birch_catkin','spruce_cone'].includes(k))continue;if(v.version===3&&!Object.hasOwn(v.inventory||{},k)&&['potatoSeed','wheat','potato'].includes(k))continue;if(!integer(v.inventory?.[k],0,100000000))throw Error('Неверный инвентарь');s.inventory[k]=v.inventory[k];}
  for(const k of Object.keys(s.skills)){const a=v.skills?.[k];if(!a||!integer(a.level,1,MAX_SKILL_LEVEL)||!integer(a.xp,0,a.level===MAX_SKILL_LEVEL?0:skillThreshold(a.level)-1))throw Error('Неверный навык');s.skills[k]={level:a.level,xp:a.xp};}
  if(!v.tileOverrides||typeof v.tileOverrides!=='object'||Array.isArray(v.tileOverrides))throw Error('Неверная карта');
  if(v.barnRevision!==undefined&&v.barnRevision!==1)throw Error('Неизвестная версия сарая');
@@ -87,7 +87,7 @@ export function deserializeState(raw){
   }
   if(!q?.open||q.object||q.landmark||q.pond)throw Error('Неверная позиция ресурса');s.drops.push({id:d.id,count:d.count,x,y});}
  }
- if(v.builtFences!==undefined){if(v.constructionRevision!==1||(shift&&Object.keys(v.builtFences||{}).length))throw Error('Неверная версия построек');s.builtFences=validateBuiltFences(s,v.builtFences);}
+ if(v.builtFences!==undefined){if(![1,2].includes(v.constructionRevision)||(shift&&Object.keys(v.builtFences||{}).length))throw Error('Неверная версия построек');if(v.constructionRevision===1&&Object.values(v.builtFences||{}).some(a=>a!==true))throw Error('Неверные старые постройки');s.builtFences=validateBuiltFences(s,v.builtFences);}
  if(v.snowdrifts!==undefined){const drifts=validateSnowdrifts(s,v.snowdrifts,(v.activeLocation===undefined||v.activeLocation==='farm')?v.player:null);if(SNOWDRIFTS_ENABLED)s.snowdrifts=drifts;else if(drifts.length)throw Error('Сугробы ещё не активированы');}
  if(v.homeRevision!==undefined&&![1,2,3,4].includes(v.homeRevision))throw Error('Неизвестная версия дома');
  if(v.activeLocation!==undefined&&!['farm','home','barn'].includes(v.activeLocation))throw Error('Неизвестная локация');
@@ -129,7 +129,7 @@ export function saveLocal(storage,state){try{
  // Keep the exact original stable save before the first map migration or replacement.
  // If a backup cannot be stored, do not overwrite the old save.
  const raw=storage.getItem(SAVE_KEY);
- if(raw&&!storage.getItem(SAVE_KEY+':before-construction')){let previous=true;try{previous=JSON.parse(raw)?.constructionRevision!==1;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-construction',raw);}
+ if(raw&&!storage.getItem(SAVE_KEY+':before-construction')){let previous=true;try{previous=![1,2].includes(JSON.parse(raw)?.constructionRevision);}catch{}if(previous)storage.setItem(SAVE_KEY+':before-construction',raw);}
  if(raw&&!storage.getItem(GROUND_MIGRATION_BACKUP_KEY)){let previous=true;try{previous=JSON.parse(raw)?.groundRevision!==1;}catch{}if(previous)storage.setItem(GROUND_MIGRATION_BACKUP_KEY,raw);}
  if(raw&&!storage.getItem(STABLE_MIGRATION_BACKUP_KEY)){
   let current=false;try{current=JSON.parse(raw)?.mapRevision===4;}catch{}
@@ -158,5 +158,6 @@ export function saveLocal(storage,state){try{
  if(raw&&!storage.getItem(SAVE_KEY+':before-rack-storage')){let previous=false;try{previous=JSON.parse(raw).rackStorage===undefined;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-rack-storage',raw);}
  if(raw&&!storage.getItem(SAVE_KEY+':before-tree-growth')){let previous=false;try{previous=JSON.parse(raw).treeRevision===undefined;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-tree-growth',raw);}
  if(raw&&!storage.getItem(SAVE_KEY+':before-stove-fire')){let previous=false;try{previous=JSON.parse(raw).stoveFuelMs===undefined;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-stove-fire',raw);}
+ if(raw&&!storage.getItem(SAVE_KEY+':before-fence-sections')){let previous=true;try{previous=JSON.parse(raw)?.constructionRevision!==2;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-fence-sections',raw);}
  storage.setItem(SAVE_KEY,serializeState(state));return true;
 }catch{return false;}}
