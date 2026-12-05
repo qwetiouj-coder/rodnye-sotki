@@ -13,6 +13,23 @@ with sync_playwright() as p:
    shim='<script>const testStorage=new Map();if('+initial+')testStorage.set("farm-game-art02-preview-v053",'+initial+');Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
    page.set_content(html.replace('<head>','<head>'+shim))
   load(page);page.wait_for_function('assets.images.size===Object.keys(ART_DATA).length');assert not errors,errors
+  # Full hotbar selection in outdoor scenes and cellar, including secondary touch.
+  page.evaluate("state.inventory.wood=3;syncSlots(state);moveSlot(state,state.inventorySlots.indexOf('wood'),5);commit()")
+  for loc,x,y in [('farm',10,12),('forest_01',38,10),('cellar',2,1)]:
+   page.evaluate('([loc,x,y])=>{state.activeLocation=loc;state.player={x,y};player.reset(state);selectTool(null);centerPlayer();commit();}',[loc,x,y])
+   expected=['axe','pickaxe','hoe','wateringCan','seed:wheat','buildFence'] if loc!='cellar' else ['crate:axe','crate:pickaxe','crate:hoe','crate:wateringCan','crate:wheatSeed','crate:wood']
+   for i,tool in enumerate(expected):
+    hot=page.locator(f'#hotbar button[data-slot="{i}"]');hot.tap();assert page.evaluate('state.selectedTool')==tool,(loc,i,tool);assert hot.get_attribute('aria-pressed')=='true';hot.tap();assert page.evaluate('state.selectedTool') is None
+   if loc=='forest_01':
+    assert page.evaluate("!applyTool(state,'hoe',38,10).ok && !applyTool(state,'buildFence',38,10).ok")
+    page.locator('#hotbar [data-slot="1"]').tap()
+    page.evaluate("""document.querySelector('#hotbar [data-slot="1"]').dispatchEvent(new PointerEvent('click',{button:0,pointerType:'touch',detail:0,bubbles:true}))""")
+    assert page.evaluate('state.selectedTool')=='pickaxe'
+  page.evaluate("state.activeLocation='forest_01';state.player={x:38,y:10};player.reset(state);selectTool(null);centerPlayer();commit()")
+  stick=page.locator('#moveStick').bounding_box();hot=page.locator('#hotbar [data-slot="0"]').bounding_box()
+  first={'x':stick['x']+stick['width']*.5,'y':stick['y']+stick['height']*.5,'id':1};second={'x':hot['x']+hot['width']*.5,'y':hot['y']+hot['height']*.5,'id':2}
+  multi=ctx.new_cdp_session(page);multi.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[first]});multi.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[first,second]});multi.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});assert page.evaluate('state.selectedTool')=='axe'
+  page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
   # A visible, unclipped bar is required, not just an ARIA counter.
   def check_water(scope,amount):
    actual=page.evaluate('''([scope,amount])=>{const b=document.querySelector(scope+' [data-item=wateringCan]'),t=b.querySelector('.waterTrack'),f=t.firstElementChild,br=b.getBoundingClientRect(),tr=t.getBoundingClientRect(),fr=f.getBoundingClientRect(),ts=getComputedStyle(t),fs=getComputedStyle(f);return !t.hidden&&ts.clipPath==='none'&&fs.clipPath==='none'&&tr.width>15&&tr.height>=4&&fr.height>=2&&Math.abs(fr.width-(tr.width-2)*amount/12)<1&&tr.left>=br.left&&tr.right<=br.right&&tr.bottom<=br.bottom&&t.textContent===''&&b.querySelector('.slotCount').textContent==='';}''',[scope,amount])
