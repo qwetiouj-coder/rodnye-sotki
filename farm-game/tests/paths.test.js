@@ -28,7 +28,7 @@ test('all fifteen narrow shapes and four season atlases; 32px crops and round ca
   const q=tileAt(createState(),20,18);assert.ok(drawFarmPath(ctx,assets,season,q,1280,1152,64));assert.deepEqual(calls,[[img,64,32,32,32,1280,1152,64,64]]);
  }
 });
-test('existing planted cells and save revisions are preserved; paths do not draw over tilled soil',()=>{
- const s=createState();s.tileOverrides['12,10']={soil:'tilled',watered:true,crop:{type:'wheat',growthDays:2,rotten:false}};const next=deserializeState(serializeState(s));assert.equal(next.mapRevision,4);assert.deepEqual(next.tileOverrides['12,10'].crop,s.tileOverrides['12,10'].crop);assert.equal(next.tileOverrides['12,10'].watered,true);
- assert.equal(drawFarmPath({drawImage:()=>assert.fail('path over crop')},{images:new Map([['path_summer_atlas',{}]])},'summer',tileAt(next,12,10),0,0,64),false);
+test('legacy garden on path is relocated with crop and water, and path is visible',()=>{
+ const s=createState();delete s.groundRevision;s.tileOverrides['12,10']={soil:'tilled',watered:true,crop:{type:'wheat',growthDays:2,rotten:false}};const next=deserializeState(serializeState(s));assert.equal(next.mapRevision,4);assert.equal(next.groundRevision,1);const crops=Object.entries(next.tileOverrides).filter(([,p])=>p.crop);assert.equal(crops.length,1);assert.deepEqual(crops[0][1].crop,s.tileOverrides['12,10'].crop);assert.equal(crops[0][1].watered,true);assert.ok(!farmPathAt(...crops[0][0].split(',').map(Number)));assert.equal(tileAt(next,12,10).soil,'none');
+ assert.ok(drawFarmPath({drawImage:()=>{}},{images:new Map([['path_summer_atlas',{}]])},'summer',tileAt(next,12,10),0,0,64));assert.deepEqual(deserializeState(serializeState(next)),next);
 });

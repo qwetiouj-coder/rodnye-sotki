@@ -457,7 +457,7 @@ with sync_playwright() as p:
       for(let x=4;x<28;x++)if(p(soilAtlasTexture(dry,4,2),x,31).join()!==p(soilAtlasTexture(dry,1,3),x,0).join())return false;
       if(p(soilAtlasTexture(dry,0,0),0,0)[3]||!p(soilAtlasTexture(dry,0,0),16,16)[3])return false;
       if(p(soilAtlasTexture(dry,6,0),31,31)[3]||!p(soilAtlasTexture(dry,38,0),31,31)[3])return false;
-      const s=createState();for(const [x,y] of [[7,11],[9,11],[10,11],[9,12],[10,12],[11,12],[12,12],[9,13],[10,13],[11,13]])if(!applyTool(s,'hoe',x,y).ok)return false;
+      const s=createState();for(const [x,y] of [[7,11],[9,11],[8,11],[9,12],[10,12],[11,12],[12,12],[9,13],[10,13],[11,13]])if(!applyTool(s,'hoe',x,y).ok)return false;
       applyTool(s,'wateringCan',10,12);applyTool(s,'wateringCan',11,13);
       const c=document.createElement('canvas');c.width=640;c.height=480;const g=c.getContext('2d'),drawn=[];
       const original=g.drawImage.bind(g);g.drawImage=(img,...args)=>{if(img instanceof HTMLCanvasElement&&img.width===32&&img.height===32)drawn.push(img);return original(img,...args);};

@@ -1,4 +1,4 @@
-// ART-PATH: fixed, walkable decorative routes; no save or terrain mutation.
+// ART-PATH: fixed, walkable protected routes; no farming or building.
 // N=1, E=2, S=4, W=8. Atlas slots 0..8: wide area; 9..23: masks 1..15.
 const farmPathRoute=[];
 const addFarmPathCell=(x,y)=>farmPathRoute.push(Object.freeze({x,y}));
