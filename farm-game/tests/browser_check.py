@@ -583,7 +583,10 @@ with sync_playwright() as p:
     finally:
         touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
     page.wait_for_function("player.actionTime===0 && tileAt(state,9,12).hits===1")
-    assert page.evaluate('state.inventory.wood===0 && Math.round(state.player.x)===10')
+    # Release and compatibility clicks must not queue a second hit.
+    page.evaluate("document.getElementById('actionButton').dispatchEvent(new PointerEvent('click',{button:0,pointerType:'touch',detail:0,bubbles:true}))")
+    page.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
+    assert page.evaluate("player.actionTime===0 && tileAt(state,9,12).hits===1 && state.inventory.wood===0 && Math.round(state.player.x)===10")
     page.evaluate('state=createState();player.reset(state);selectTool(null);centerPlayer();commit()')
     page.screenshot(path=str(report/'landscape-controls.png'))
     print('Landscape: full-width map, touch joystick, release stops, map taps do not move passed')
