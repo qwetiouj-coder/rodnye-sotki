@@ -21,7 +21,7 @@ function homeWalls(ctx,atlas,t){
 function homeTrim(ctx,atlas,t,cellar=false){
  if(!atlas)return;const w=HOME_ROOM.w,h=HOME_ROOM.h,door=HOME_INSIDE_DOOR.x,k=t/32;
  const strip=(id,sx,sy,sw,sh,x,y)=>ctx.drawImage(atlas,(id%6)*32+sx,Math.floor(id/6)*32+sy,sw,sh,x*k,y*k,sw*k,sh*k);
- for(let y=0;y<h;y++){strip(y===0?15:12,0,0,9,32,-9,y*32);strip(y===0?16:13,23,0,9,32,w*32,y*32);}
+ for(let y=-3;y<h;y++){strip(y===-3?15:12,0,0,9,32,-9,y*32);strip(y===-3?16:13,23,0,9,32,w*32,y*32);}
  for(let x=0;x<w;x++){const id=cellar?14:x===door?22:x===door-1?20:x===door+1?19:14;strip(id,0,23,32,9,x*32,h*32);}
  strip(14,0,23,9,9,-9,h*32);strip(14,23,23,9,9,w*32,h*32);
 }

@@ -90,7 +90,7 @@ export function deserializeState(raw){
  }
  if(v.builtFences!==undefined){if(![1,2].includes(v.constructionRevision)||(shift&&Object.keys(v.builtFences||{}).length))throw Error('Неверная версия построек');if(v.constructionRevision===1&&Object.values(v.builtFences||{}).some(a=>a!==true))throw Error('Неверные старые постройки');s.builtFences=validateBuiltFences(s,v.builtFences);}
  if(v.snowdrifts!==undefined){const drifts=validateSnowdrifts(s,v.snowdrifts,(v.activeLocation===undefined||v.activeLocation==='farm')?v.player:null);if(SNOWDRIFTS_ENABLED)s.snowdrifts=drifts;else if(drifts.length)throw Error('Сугробы ещё не активированы');}
- if(v.homeRevision!==undefined&&![1,2,3,4].includes(v.homeRevision))throw Error('Неизвестная версия дома');
+ if(v.homeRevision!==undefined&&![1,2,3,4,5].includes(v.homeRevision))throw Error('Неизвестная версия дома');
  if(v.activeLocation!==undefined&&!['farm','home','barn','cellar'].includes(v.activeLocation))throw Error('Неизвестная локация');
  if(v.activeLocation==='cellar'){
   if(v.version!==5||v.mapRevision!==4||v.cellarRevision!==1||!v.player)throw Error('Неверное сохранение кладовки');
@@ -110,9 +110,17 @@ export function deserializeState(raw){
   free.sort((a,b)=>a.d-b.d);if(!free.length)throw Error('Нет безопасной позиции после удаления сарая');s.player={x:free[0].x,y:free[0].y};return s;
  }
  if(v.activeLocation==='home'){
-  if(v.version!==5||v.mapRevision!==4||![1,2,3,4].includes(v.homeRevision)||!v.player)throw Error('Неверное сохранение дома');
+  if(v.version!==5||v.mapRevision!==4||![1,2,3,4,5].includes(v.homeRevision)||!v.player)throw Error('Неверное сохранение дома');
   s.activeLocation='home';const p=v.player;
-  if(v.homeRevision===4){if(!canOccupy(s,p.x,p.y))throw Error('Фермер вне комнаты или внутри мебели');s.player={x:p.x,y:p.y};return s;}
+  if(v.homeRevision===5){if(!canOccupy(s,p.x,p.y))throw Error('Фермер вне комнаты или внутри мебели');s.player={x:p.x,y:p.y};return s;}
+  if(v.homeRevision===4){
+   const r=PLAYER_RADIUS,e=1e-8;
+   if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<-.5+r-e||p.y<-.5+r-e||p.x>4.5-r+e||p.y>2.5-r+e)throw Error('Фермер вне прежней комнаты');
+   const overlaps=(x,y)=>{const dx=Math.max(0,Math.abs(p.x-x)-.5),dy=Math.max(0,Math.abs(p.y-y)-.5);return dx*dx+dy*dy<r*r-1e-10;};
+   if([[0,0],[0,1],[3,0],[4,0]].some(([x,y])=>overlaps(x,y)))throw Error('Фермер внутри прежней мебели');
+   if(canOccupy(s,p.x,p.y)){s.player={x:p.x,y:p.y};return s;}
+   const free=[];for(let y=0;y<HOME_ROOM.h;y++)for(let x=0;x<HOME_ROOM.w;x++)if(canOccupy(s,x,y))free.push({x,y,d:(x-p.x)**2+(y-p.y)**2});free.sort((a,b)=>a.d-b.d);s.player={x:free[0].x,y:free[0].y};return s;
+  }
   // Validate against the historical 9x6 room and furniture for the recorded revision.
   const r=PLAYER_RADIUS,e=1e-8;
   if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<-.5+r-e||p.y<-.5+r-e||p.x>8.5-r+e||p.y>5.5-r+e)throw Error('Фермер вне прежней комнаты');
@@ -134,6 +142,7 @@ export function saveLocal(storage,state){try{
  // Keep the exact original stable save before the first map migration or replacement.
  // If a backup cannot be stored, do not overwrite the old save.
  const raw=storage.getItem(SAVE_KEY);
+ if(raw&&!storage.getItem(SAVE_KEY+':before-home-layout-5')){let previous=true;try{previous=JSON.parse(raw)?.homeRevision!==5;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-home-layout-5',raw);}
  if(raw&&!storage.getItem(SAVE_KEY+':before-cellar')){let previous=true;try{previous=JSON.parse(raw)?.cellarRevision!==1;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-cellar',raw);}
  if(raw&&!storage.getItem(SAVE_KEY+':before-construction')){let previous=true;try{previous=![1,2].includes(JSON.parse(raw)?.constructionRevision);}catch{}if(previous)storage.setItem(SAVE_KEY+':before-construction',raw);}
  if(raw&&!storage.getItem(GROUND_MIGRATION_BACKUP_KEY)){let previous=true;try{previous=JSON.parse(raw)?.groundRevision!==1;}catch{}if(previous)storage.setItem(GROUND_MIGRATION_BACKUP_KEY,raw);}

@@ -603,8 +603,7 @@ with sync_playwright() as p:
         assert page.evaluate('state.player.x===16 && state.player.y===10')
     def new_day():
         enter_room()
-        stick_move('up',until='player.y<=1.05')
-        stick_move('left',until="document.getElementById('actionLabel').textContent==='Спать' && player.x<=.75")
+        stick_move('right',until="document.getElementById('actionLabel').textContent==='Спать' && player.x>=3.25")
         assert page.evaluate('canOccupy(state,player.x,player.y)')
         page.wait_for_function("document.getElementById('actionLabel').textContent==='Спать'")
         # Set an evening clock fixture so this legacy farming scenario crosses midnight.
@@ -623,7 +622,7 @@ with sync_playwright() as p:
         page.locator('#wakeButton').tap()
         assert page.locator('#sleepScreen').is_hidden()
         assert page.evaluate("state.activeLocation==='home' && canSleep(state) && canOccupy(state,player.x,player.y)")
-        stick_move('right',until='player.x>=1.9')
+        stick_move('left',until='player.x<=2.1')
         leave_room()
     # Dedicated uninterrupted touch interaction at the actual right-side porch.
     page.evaluate("state.player={x:16,y:11};player.reset(state);centerPlayer();commit()")
@@ -638,12 +637,24 @@ with sync_playwright() as p:
       g.drawImage=(im,...args)=>{calls.push([im,...args]);return draw(im,...args);};
       const count=render(g,{x:160,y:96,w:1280,h:720,zoom:1.10},state,false,assets,player);
       const tiles=calls.filter(a=>a[0]===img);
-      return count===15&&tiles.length===15&&tiles.every(a=>a[3]===32&&a[4]===32&&a[7]===64&&a[8]===64)&&calls.filter(a=>a[0]===assets.images.get('home_interior_atlas')).length===30&&calls.some(a=>a[0]===assets.images.get('bed_01')&&a.slice(1).join(',')==='0,0,64,128')&&calls.some(a=>a[0]===assets.images.get('home_interior_atlas')&&a.slice(1).join(',')==='0,128,64,128,192,-192,128,256');
+      return count===15&&tiles.length===15&&tiles.every(a=>a[3]===32&&a[4]===32&&a[7]===64&&a[8]===64)&&calls.filter(a=>a[0]===assets.images.get('home_interior_atlas')).length===36&&calls.some(a=>a[0]===assets.images.get('bed_01')&&a.slice(1).join(',')==='256,64,64,128')&&calls.some(a=>a[0]===assets.images.get('home_interior_atlas')&&a.slice(1).join(',')==='0,128,64,128,192,-192,128,256');
     }""")
-    assert page.evaluate("assets.images.get('bed_01').width===32 && assets.images.get('bed_01').height===64 && !walkable(state,0,0) && !walkable(state,0,1) && walkable(state,1,1)")
-    assert page.evaluate("assets.images.get('stove_01').width===64 && assets.images.get('stove_01').height===32 && [3,4].every(x=>!walkable(state,x,0)&&walkable(state,x,1))")
+    assert page.evaluate("assets.images.get('bed_01').width===32 && assets.images.get('bed_01').height===64 && !walkable(state,4,1) && !walkable(state,4,2) && walkable(state,1,1)")
+    assert page.evaluate("assets.images.get('stove_01').width===64 && assets.images.get('stove_01').height===32 && [3,4].every(x=>!walkable(state,x,0)) && walkable(state,3,1)")
     assert page.evaluate("assets.images.get('home_interior_atlas').width===192 && assets.images.get('home_interior_atlas').height===256 && [1,2].every(x=>[1,2].every(y=>walkable(state,x,y))) && camera.bounds.minY===-3")
     page.screenshot(path=str(report/'home-room-interior.png'))
+    # New room layout: lower edge hides only hotbar; top-left hatch remains usable.
+    assert page.locator('#hotbar').is_hidden()
+    room_canvas=page.locator('canvas').bounding_box()
+    stick_move('up',until='player.y<=1.5')
+    assert page.locator('#hotbar').is_visible()
+    assert room_canvas==page.locator('canvas').bounding_box()
+    page.evaluate("state.player={x:1,y:0};player.reset(state);player.direction='left';player.aim='left';centerPlayer();commit();updateActionButton()")
+    page.wait_for_function("document.getElementById('actionLabel').textContent==='Спуститься'")
+    page.locator('#actionButton').tap();page.wait_for_function("state.activeLocation==='cellar'")
+    assert page.evaluate("state.player.x===1&&state.player.y===0")
+    page.wait_for_function("document.getElementById('actionLabel').textContent==='Подняться'")
+    page.locator('#actionButton').tap();page.wait_for_function("state.activeLocation==='home'")
     # Actual touches: empty-hand door, then one log, then close without extinguishing.
     page.evaluate("state.player={x:3,y:1};player.reset(state);player.direction='up';player.aim='up';state.dayClockMs=0;state.inventory.wood=2;syncSlots(state);state.inventorySlots[state.inventorySlots.indexOf('wood')]=null;state.inventorySlots[5]='wood';centerPlayer();commit();updateActionButton()")
     page.wait_for_function("document.getElementById('actionLabel').textContent==='Открыть'")
@@ -669,9 +680,9 @@ with sync_playwright() as p:
     assert page.evaluate("state.activeLocation==='home' && player.x>2 && player.y<2 && canOccupy(state,player.x,player.y)")
     assert page.evaluate("JSON.stringify(deserializeState(testStorage.get(SAVE_KEY)).player)===JSON.stringify(state.player) && deserializeState(testStorage.get(SAVE_KEY)).activeLocation==='home'")
     page.evaluate("state.player={x:3,y:1};player.reset(state);centerPlayer();commit()")
-    stick_move('left',until="player.x<=.75 && document.getElementById('actionLabel').textContent==='Спать'")
-    stick_move('left',400)
-    assert page.evaluate("player.x>=.68-1e-8 && canOccupy(state,player.x,player.y) && homeAction(state,player.aim)==='sleep'")
+    stick_move('right',until="player.x>=3.25 && document.getElementById('actionLabel').textContent==='Спать'")
+    stick_move('right',400)
+    assert page.evaluate("player.x<=3.32+1e-8 && canOccupy(state,player.x,player.y) && homeAction(state,player.aim)==='sleep'")
     page.locator('#actionButton').tap();page.locator('#dayDialog').wait_for(state='visible');page.locator('#closeDay').tap()
     assert page.evaluate('state.day===1 && state.energy===100')
     print('Bed: approved 32x64 sprite, exact 1x2 footprint, real touch collision and sleep dialog passed')
