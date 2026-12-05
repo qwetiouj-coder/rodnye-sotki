@@ -8,7 +8,8 @@ export const FOREST_TREES=(()=>{
 })();
 export function forestTileAt(x,y,state=null){
  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=FOREST_AREA.w||y>=FOREST_AREA.h)return null;
- return {x,y,location:'forest_01',open:true,terrain:forestPathAt(x,y)?'path':'grass',soil:'none',watered:false,crop:null,object:state?.forestChanges?.[x+','+y]===null?null:FOREST_TREES[x+','+y]||null,hits:state?.forestChanges?.[x+','+y]||0,decoration:null,landmark:null,pond:null,variant:hash(x+1000,y+1000)%4};
+ const key=x+','+y,planted=state?.forestPlantings?.[key];
+ return {x,y,location:'forest_01',open:true,terrain:forestPathAt(x,y)?'path':'grass',soil:'none',watered:false,crop:null,object:planted?planted.object:state?.forestChanges?.[key]===null?null:FOREST_TREES[key]||null,hits:planted?planted.hits||0:state?.forestChanges?.[key]||0,decoration:null,landmark:null,pond:null,variant:hash(x+1000,y+1000)%4};
 }
 export function transitionForest(state,direction){
  const {x,y}=state.player;if(Math.abs(y-FOREST_GATE_Y)>.32)return false;

@@ -50,7 +50,7 @@ export function deserializeState(raw){
  if(v.wateringWater!==undefined){if(!integer(v.wateringWater,0,WATER_CAPACITY))throw Error('Неверный запас воды');s.wateringWater=v.wateringWater;}
  if(v.hp!==undefined||v.maxHp!==undefined){if(v.maxHp!==100||!integer(v.hp,0,100))throw Error('Неверное здоровье');s.hp=v.hp;}
  if(v.treeRevision!==undefined&&v.treeRevision!==1)throw Error('Неизвестная версия роста деревьев');
- for(const k of Object.keys(s.inventory)){if(k==='pine_cone'&&v.forestRevision!==2&&!Object.hasOwn(v.inventory||{},k))continue;if(k==='fence_section'&&v.constructionRevision!==2&&!Object.hasOwn(v.inventory||{},k))continue;if(v.treeRevision===undefined&&!Object.hasOwn(v.inventory||{},k)&&['birch_catkin','spruce_cone'].includes(k))continue;if(v.version===3&&!Object.hasOwn(v.inventory||{},k)&&['potatoSeed','wheat','potato'].includes(k))continue;if(!integer(v.inventory?.[k],0,100000000))throw Error('Неверный инвентарь');s.inventory[k]=v.inventory[k];}
+ for(const k of Object.keys(s.inventory)){if(k==='pine_cone'&&![2,3].includes(v.forestRevision)&&!Object.hasOwn(v.inventory||{},k))continue;if(k==='fence_section'&&v.constructionRevision!==2&&!Object.hasOwn(v.inventory||{},k))continue;if(v.treeRevision===undefined&&!Object.hasOwn(v.inventory||{},k)&&['birch_catkin','spruce_cone'].includes(k))continue;if(v.version===3&&!Object.hasOwn(v.inventory||{},k)&&['potatoSeed','wheat','potato'].includes(k))continue;if(!integer(v.inventory?.[k],0,100000000))throw Error('Неверный инвентарь');s.inventory[k]=v.inventory[k];}
  for(const k of Object.keys(s.skills)){const a=v.skills?.[k];if(!a||!integer(a.level,1,MAX_SKILL_LEVEL)||!integer(a.xp,0,a.level===MAX_SKILL_LEVEL?0:skillThreshold(a.level)-1))throw Error('Неверный навык');s.skills[k]={level:a.level,xp:a.xp};}
  if(!v.tileOverrides||typeof v.tileOverrides!=='object'||Array.isArray(v.tileOverrides))throw Error('Неверная карта');
  if(v.barnRevision!==undefined&&v.barnRevision!==1)throw Error('Неизвестная версия сарая');
@@ -58,7 +58,7 @@ export function deserializeState(raw){
  if(v.barnInteriorRevision!==undefined&&![1,2].includes(v.barnInteriorRevision))throw Error('Неизвестная версия интерьера сарая');
  const oldBarn=v.barnRevision===undefined||v.barnPlacementRevision!==2;
  const clean=createState(),displaced=[];
- if(v.forestRevision!==undefined&&![1,2].includes(v.forestRevision))throw Error("Неизвестная версия леса");
+ if(v.forestRevision!==undefined&&![1,2,3].includes(v.forestRevision))throw Error("Неизвестная версия леса");
  const migrateWest=v.forestRevision===undefined;
  if(v.mapRevision!==undefined&&![2,3,4].includes(v.mapRevision))throw Error('Неизвестная версия карты');
  if(v.movementRevision!==undefined&&v.movementRevision!==1)throw Error('Неизвестная версия движения');
@@ -99,13 +99,17 @@ export function deserializeState(raw){
  if(v.snowdrifts!==undefined){const rawDrifts=migrateWest&&Array.isArray(v.snowdrifts)?v.snowdrifts.filter(d=>{const size=SNOWDRIFT_SIZES[d?.stage-1];return !(size&&Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.y<=10&&d.y+size[1]>10&&d.x<7&&d.x+size[0]>0);}):v.snowdrifts;const drifts=validateSnowdrifts(s,rawDrifts,(v.activeLocation===undefined||v.activeLocation==='farm')?v.player:null);if(SNOWDRIFTS_ENABLED)s.snowdrifts=drifts;else if(drifts.length)throw Error('Сугробы ещё не активированы');}
  if(v.homeRevision!==undefined&&![1,2,3,4,5,6].includes(v.homeRevision))throw Error('Неизвестная версия дома');
  if(v.activeLocation!==undefined&&!['farm','home','barn','cellar','forest_01'].includes(v.activeLocation))throw Error('Неизвестная локация');
- if(v.forestRevision===2){
-  if(!v.forestChanges||typeof v.forestChanges!=='object'||Array.isArray(v.forestChanges)||Object.keys(v.forestChanges).length>24||!Array.isArray(v.forestDrops)||v.forestDrops.length>48)throw Error('Неверное состояние леса');
+ if([2,3].includes(v.forestRevision)){
+  if(!v.forestChanges||typeof v.forestChanges!=='object'||Array.isArray(v.forestChanges)||Object.keys(v.forestChanges).length>24||!Array.isArray(v.forestDrops)||v.forestDrops.length>(v.forestRevision===2?48:4480))throw Error('Неверное состояние леса');
   for(const [k,h] of Object.entries(v.forestChanges)){const [x,y]=k.split(',').map(Number);if(k!==x+','+y||forestTileAt(x,y)?.object?.type!=='tree'||!(h===null||integer(h,1,7)))throw Error('Неверное дерево леса');s.forestChanges[k]=h;}
-  const seen=new Set();for(const d of v.forestDrops){const k=d?.x+','+d?.y,dk=k+','+d?.id;if(!d||!['wood','birch_catkin','spruce_cone','pine_cone'].includes(d.id)||!integer(d.count,1,100000000)||s.forestChanges[k]!==null||seen.has(dk))throw Error('Неверный ресурс леса');seen.add(dk);s.forestDrops.push({id:d.id,count:d.count,x:d.x,y:d.y});}
+  if(v.forestRevision===3){
+   if(!v.forestPlantings||typeof v.forestPlantings!=='object'||Array.isArray(v.forestPlantings)||Object.keys(v.forestPlantings).length>1120)throw Error('Неверные посадки леса');
+   for(const [k,p] of Object.entries(v.forestPlantings)){const [x,y]=k.split(',').map(Number),q=forestTileAt(x,y,s),o=p?.object;if(k!==x+','+y||!q||q.terrain!=='grass'||q.object||!o||o.type!=='tree'||![1,2,4].includes(o.variant)||!integer(o.age,0,TREE_DAYS)||('hits' in p&&!integer(p.hits,1,treeHits(o)-1)))throw Error('Неверная посадка леса');s.forestPlantings[k]={object:{type:'tree',variant:o.variant,age:o.age}};if('hits' in p)s.forestPlantings[k].hits=p.hits;}
+  }
+  const seen=new Set();for(const d of v.forestDrops){const k=d?.x+','+d?.y,dk=k+','+d?.id;if(!d||!['wood','birch_catkin','spruce_cone','pine_cone'].includes(d.id)||!integer(d.count,1,100000000)|| (v.forestRevision===2?s.forestChanges[k]!==null:(!forestTileAt(d.x,d.y,s)||forestTileAt(d.x,d.y,s).terrain!=='grass'||forestTileAt(d.x,d.y,s).object))||seen.has(dk))throw Error('Неверный ресурс леса');seen.add(dk);s.forestDrops.push({id:d.id,count:d.count,x:d.x,y:d.y});}
  }
  if(v.activeLocation==='forest_01'){
-  if(v.version!==5||v.mapRevision!==4||![1,2].includes(v.forestRevision)||!v.player)throw Error('Неверное сохранение леса');
+  if(v.version!==5||v.mapRevision!==4||![1,2,3].includes(v.forestRevision)||!v.player)throw Error('Неверное сохранение леса');
   s.activeLocation='forest_01';const p=v.player;
   if(canOccupy(s,p.x,p.y)){s.player={x:p.x,y:p.y};return s;}
   if(v.forestRevision!==1||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<-.32||p.y<-.32||p.x>39.32||p.y>27.32)throw Error('Фермер вне леса');
@@ -166,7 +170,8 @@ export function saveLocal(storage,state){try{
  // Keep the exact original stable save before the first map migration or replacement.
  // If a backup cannot be stored, do not overwrite the old save.
  const raw=storage.getItem(SAVE_KEY);
- if(raw&&!storage.getItem(SAVE_KEY+':before-forest-trees')){let previous=true;try{previous=JSON.parse(raw)?.forestRevision!==2;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-forest-trees',raw);}
+ if(raw&&!storage.getItem(SAVE_KEY+':before-forest-planting')){let previous=true;try{previous=JSON.parse(raw)?.forestRevision!==3;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-forest-planting',raw);}
+ if(raw&&!storage.getItem(SAVE_KEY+':before-forest-trees')){let previous=true;try{previous=![2,3].includes(JSON.parse(raw)?.forestRevision);}catch{}if(previous)storage.setItem(SAVE_KEY+':before-forest-trees',raw);}
  if(raw&&!storage.getItem(SAVE_KEY+':before-forest')){let previous=true;try{previous=JSON.parse(raw)?.forestRevision!==1;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-forest',raw);}
  if(raw&&!storage.getItem(SAVE_KEY+':before-home-layout-6')){let previous=true;try{previous=JSON.parse(raw)?.homeRevision!==6;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-home-layout-6',raw);}
  if(raw&&!storage.getItem(SAVE_KEY+':before-home-layout-5')){let previous=true;try{previous=(JSON.parse(raw)?.homeRevision??0)<5;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-home-layout-5',raw);}

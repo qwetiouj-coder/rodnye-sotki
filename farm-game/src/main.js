@@ -96,7 +96,7 @@ function performAction(){
  const s=facingTile(state,direction),tool=state.selectedTool|| (s?.crop?'harvest':null);
  state.selectedTile=s;
  if(!s||!s.open){status('За пределами карты');return;}
- if(s.object?.type==='protectedTree'){showItemName('Старая сосна — рубить нельзя');return;}
+ if(s.object?.type==='protectedTree'){showItemName(tool?.startsWith('seed:')?'Для посадки нужна свободная трава':'Старая сосна — рубить нельзя');return;}
  if(s.object?.type==='fence'){showItemName('Забор окружения — нельзя разобрать');return;}
  if(s.pond){if(refillWater(state,direction)){commit();showItemName('Лейка наполнена');}else status(s.object?'В воду и заросли нельзя зайти.':s.terrain==='pier'?'Пирс.':'Берег пруда.');return;}
  if(s.landmark){

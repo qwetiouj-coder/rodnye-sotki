@@ -12,16 +12,17 @@ import {gainSkill} from './SkillSystem.js';
 export function applyTool(state,tool,x,y,checkOnly=false){
  const fail=message=>({ok:false,message});
  if(state.activeLocation==='forest_01'){
+  if(typeof tool==='string'&&tool.startsWith('seed:')&&Object.hasOwn(TREE_SEEDS,tool.slice(5)))return plantTree(state,tool.slice(5),x,y,checkOnly);
   const q=forestTileAt(x,y,state);if(q?.object?.type==='protectedTree')return fail('Старая сосна — часть леса, рубить нельзя.');
-  if(tool!=='axe'||!state.tools.includes('axe')||toolStored(state,'axe')||q?.object?.type!=='tree')return fail('В лесу можно рубить только обычные деревья.');
-  const hits=(q.hits||0)+1,max=treeHits(q.object),cost=Math.floor(5*hits/max)-Math.floor(5*(hits-1)/max);
+  if(tool!=='axe'||!state.tools.includes('axe')||toolStored(state,'axe')||q?.object?.type!=='tree')return fail(tool==='axe'?'Топор нужен для обычного дерева.':'В лесу можно сажать и рубить деревья.');
+  const hits=(q.hits||0)+1,max=treeHits(q.object),energy=Math.max(1,Math.ceil(5*max/8)),cost=Math.floor(energy*hits/max)-Math.floor(energy*(hits-1)/max);
   if(!hasEnergy(state,Math.max(1,cost)))return fail('Не хватает энергии. Отдохни в кровати.');
   if(checkOnly)return {ok:true,message:'Замах топором…'};
-  spendEnergy(state,cost);state.forestChanges[x+','+y]=hits>=max?null:hits;
+  spendEnergy(state,cost);const key=x+','+y;if(Object.hasOwn(state.forestPlantings,key)){if(hits>=max)delete state.forestPlantings[key];else state.forestPlantings[key].hits=hits;}else state.forestChanges[key]=hits>=max?null:hits;
   if(hits<max)return {ok:true,message:'Дерево · '+hits+'/'+max+' ударов',hits,remaining:max-hits};
   const loot=treeLoot(q.object,hash(x+Math.imul(state.day,4567)+1000,y+Math.imul(state.day,7919))/4294967296);
   if(loot.wood)dropResource(state,'wood',loot.wood,x,y);if(loot.seed)dropResource(state,loot.seed,1,x,y);gainSkill(state,'woodcutting',loot.xp);
-  return {ok:true,message:'Древесина выпала на землю',destroyed:q.object};
+  return {ok:true,message:loot.wood?'Древесина выпала на землю':'Молодое дерево убрано',destroyed:q.object};
  }
  if(state.activeLocation!=='farm')return fail('В доме инструменты не используются.');
  if(typeof tool!=='string')return fail('Выбери инструмент.');
