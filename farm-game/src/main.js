@@ -1,6 +1,7 @@
 import {placeBuiltFence} from './systems/BuildSystem.js';
 import {SLOT_ITEMS,ACTIVE_SLOTS,syncSlots,moveSlot,activeToolAvailable} from './systems/InventoryLayout.js';
 import {InventoryUI,itemIcon,renderItemIcon,installStaticIcons} from './ui/InventoryUI.js';
+import {hideInteriorHotbar} from './systems/InteriorHUD.js';
 import {cellarAction,transitionCellar} from './systems/CellarSystem.js';
 import {canSleep,sleepAtHome,enterHome,exitHome,homeAction,interactStove} from './systems/HomeSystem.js';
 import {moveStorageSlot} from './systems/StorageSystem.js';
@@ -77,7 +78,7 @@ function performAction(){
  if(player.actionTime>0||modalOpen())return;
  const direction=player.aim||player.direction,home=homeAction(state,direction),barn=barnAction(state,direction);
  if(state.activeLocation==='farm'&&['buildFence','buildFenceSection'].includes(state.selectedTool)){const q=facingTile(state,direction);const result=q?placeBuiltFence(state,q.x,q.y):{ok:false,message:'За пределами карты'};if(result.ok)commit();showItemName(result.message);return;}
- const cellar=cellarAction(state,direction);if(cellar){if(transitionCellar(state,direction)){controls.clear();player.reset(state);player.direction='right';selectTool(null);centerPlayer();commit();showItemName(state.activeLocation==='cellar'?'Кладовка':'Дом');}return;}
+ const cellar=cellarAction(state,direction);if(cellar){if(transitionCellar(state,direction)){controls.clear();player.reset(state);player.direction='left';selectTool(null);centerPlayer();commit();showItemName(state.activeLocation==='cellar'?'Кладовка':'Дом');}return;}
  if(state.activeLocation==='cellar'){status();return;}
  if(barn==='openRack'){openRack(facingRack(state,direction));return;}
  if(barn){const entered=barn==='enterBarn',changed=entered?enterBarn(state,direction):exitBarn(state,direction);if(changed){controls.clear();player.reset(state);player.direction=entered?'up':'down';selectTool(null);centerPlayer();commit();status();}return;}
@@ -153,7 +154,7 @@ $('exportSave').onclick=()=>{$('saveText').value=serializeState(state);$('saveTe
 $('importSave').onclick=()=>{try{const next=deserializeState($('saveText').value.trim());state=next;player.reset(state);selectTool(null);camera.reset();centerPlayer();commit();$('backupStatus').textContent=saveOK?'Прогресс восстановлен и сохранён.':'Прогресс восстановлен в памяти, автосохранение недоступно.';status('Прогресс восстановлен');}catch{$('backupStatus').textContent='Неверный или несовместимый код. Текущий прогресс не изменён.';}};
 $('resetGame').onclick=()=>$('resetDialog').showModal();$('cancelReset').onclick=()=>$('resetDialog').close();
 $('confirmReset').onclick=()=>{state=createState();player.reset(state);camera.reset();centerPlayer();selectTool(null);$('resetDialog').close();$('saveDialog').close();commit();status('Новая игра');};
-function centerPlayer(){camera.follow(player,state.activeLocation);}
+function centerPlayer(){camera.follow(player,state.activeLocation);const bar=$('hotbar'),hide=hideInteriorHotbar(state.activeLocation,player.y,bar.classList.contains('interior-hidden'));if(hide!==bar.classList.contains('interior-hidden')){bar.classList.toggle('interior-hidden',hide);bar.inert=hide;bar.setAttribute('aria-hidden',String(hide));}}
 $('grid').onclick=()=>{grid=!grid;$('grid').setAttribute('aria-pressed',String(grid));};$('debugToggle').onclick=()=>{debug=!debug;$('debug').hidden=!debug;$('debugToggle').setAttribute('aria-pressed',String(debug));};
 window.addEventListener('pagehide',()=>{controls.clear();actionQueued=false;saveLocal(storage,state);});window.addEventListener('blur',()=>{actionQueued=false;});document.addEventListener('visibilitychange',()=>{if(document.hidden){actionQueued=false;saveLocal(storage,state);}clockWasPaused=true;});
 if(devEnabled)installDevPanel({state:()=>state,diagnostics:()=>({fps,zoom:camera.zoom,loaded:assets.images.size,selected:state.selectedTile?{x:state.selectedTile.x,y:state.selectedTile.y}:null}),cancel:()=>player.cancel(),commit,reset:next=>{state=next;player.reset(state);selectTool(null);camera.reset();centerPlayer();commit();},clockSpeed:()=>devClockSpeed,setClockSpeed:n=>{devClockSpeed=devEnabled&&n===60?60:1;},toggleFPS:()=>$('debugToggle').click(),toggleGrid:()=>$('grid').click()});

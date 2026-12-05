@@ -9,12 +9,12 @@ export const WELL_ACCESS=Object.freeze({x:9,y:10});
 export const HOME_ENTRANCE=Object.freeze({x:16,y:10});
 export const HOME_ROOM=Object.freeze({id:'home',name:'Дом',w:5,h:3,focus:[2.5,1.5],minX:0,minY:0,maxX:5,maxY:3});
 export const HOME_INSIDE_DOOR=Object.freeze({x:2,y:2});
-export const HOME_BED=Object.freeze({x:0,y:0,w:1,h:2,sprite:"bed_01"});
-export const HOME_SLEEP_SPOT=Object.freeze({x:1,y:1});
+export const HOME_BED=Object.freeze({x:4,y:1,w:1,h:2,sprite:"bed_01"});
+export const HOME_SLEEP_SPOT=Object.freeze({x:3,y:2});
 
-export const HOME_HATCH=Object.freeze({x:4,y:2,sprite:'cellar_hatch'});
+export const HOME_HATCH=Object.freeze({x:0,y:0,sprite:'cellar_hatch'});
 export const CELLAR_ROOM=Object.freeze({...HOME_ROOM,id:'cellar',name:'Кладовка'});
-export const CELLAR_LANDING=Object.freeze({x:3,y:2});
+export const CELLAR_LANDING=Object.freeze({x:1,y:0});
 export const HOME_STOVE=Object.freeze({x:3,y:0,w:2,h:1,sprite:"stove_01"});
 
 export const BARN_ENTRANCE=Object.freeze({x:20,y:10});
