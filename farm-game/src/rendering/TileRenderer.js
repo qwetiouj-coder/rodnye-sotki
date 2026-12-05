@@ -1,4 +1,6 @@
-import {checkFencePlacement,builtFencePreviewSprite} from '../systems/BuildSystem.js';
+import {checkFencePlacement} from '../systems/BuildSystem.js';
+import {builtFenceAt} from '../config/fence.js';
+import {drawConnectedBuiltFence} from './BuiltFenceRenderer.js';
 import {drawPlayer} from './PlayerRenderer.js';
 import {drawSoilTile} from './SoilRenderer.js';
 import {CROPS,cropFrame} from '../config/crops.js';
@@ -18,7 +20,7 @@ import {winterGroundVariant} from '../config/winter-ground.js';
 const TREE_DRAW_SCALE=3; // 64×96 source, 192×288 world; fixed anchor (32,86).
 const palettes={spring:'#8eaf58',summer:'#829f4b',autumn:'#858474',winter:'#a3adb5'};
 function rect(ctx,x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
-function drawBuiltFence(ctx,assets,slot,px,py){const img=assets.images?.get('fence_atlas_01');if(img)ctx.drawImage(img,(slot%3)*40,Math.floor(slot/3)*40,40,40,px-8,py-20,80,80);}
+
 function treeSprite(ctx,assets,o,season,x,y){const a=treeArt(o,season),img=assets.images?.get(a.id);if(a.frame!==undefined&&img){ctx.drawImage(img,a.frame*64,0,64,96,x,y,64*TREE_DRAW_SCALE,96*TREE_DRAW_SCALE);}else if(a.frame===undefined)sprite(ctx,assets,a.id,x,y,64*TREE_DRAW_SCALE,96*TREE_DRAW_SCALE);}
 function sprite(ctx,assets,id,x,y,w,h,fallback){if(!assets.draw(ctx,id,x,y,w,h)&&fallback)rect(ctx,x,y,w,h,fallback);}
 export function render(ctx,camera,state,grid,assets,player){if(state.activeLocation==='barn')return renderBarnRoom(ctx,camera,state,grid,assets,player);if(state.activeLocation==='home')return renderHomeRoom(ctx,camera,state,grid,assets,player);const {w,h,zoom}=camera,t=CONFIG.tile,left=camera.x-w/2/zoom,top=camera.y-h/2/zoom;const x0=Math.floor(left/t),y0=Math.floor(top/t),x1=Math.ceil((left+w/zoom)/t),y1=Math.ceil((top+h/zoom)/t),season=calendarAt(state.day).season;
@@ -43,7 +45,7 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
   }});
   else if(o.type==='rock')depth.push({y:py+52,x:px,draw:()=>{const size=o.variant===1?88:t; sprite(ctx,assets,`rock_0${o.variant}`,px+(t-size)/2,py+54-size*27/32,size,size);}});
   else if(o.type==='fence')depth.push({y:py+52,x:px,draw:()=>{const img=assets.images?.get('environment_fence_2x40');if(img)ctx.drawImage(img,o.environmentFrame*48,0,48,48,px-16,py-36,96,96);}});
-  else if(o.type==='builtFence')depth.push({y:py+52,x:px,draw:()=>drawBuiltFence(ctx,assets,o.sprite,px,py)});
+  else if(o.type==='builtFence')depth.push({y:py+52,x:px,draw:()=>drawConnectedBuiltFence(ctx,assets,x,y,(xx,yy)=>builtFenceAt(state,xx,yy))});
   else if(o.type==='shipping')depth.push({y:py+54,x:px,draw:()=>sprite(ctx,assets,'shipping_01',px,py,t,t)});
  }
  const rainNow=performance.now();drawRainSplashes(ctx,state,assets,tiles,t,rainNow);
@@ -68,6 +70,6 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
  if(player)depth.push({y:player.y*t+40,x:player.x*t,draw:()=>drawPlayer(ctx,player,assets)});
  depth.sort((a,b)=>a.y-b.y||a.x-b.x);for(const q of depth)q.draw();
  if(player?.effects?.particles.length){ctx.save();for(const p of player.effects.particles){ctx.globalAlpha=Math.min(1,(1-p.age/p.life)*2);rect(ctx,Math.round(p.x/2)*2,Math.round(p.y/2)*2,p.size,p.size,p.color);}ctx.restore();}
- const s=state.selectedTile;if(s){if(s.object&&s.hits){const max=s.object.type==='tree'?treeHits(s.object):s.object.type==='snowdrift'?snowdriftHits(s.object):4;rect(ctx,s.x*t+12,s.y*t+5,40,5,'#433c32');rect(ctx,s.x*t+12,s.y*t+5,40*(max-s.hits)/max,5,'#e8d991');}const building=['buildFence','buildFenceSection'].includes(state.selectedTool),allowed=building&&checkFencePlacement(state,s.x,s.y).ok;if(building){ctx.save();ctx.globalAlpha=.48;drawBuiltFence(ctx,assets,builtFencePreviewSprite(state,s.x,s.y),s.x*t,s.y*t);ctx.restore();}ctx.strokeStyle=building?(allowed?'#8deb78':'#ff7970'):s.open?'#fff0ad':'#ffb0a0';ctx.lineWidth=2/zoom;const x=s.x*t+3,y=s.y*t+3,r=t-6,n=12;ctx.beginPath();for(const [a,b,dx,dy] of [[x,y,1,1],[x+r,y,-1,1],[x,y+r,1,-1],[x+r,y+r,-1,-1]]){ctx.moveTo(a+dx*n,b);ctx.lineTo(a,b);ctx.lineTo(a,b+dy*n);}ctx.stroke();}
+ const s=state.selectedTile;if(s){if(s.object&&s.hits){const max=s.object.type==='tree'?treeHits(s.object):s.object.type==='snowdrift'?snowdriftHits(s.object):4;rect(ctx,s.x*t+12,s.y*t+5,40,5,'#433c32');rect(ctx,s.x*t+12,s.y*t+5,40*(max-s.hits)/max,5,'#e8d991');}const building=['buildFence','buildFenceSection'].includes(state.selectedTool),allowed=building&&checkFencePlacement(state,s.x,s.y).ok;if(building&&!s.object){ctx.save();ctx.globalAlpha=.48;drawConnectedBuiltFence(ctx,assets,s.x,s.y,(xx,yy)=>builtFenceAt(state,xx,yy));ctx.restore();}ctx.strokeStyle=building?(allowed?'#8deb78':'#ff7970'):s.open?'#fff0ad':'#ffb0a0';ctx.lineWidth=2/zoom;const x=s.x*t+3,y=s.y*t+3,r=t-6,n=12;ctx.beginPath();for(const [a,b,dx,dy] of [[x,y,1,1],[x+r,y,-1,1],[x,y+r,1,-1],[x+r,y+r,-1,-1]]){ctx.moveTo(a+dx*n,b);ctx.lineTo(a,b);ctx.lineTo(a,b+dy*n);}ctx.stroke();}
  if(player?.lootPopups?.length){ctx.save();ctx.font='bold 16px system-ui';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#352519';ctx.fillStyle='#fff0c4';for(const [i,n] of player.lootPopups.entries()){const x=player.x*t+32,y=player.y*t-55-n.age*18-i*22;ctx.globalAlpha=Math.min(1,(1.8-n.age)*3);sprite(ctx,assets,'icon_'+n.id,x-24,y-12,24,24);ctx.strokeText('+'+n.count,x+3,y);ctx.fillText('+'+n.count,x+3,y);}ctx.restore();}
  ctx.restore();drawRainAir(ctx,state,w,h,rainNow);drawSnowAir(ctx,state,w,h,rainNow);return tiles.length;}
