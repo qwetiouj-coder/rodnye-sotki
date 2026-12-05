@@ -749,15 +749,26 @@
       "alphaPolicy": "binary"
     },
     "public/assets/objects/environment_fence_2x40.png": {
-      "gitBlob": "68da1bb3720415135cc36fb79fcee91284963f9f",
+      "gitBlob": "e0cb34995020621299ffea4c2ab4e6ad376d1220",
       "status": "APPROVED_FOR_PREVIEW",
-      "sha256": "92afff06bfc930cbae362a88a11f00dcc23c951bbac100de9a2e8ebef103aa6b",
-      "approvalRef": "2026-12-05 owner approved exact two-section muted wood concept and requested in-game replacement; cropped and nearest-neighbor adapted to native 40px cells, final game appearance pending manual acceptance",
-      "alphaPolicy": "binary",
+      "sha256": "61fcfbb35550017c49933e054321b8a02908bcc1244c9b9703da03e4e12037fb",
       "dimensions": [
-        80,
-        40
-      ]
+        96,
+        48
+      ],
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 — владелец: «Да» после показа трёхъярусного непрерывного забора; адаптация утверждённого оригинала с общими столбами, PREVIEW."
+    },
+    "public/assets/icons/icon_fence_section.png": {
+      "gitBlob": "ae84d5ea2ab83dde057d053ae7bab8b47863bac7",
+      "status": "APPROVED_FOR_PREVIEW",
+      "sha256": "f90c2333233d9f70e4da0b127e106e66d9fe740e956d76dfbf54796c4b0f0924",
+      "dimensions": [
+        32,
+        32
+      ],
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 — владелец запросил строительный забор в инвентаре/DEV; иконка из существующего ART-07A без новой графики."
     }
   }
 }
