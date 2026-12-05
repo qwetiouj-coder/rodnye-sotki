@@ -12,5 +12,5 @@ export function finishDay(state){consumeStoveTime(state,DAY_MS-state.dayClockMs+
 export function sleepSevenHours(state){consumeStoveTime(state,SLEEP_MS);state.dayClockMs+=SLEEP_MS;let report={grown:0,ripe:0,rotten:0,payout:0,day:state.day};if(state.dayClockMs>=DAY_MS){state.dayClockMs-=DAY_MS;report=advanceCalendarDay(state);}restPlayer(state);return report;}
 export function tickClock(state,elapsedMs){if(!Number.isFinite(elapsedMs)||elapsedMs<0)return false;consumeStoveTime(state,elapsedMs);state.awakeMs=Math.min(DAY_MS,state.awakeMs+elapsedMs);state.dayClockMs+=elapsedMs;let changed=false;while(state.dayClockMs>=DAY_MS){state.dayClockMs-=DAY_MS;advanceCalendarDay(state);changed=true;}return changed;}
 export function clockLabel(state){const m=Math.min(1439,Math.floor(state.dayClockMs/DAY_MS*1440+1e-8));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
-const sunlight={spring:[6,19],summer:[4,22],autumn:[7,18],winter:[9,16]};
+export const sunlight={spring:[6,19],summer:[4,22],autumn:[7,18],winter:[9,16]};
 export function daylight(state){const [rise,set]=sunlight[calendarAt(state.day).season],hour=state.dayClockMs/DAY_MS*24;return Math.max(0,Math.min(1,hour-rise+0.5,set-hour+0.5));}

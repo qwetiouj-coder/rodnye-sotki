@@ -1,6 +1,7 @@
 import {HOME_ROOM,HOME_INSIDE_DOOR,HOME_BED,HOME_STOVE,HOME_HATCH} from '../config/locations.js';
 import {CONFIG} from '../config/game.js';
 import {drawPlayer} from './PlayerRenderer.js';
+import {drawHomeWindow} from './WindowRenderer.js';
 import {shadeInterior} from './InteriorLight.js';
 import {stoveBurning,stoveFrame} from '../systems/StoveSystem.js';
 import {cellarAction} from '../systems/CellarSystem.js';
@@ -36,6 +37,7 @@ export function renderHomeRoom(ctx,camera,state,grid,assets,player){
   if(grid){ctx.strokeStyle='#30251f55';ctx.lineWidth=1/zoom;ctx.strokeRect(x*t,y*t,t,t);}
  }
  homeWalls(ctx,atlas,t);
+ if(!cellar)drawHomeWindow(ctx,assets,state,t);
  if(!cellar&&atlas)ctx.drawImage(atlas,64,128,64,64,HOME_RUG.x*t,HOME_RUG.y*t,HOME_RUG.w*t,HOME_RUG.h*t);
  const hatch=assets.images?.get(HOME_HATCH.sprite);if(hatch)ctx.drawImage(hatch,HOME_HATCH.x*t,HOME_HATCH.y*t,t,t);
  const ms=performance.now();

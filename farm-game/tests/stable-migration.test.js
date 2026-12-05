@@ -29,7 +29,7 @@ test('failed free-movement backup does not overwrite the old stable record',()=>
 
 test('v0.5.5 save is preserved exactly before first house-room save',()=>{
  const old=createState();delete old.homeRevision;old.coins=321;const raw=serializeState(old),data=new Map([[SAVE_KEY,raw]]),storage=memory(data);
- const result=loadLocal(storage);assert.ok(result.ok);assert.equal(result.state.activeLocation,'farm');assert.equal(result.state.coins,321);assert.ok(saveLocal(storage,result.state));assert.equal(data.get(HOME_MIGRATION_BACKUP_KEY),raw);assert.equal(result.state.homeRevision,5);
+ const result=loadLocal(storage);assert.ok(result.ok);assert.equal(result.state.activeLocation,'farm');assert.equal(result.state.coins,321);assert.ok(saveLocal(storage,result.state));assert.equal(data.get(HOME_MIGRATION_BACKUP_KEY),raw);assert.equal(result.state.homeRevision,6);
 });
 test('home backup failure leaves prior farm save untouched',()=>{const old=createState();delete old.homeRevision;const raw=serializeState(old),data=new Map([[SAVE_KEY,raw]]),storage={getItem:k=>data.get(k)||null,setItem:(k,v)=>{if(k===HOME_MIGRATION_BACKUP_KEY)throw Error('quota');data.set(k,v);}};assert.equal(saveLocal(storage,loadLocal(storage).state),false);assert.equal(data.get(SAVE_KEY),raw);});
 
