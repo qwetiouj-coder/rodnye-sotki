@@ -1,4 +1,4 @@
-import {HOME_ROOM,HOME_INSIDE_DOOR,HOME_BED,HOME_STOVE,HOME_HATCH,CELLAR_LADDER} from '../config/locations.js';
+import {HOME_ROOM,HOME_INSIDE_DOOR,HOME_BED,HOME_STOVE,HOME_HATCH,CELLAR_LADDER,CELLAR_CRATES} from '../config/locations.js';
 import {CONFIG} from '../config/game.js';
 import {drawPlayer} from './PlayerRenderer.js';
 import {drawHomeWindow} from './WindowRenderer.js';
@@ -42,7 +42,7 @@ export function renderHomeRoom(ctx,camera,state,grid,assets,player){
  if(!cellar&&atlas)ctx.drawImage(atlas,64,128,64,64,HOME_RUG.x*t,HOME_RUG.y*t,HOME_RUG.w*t,HOME_RUG.h*t);
  const hatch=assets.images?.get(HOME_HATCH.sprite);if(!cellar&&hatch)ctx.drawImage(hatch,HOME_HATCH.x*t,HOME_HATCH.y*t,t,t);
  const ms=performance.now();
- const furniture=cellar?[]:[
+ const furniture=cellar?CELLAR_CRATES.map(c=>({depth:(c.y+1)*t,draw:()=>{const img=assets.images?.get('cellar_crates_4x32');if(img)ctx.drawImage(img,c.frame*32,0,32,32,c.x*t,c.y*t,t,t);}})):[
   {depth:(HOME_BED.y+HOME_BED.h)*t,draw:()=>assets.draw(ctx,HOME_BED.sprite,HOME_BED.x*t,HOME_BED.y*t,HOME_BED.w*t,HOME_BED.h*t)},
   {depth:(HOME_STOVE.y+HOME_STOVE.h)*t,draw:()=>{const x=HOME_STOVE.x*t,y=(HOME_STOVE.y+HOME_STOVE.h-4)*t,w=HOME_STOVE.w*t,h=4*t,open=assets.images?.get('stove_open_01'),fire=assets.images?.get('stove_fire_6x64x128');if(state.stoveOpen&&open){ctx.drawImage(open,x,y,w,h);if(stoveBurning(state)&&fire)ctx.drawImage(fire,64*stoveFrame(ms),0,64,128,x,y,w,h);}else if(atlas)ctx.drawImage(atlas,0,128,64,128,x,y,w,h);else assets.draw(ctx,HOME_STOVE.sprite,HOME_STOVE.x*t,HOME_STOVE.y*t,HOME_STOVE.w*t,HOME_STOVE.h*t);}}
  ];
