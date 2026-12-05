@@ -1,3 +1,4 @@
+import {validateBuiltFences} from './BuildSystem.js';
 import {SNOWDRIFTS_ENABLED,validateSnowdrifts,SNOWDRIFT_SIZES} from './SnowdriftSystem.js';
 import {WEATHER_TYPES} from './WeatherSystem.js';
 import {DAY_MS,WATER_CAPACITY} from '../config/time-water.js';
@@ -34,6 +35,7 @@ export function deserializeState(raw){
  if(typeof raw!=='string'||raw.length>1000000)throw Error('Размер сохранения недопустим');
  const v=JSON.parse(raw),s=createState();
  if(!v||![3,4,5].includes(v.version)||!integer(v.day,1,10000000)||v.maxEnergy!==100||!integer(v.energy,0,100)||!integer(v.coins,0)||v.unlockedExpansion!==0||JSON.stringify(v.openLocations)!=='["farm"]')throw Error('Несовместимое сохранение');
+ if(v.constructionRevision!==undefined&&v.constructionRevision!==1)throw Error('Неизвестная версия строительства');
  if(v.groundRevision!==undefined&&v.groundRevision!==1)throw Error('Неизвестная версия почвы');
  if(v.clockDayMs!==undefined&&v.clockDayMs!==DAY_MS&&v.clockDayMs!==1200000)throw Error('Неверная длительность суток');
  if(v.dayClockMs!==undefined){const oldPeriod=v.clockDayMs??1200000;if(!Number.isFinite(v.dayClockMs)||v.dayClockMs<0||v.dayClockMs>=oldPeriod)throw Error('Неверное время');s.dayClockMs=oldPeriod===DAY_MS?v.dayClockMs:v.dayClockMs*DAY_MS/oldPeriod;}
@@ -85,6 +87,7 @@ export function deserializeState(raw){
   }
   if(!q?.open||q.object||q.landmark||q.pond)throw Error('Неверная позиция ресурса');s.drops.push({id:d.id,count:d.count,x,y});}
  }
+ if(v.builtFences!==undefined){if(v.constructionRevision!==1||(shift&&Object.keys(v.builtFences||{}).length))throw Error('Неверная версия построек');s.builtFences=validateBuiltFences(s,v.builtFences);}
  if(v.snowdrifts!==undefined){const drifts=validateSnowdrifts(s,v.snowdrifts,(v.activeLocation===undefined||v.activeLocation==='farm')?v.player:null);if(SNOWDRIFTS_ENABLED)s.snowdrifts=drifts;else if(drifts.length)throw Error('Сугробы ещё не активированы');}
  if(v.homeRevision!==undefined&&![1,2,3,4].includes(v.homeRevision))throw Error('Неизвестная версия дома');
  if(v.activeLocation!==undefined&&!['farm','home','barn'].includes(v.activeLocation))throw Error('Неизвестная локация');
@@ -126,6 +129,7 @@ export function saveLocal(storage,state){try{
  // Keep the exact original stable save before the first map migration or replacement.
  // If a backup cannot be stored, do not overwrite the old save.
  const raw=storage.getItem(SAVE_KEY);
+ if(raw&&!storage.getItem(SAVE_KEY+':before-construction')){let previous=true;try{previous=JSON.parse(raw)?.constructionRevision!==1;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-construction',raw);}
  if(raw&&!storage.getItem(GROUND_MIGRATION_BACKUP_KEY)){let previous=true;try{previous=JSON.parse(raw)?.groundRevision!==1;}catch{}if(previous)storage.setItem(GROUND_MIGRATION_BACKUP_KEY,raw);}
  if(raw&&!storage.getItem(STABLE_MIGRATION_BACKUP_KEY)){
   let current=false;try{current=JSON.parse(raw)?.mapRevision===4;}catch{}

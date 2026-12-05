@@ -1,3 +1,4 @@
+import {removeBuiltFence} from './BuildSystem.js';
 import {snowdriftAt,hitSnowdrift} from './SnowdriftSystem.js';
 import {toolStored} from './InventoryLayout.js';
 import {plantCrop,harvestCrop} from './FarmingSystem.js';
@@ -22,6 +23,7 @@ export function applyTool(state,tool,x,y,checkOnly=false){
  if(tool==='seed')return plantCrop(state,'wheat',x,y,checkOnly);
  if(tool==='harvest')return harvestCrop(state,x,y,checkOnly);
  let r=TOOL_RULES[tool];if(!r||!state.tools.includes(tool)||toolStored(state,tool))return fail('Выбери инструмент.');
+ if(q.object?.type==='builtFence')return tool==='axe'?removeBuiltFence(state,x,y,checkOnly):fail('Построенный забор можно разобрать топором.');
  if(q.object?.type==='snowdrift')return hitSnowdrift(state,snowdriftAt(state,x,y),checkOnly);
  let patch,message;
  if(tool==='axe'){if(q.object?.type!=='tree')return fail('Топор нужен для дерева.');const loot=treeLoot(q.object,hash(x+Math.imul(state.day,4567),y+Math.imul(state.day,7919))/4294967296);const hits=treeHits(q.object);r={...r,hits,energy:Math.max(1,Math.ceil(5*hits/8)),amount:loot.wood,xp:loot.xp,seed:loot.seed};patch={object:null};message=loot.wood?'Древесина выпала на землю':'Молодое дерево убрано';if(loot.seed)message+=' · выпало семя';}
