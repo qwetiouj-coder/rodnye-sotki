@@ -62,6 +62,71 @@ header{padding:7px 8px;gap:0}.hud{display:flex;align-items:stretch;gap:8px}.hudS
  #viewport #status{bottom:108px;max-width:85%}
 }
 
+/* dev.33 — HUD arranged by screen edge, six square quick slots and bottom HP. */
+#game{--slot:clamp(44px,12vmin,58px);--slotgap:4px;--barw:calc(6 * var(--slot) + 5 * var(--slotgap));--hpheight:19px}
+#game>header{width:100%;padding:8px 10px 6px;border:0;border-radius:0;background:transparent;pointer-events:none}
+#game>header .hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:8px;width:100%}
+.energyPanel,.calendarPanel,.moneyPanel,.healthPanel{background:#203629ed;border:1px solid #9aab7780;border-radius:7px;box-shadow:0 2px 4px #0003}
+.energyPanel{justify-self:start;min-width:0;width:min(158px,100%);padding:5px 7px}
+.energyPanel .energyLine{display:flex;justify-content:space-between;gap:5px;padding:0 0 4px;white-space:nowrap;font-size:12px}
+.hudCaption{font-size:10px;color:#c5d0b1}.energyPanel .energyTrack{height:7px;min-width:0}
+.calendarPanel{display:grid;justify-items:center;gap:2px;min-width:100px;padding:5px 12px;color:#f5ebc9;text-align:center;white-space:nowrap}
+.calendarPanel strong{font-size:14px}.calendarPanel span{font-size:11px;color:#cbd5ba}
+.inventoryPanel{justify-self:end;display:grid;justify-items:end;gap:4px;min-width:0;pointer-events:none}
+#inventoryToggle{width:44px;height:44px;min-height:44px;font-size:23px;border-color:#bcba8c;background:#304b39ed;pointer-events:auto}
+.moneyPanel{padding:3px 7px;font-size:12px;max-width:100%;overflow-wrap:anywhere;line-height:1.2;text-align:right;font-variant-numeric:tabular-nums}
+#game>header #devBadge{position:absolute;left:10px;top:51px;min-height:26px;min-width:44px;pointer-events:auto}
+#game>footer{display:grid;justify-items:center;gap:4px;width:100%;padding:5px 6px 6px;border:0;background:transparent}
+#game>footer nav{display:grid;grid-template-columns:repeat(6,var(--slot));gap:var(--slotgap);width:var(--barw);justify-content:center}
+#game>footer nav button{position:relative;width:var(--slot);height:var(--slot);aspect-ratio:1;min-width:0;min-height:0;padding:0;gap:0;display:grid;place-items:center;border:2px solid #99a57b;background:#294233ed;border-radius:6px;box-shadow:inset 0 0 0 1px #17291f,0 2px 4px #0004}
+#game>footer nav button[aria-pressed=true]{background:#e8d991;color:#26382d;border-color:#fff1b0;box-shadow:inset 0 0 0 1px #b08d48,0 2px 4px #0004}
+#game>footer nav button:disabled{opacity:.55}
+#game>footer nav i{font-size:clamp(22px,6.5vmin,30px);line-height:1}
+#game>footer nav span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#game>footer nav [data-tool=seed] span{width:auto;height:auto;clip-path:none;right:3px;bottom:2px;font-size:0}
+#game>footer nav [data-tool=seed] b{font-size:10px;padding:1px 3px;border-radius:3px;background:#1a2c20;color:#fff4d1}
+.healthPanel{display:flex;align-items:center;gap:6px;width:var(--barw);height:var(--hpheight);padding:2px 5px;color:#f4c8bd;font-size:10px;white-space:nowrap}
+.healthTrack{position:relative;flex:1;height:100%;overflow:hidden;border-radius:4px;background:#3d292b}
+#hpFill{position:absolute;inset:0 auto 0 0;background:#bb4d45;width:100%}
+#hp{position:relative;display:block;text-align:center;color:#fff4e6;line-height:13px;font-size:10px;text-shadow:0 1px 2px #4e2826}
+@media (orientation:landscape){
+ #game>header{position:absolute;inset:0 0 auto;z-index:3;max-width:none}
+ #game>footer{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:var(--barw);padding:0;z-index:3;pointer-events:none}
+ #game>footer nav button{pointer-events:auto}
+ #viewport #status{bottom:calc(var(--slot) + var(--hpheight) + 17px);max-width:var(--barw)}
+ #debug{top:84px}
+}
+@media (orientation:landscape) and (max-width:580px){#game{--slot:44px;--slotgap:3px}.hudCaption{display:none}.energyPanel{max-width:115px}.calendarPanel{min-width:90px;padding:4px 8px}#game>header{padding:5px 6px}}
+@media (orientation:portrait){#game{--slot:clamp(40px,calc((100vw - 42px)/6),54px)}#game>header{position:relative;z-index:3}#game>footer{position:relative;z-index:3}#game>header #devBadge{top:58px;left:10px}#debug{top:8px}}
+@media (orientation:portrait) and (max-width:350px){.hudCaption{display:none}.calendarPanel{padding:5px 7px;min-width:90px}.energyPanel{padding:5px}.energyPanel .energyLine{font-size:11px}}
+
+/* dev.34 — interim rustic HUD, compact twin meters and warm timber frames. */
+#game{--vitalw:116px;--wood-edge:#b99868;--hpheight:0px}
+#game>header .hud{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
+.vitalsPanel{justify-self:start;display:grid;gap:4px;width:min(var(--vitalw),100%);min-width:0}
+.vitalsPanel .vitalRow{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:center;gap:4px;width:100%;height:22px;padding:2px 4px;min-width:0;max-width:none;border:1px solid var(--wood-edge);border-radius:4px;background:linear-gradient(#62442f,#473022);box-shadow:0 2px 0 #302116a8,inset 0 1px 0 #d9b78645;white-space:nowrap}
+.vitalIcon{text-align:center;font-size:15px;line-height:1;color:#f2ca75;text-shadow:0 1px #352418}
+.healthPanel .vitalIcon{color:#e68b7c;font-size:13px}
+.vitalsPanel .vitalTrack{position:relative;display:block;width:100%;height:15px;min-width:0;overflow:hidden;border:1px solid #2e2018;border-radius:2px;background:#30251e;box-shadow:inset 0 1px 2px #1c160e}
+.vitalTrack>div{position:absolute;inset:0 auto 0 0;width:100%;height:100%;border-radius:1px;transition:width .12s linear}
+#energyFill{background:linear-gradient(#e2c36d 0 22%,#cda447 22% 76%,#ae8031 76%)}
+#hpFill{background:linear-gradient(#dc8771 0 22%,#be5548 22% 76%,#963e36 76%)}
+.vitalTrack b,#hp{position:relative;display:block;color:#fff9e8;font-size:10px;font-weight:800;line-height:13px;text-align:center;letter-spacing:.1px;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #251b15,1px 0 #251b15}
+.calendarPanel,.moneyPanel,#inventoryToggle{border:1px solid var(--wood-edge);border-radius:5px;background:linear-gradient(#77553a,#513725);box-shadow:0 2px 0 #302116a8,inset 0 1px 0 #d9b78665;color:#f8e9c8}
+.calendarPanel{position:relative;min-width:96px;padding:5px 13px;gap:1px}
+.calendarPanel::before,.calendarPanel::after{content:'';position:absolute;top:7px;width:3px;height:3px;background:#d3ad73;box-shadow:0 1px #39271a}.calendarPanel::before{left:5px}.calendarPanel::after{right:5px}
+.calendarPanel strong{font-size:13px;letter-spacing:.4px}.calendarPanel span{font-size:10px;color:#edcf9f}
+#inventoryToggle{background:linear-gradient(#795a3c,#523824)}
+.moneyPanel{padding:3px 6px;font-size:12px}
+#game>footer nav button{border:2px solid #ac8556;border-radius:4px;background:linear-gradient(#77573c,#533923);box-shadow:inset 0 0 0 1px #3a281c,inset 0 2px 0 #c6a17150,0 2px 0 #302116a8;color:#fae8c9}
+#game>footer nav button[aria-pressed=true]{background:linear-gradient(#dfc78f,#b89a5c);border-color:#f6dfa7;color:#36291e;box-shadow:inset 0 0 0 1px #8e693b,0 2px 0 #302116a8}
+#game>footer nav [data-tool=seed] b{background:#483125;color:#fff4d1}
+#viewport #status{background:#463023e8;border:1px solid #ad8b60;border-radius:4px;padding:4px 8px;font-size:11px;color:#f9e9cf;box-shadow:0 2px 0 #30211675}
+#viewport #status[hidden]{display:none}
+#game>header #devBadge{top:64px}
+@media (orientation:landscape){#viewport #status{bottom:calc(var(--slot) + 13px)}#game>footer{bottom:7px}}
+@media (max-width:350px) and (orientation:portrait){#game>header .hud{gap:5px}.vitalsPanel .vitalRow{grid-template-columns:12px minmax(0,1fr);gap:2px;padding:2px}.vitalTrack b,#hp{font-size:9px;letter-spacing:0}.calendarPanel{min-width:90px;padding:5px 8px}}
+
 /* F1 v0.5.6 — mobile-first inventory. All art is generated PNG, nearest-neighbour. */
 .pixelIcon{display:inline-block;width:22px;height:22px;object-fit:contain;vertical-align:middle;image-rendering:pixelated;pointer-events:none;user-select:none;flex:none}
 [data-icon]{display:inline-flex;align-items:center;vertical-align:middle}.stats>span,.energyLine>span{display:flex;align-items:center;gap:3px;white-space:nowrap}.stats .pixelIcon,.energyLine .pixelIcon{width:18px;height:18px}.healthStatus{opacity:.7}#inventoryToggle .pixelIcon{width:32px;height:32px}#actionIcon .pixelIcon{width:36px;height:36px}.dialogHead .pixelIcon{width:26px;height:26px}.tradeRow small .pixelIcon{width:16px;height:16px}
@@ -72,3 +137,79 @@ header{padding:7px 8px;gap:0}.hud{display:flex;align-items:stretch;gap:8px}.hudS
 .inventorySlot[data-item="harvest"] .slotName,.inventorySlot[data-item="potatoSeed"] .slotName,#hotbar .inventorySlot[data-item="harvest"] .slotName,#hotbar .inventorySlot[data-item="potatoSeed"] .slotName{display:block;position:absolute;bottom:1px;left:2px;right:2px;line-height:1;font-size:9px;color:#fff4d1;text-shadow:1px 1px 2px #15190e;pointer-events:none;text-align:center}.inventorySlot[data-item="potatoSeed"] .slotName,#hotbar .inventorySlot[data-item="potatoSeed"] .slotName{text-align:left;right:auto}
 .inventorySlot[data-item="harvest"] .pixelIcon,.inventorySlot[data-item="potatoSeed"] .pixelIcon{transform:translateY(-3px)}
 @media (orientation:landscape){.slotGrid .inventorySlot{height:clamp(29px,calc((100dvh - 135px)/5),46px)}}
+
+/* dev.35: same wood palette across HUD, backpack, hotbar and controls. */
+.vitalIcon .pixelIcon{width:15px;height:15px}.moneyPanel .pixelIcon{width:16px;height:16px}
+#game>footer #hotbar{grid-template-columns:repeat(6,var(--slot));gap:var(--slotgap);width:var(--barw)}
+#game>footer #hotbar .inventorySlot{width:var(--slot);height:var(--slot)}
+/* Shared wooden slot skin for the hotbar and both backpack grids. */
+#game>footer #hotbar .inventorySlot,#inventoryDialog .slotGrid .inventorySlot{min-height:0;min-width:0;aspect-ratio:1 / 1;padding:0;display:grid;place-items:center;gap:0;grid-template: minmax(0,1fr) / minmax(0,1fr);background:linear-gradient(#77573c,#533923);border:2px solid #ac8556;border-radius:4px;box-shadow:inset 0 0 0 1px #3a281c,inset 0 2px 0 #c6a17150,0 2px 0 #302116a8;color:#fae8c9}
+#game>footer #hotbar .inventorySlot[aria-pressed=true],#inventoryDialog .slotGrid .inventorySlot[aria-pressed=true]{background:linear-gradient(#dfc78f,#b89a5c);border-color:#f6dfa7;box-shadow:inset 0 0 0 1px #8e693b,0 2px 0 #302116a8;color:#36291e}
+#game>footer #hotbar .slotArt{position:static;width:100%;height:100%;clip-path:none;display:grid;place-items:center;overflow:visible}
+#game>footer #hotbar .pixelIcon,#inventoryDialog .slotGrid .pixelIcon{width:98%;height:98%;max-width:none;max-height:none;object-fit:contain;image-rendering:pixelated}
+#game>footer #hotbar .slotCount{width:auto;height:auto;clip-path:none;overflow:visible;font-size:11px}
+#game>footer #hotbar .slotName{display:none}
+#game>footer #hotbar [data-item=harvest] .slotName,#game>footer #hotbar [data-item=potatoSeed] .slotName{display:block;width:auto;height:auto;clip-path:none;overflow:visible;font-size:8px}
+#inventoryDialog,dialog:not(#devDialog){background:#503827;border:2px solid #b99868;color:#fae8c9;border-radius:7px;box-shadow:0 3px 0 #302116}
+#inventoryDialog .slotHeading,#inventoryDialog .slotHeading small,dialog:not(#devDialog) .hint{color:#ead3ad}
+/* Keep every backpack cell square even on short landscape screens. */
+#inventoryDialog .slotGrid .inventorySlot{width:100%;height:auto;align-self:start;justify-self:start}
+#inventoryDialog .slotGrid .slotArt{width:100%;height:100%;min-width:0;min-height:0}
+#inventoryDialog .slotGrid .slotCount,#game>footer #hotbar .slotCount{z-index:1;right:2px;bottom:2px;font-size:10px;line-height:1;padding:1px 2px;border-radius:2px;background:#38271de0;white-space:nowrap}
+#inventoryDialog .slotGrid .slotCount:empty,#game>footer #hotbar .slotCount:empty{display:none}
+#inventoryDialog .slotGrid [data-item=harvest] .pixelIcon,#inventoryDialog .slotGrid [data-item=potatoSeed] .pixelIcon,#game>footer #hotbar [data-item=harvest] .pixelIcon,#game>footer #hotbar [data-item=potatoSeed] .pixelIcon{width:94%;height:94%;transform:translateY(-2px)}
+#inventoryDialog .slotGrid [data-item=harvest] .slotName,#inventoryDialog .slotGrid [data-item=potatoSeed] .slotName,#game>footer #hotbar [data-item=harvest] .slotName,#game>footer #hotbar [data-item=potatoSeed] .slotName{z-index:1;font-size:8px;line-height:1}
+@media (orientation:landscape){
+ #inventoryDialog{--bag-slot:clamp(28px,calc((100dvh - 128px)/5),54px);width:min(96%,calc(6 * var(--bag-slot) + 180px))}
+ #inventoryDialog .inventoryBody{grid-template-columns:minmax(0,1fr) 126px}
+ #inventoryDialog .slotGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+}
+
+dialog:not(#devDialog) button:not(.inventorySlot){background:#725137;border-color:#b99868;color:#fae8c9;border-radius:4px}
+dialog:not(#devDialog) button.primary{background:#d7b875;color:#35271d}dialog:not(#devDialog) button.danger{background:#84473c;color:#fff4d1}
+dialog:not(#devDialog) .itemRow,dialog:not(#devDialog) .skillRow,dialog:not(#devDialog) .tradeRow,dialog:not(#devDialog) .shipZone,dialog:not(#devDialog) textarea,dialog:not(#devDialog) input{background:#402c20;border-color:#a78053;color:#fae8c9}
+#moveStick,#actionButton{background:#523824d9;border-color:#b99868;box-shadow:0 2px 0 #302116a8,inset 0 1px 0 #d9b78665}
+#stickKnob{background:linear-gradient(#ac8556,#795a3c);border-color:#edcf9f}.stickGuide{color:#edcf9f88}#actionButton:active{background:#dfc78f;color:#36291e}
+.slotGhost{background:#503827;border-color:#e8c78f}
+
+/* Compact water gauge; no changes to slot geometry or approved PNGs. */
+.inventorySlot .waterTrack,#game>footer #hotbar .waterTrack{position:absolute;left:4px;right:4px;bottom:3px;top:auto;width:auto;height:5px;clip-path:none;background:#23343e;border:1px solid #14242e;border-radius:2px;pointer-events:none;overflow:hidden;z-index:3;display:block}.inventorySlot .waterTrack[hidden],#game>footer #hotbar .waterTrack[hidden]{display:none}.inventorySlot .waterFill,#game>footer #hotbar .waterFill{position:static;display:block;height:100%;width:0;clip-path:none;overflow:visible;background:#78d5ff;pointer-events:none}.calendarPanel #clock{font-size:11px;line-height:1;font-variant-numeric:tabular-nums;color:#fff0ca;font-weight:700}
+
+/* Fatigue uses the existing energy icon space; no extra gauge or layout shift. */
+#fatigueIcon{display:inline-block;font-size:17px;font-weight:800;line-height:1;color:#ffbb69;text-shadow:0 1px #352418}#fatigueIcon[hidden],#normalEnergyIcon[hidden]{display:none}
+
+/* Temporary sleep loading screen: black, large clock, explicit wake. */
+dialog#sleepScreen{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#000;color:#fff;box-shadow:none;overflow:hidden}#sleepScreen::backdrop{background:#000}.sleepContent{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;padding:clamp(28px,10vh,90px) 20px;gap:24px}#sleepClock{font-size:clamp(48px,12vmin,96px);font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:2px}#sleepScreen #wakeButton{margin-top:auto;margin-bottom:clamp(18px,7vh,60px);min-width:160px;padding:12px 30px;background:#171717;color:#fff;border:1px solid #888;border-radius:6px;font-size:17px}#wakeButton[hidden]{display:none}
+
+/* Rack mode: three vertically stacked six-column grids, compact enough for landscape phones. */
+#inventoryDialog #rackSection[hidden]{display:none}#inventoryDialog.rackMode{--rack-slot:min(clamp(24px,calc((100dvh - 125px)/7),52px),calc((96vw - 48px)/6));width:min(96%,calc(6 * var(--rack-slot) + 43px));padding:5px 9px;max-height:calc(100dvh - 8px)}#inventoryDialog.rackMode .inventoryBody{display:block}#inventoryDialog.rackMode .inventoryMenu,#inventoryDialog.rackMode #devToggle,#inventoryDialog.rackMode #slotHint{display:none}#inventoryDialog.rackMode .dialogHead{margin:0 0 2px}#inventoryDialog.rackMode .dialogHead button{min-height:28px;min-width:32px;height:28px}#inventoryDialog.rackMode .slotHeading{margin:2px 0;font-size:10px;line-height:12px}#inventoryDialog.rackMode .slotGrid{grid-template-columns:repeat(6,var(--rack-slot));gap:2px;justify-content:center}#inventoryDialog.rackMode .slotGrid .inventorySlot{width:var(--rack-slot);height:var(--rack-slot)}#inventoryDialog.rackMode #rackSection{padding-bottom:3px;border-bottom:1px solid #b99868}
+
+#closeInventory{touch-action:none}
+
+/* Minimal rack overlay: two grids, divider and one square close button.
+   Landscape uses a side gutter for the close button, freeing an entire row of height. */
+#rackDivider[hidden]{display:none}
+#inventoryDialog.rackMode{--rack-gap:3px;--rack-slot:min(64px,calc((100dvh - 68px)/7),calc((96vw - 42px - 5 * var(--rack-gap))/6));width:calc(6 * var(--rack-slot) + 5 * var(--rack-gap) + 42px);max-width:96vw;padding:6px 12px 8px;max-height:calc(100dvh - 8px)}
+#inventoryDialog.rackMode .dialogHead{height:32px;min-height:32px;margin:0 0 3px;justify-content:flex-end;gap:0}
+#inventoryDialog.rackMode .dialogHead strong,#inventoryDialog.rackMode .slotHeading{display:none}
+#inventoryDialog.rackMode #closeInventory{width:32px;height:32px;min-width:32px;min-height:32px;max-width:32px;max-height:32px;padding:0;display:grid;place-items:center;aspect-ratio:1;border-radius:0;font-size:19px;line-height:1}
+#inventoryDialog.rackMode #rackSection{padding:0;border:0}
+#inventoryDialog.rackMode #rackDivider{display:block;height:1px;margin:5px 0;background:#b99868}
+#inventoryDialog.rackMode .slotGrid{grid-template-columns:repeat(6,var(--rack-slot));grid-auto-rows:var(--rack-slot);gap:var(--rack-gap);justify-content:center;margin:0;padding:0}
+#inventoryDialog.rackMode #inventoryList{margin-top:var(--rack-gap)}
+#inventoryDialog.rackMode .slotGrid .inventorySlot{width:var(--rack-slot);height:var(--rack-slot);min-width:0;min-height:0;aspect-ratio:1}
+@media (orientation:landscape){
+ #inventoryDialog.rackMode{--rack-slot:min(64px,calc((100dvh - 54px)/7),calc((96vw - 84px - 5 * var(--rack-gap))/6));width:calc(6 * var(--rack-slot) + 5 * var(--rack-gap) + 84px);padding:8px 40px 10px}
+ #inventoryDialog.rackMode .dialogHead{position:absolute;top:6px;right:5px;width:32px;height:32px;margin:0}
+}
+
+/* Temporary amount selection only; no permanent inventory labels. */
+.inventorySlot .slotPickCount,.slotGhost .ghostAmount{position:absolute;top:2px;left:2px;z-index:4;padding:1px 3px;border-radius:2px;background:#302116;color:#fff4d1;font-size:12px;line-height:1;font-weight:700;pointer-events:none}.inventorySlot .slotPickCount[hidden]{display:none}
+
+/* Noninteractive enlarged cell at the side of the source; never participates in layout or hit testing. */
+#inventoryDialog.rackMode{overflow:visible}
+#inventoryDialog .slotPreview{position:fixed;z-index:10001;display:grid;place-items:center;box-sizing:border-box;pointer-events:none;user-select:none;touch-action:none;overflow:hidden;background:linear-gradient(#77573c,#533923);border:3px solid #e8c78f;border-radius:4px;box-shadow:inset 0 0 0 1px #3a281c,0 3px 8px #0008;color:#fff4d1}
+#inventoryDialog .slotPreview[hidden],#inventoryDialog .slotPreview [hidden]{display:none}
+.slotPreview .previewArt{display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0}.slotPreview .previewArt .pixelIcon{width:88%;height:88%;max-width:none;max-height:none;object-fit:contain;image-rendering:pixelated}.slotPreview .coalFallback{font-size:24px}
+.slotPreview .previewAmount{position:absolute;right:3px;bottom:3px;padding:2px 3px;border-radius:2px;background:#302116e8;font-size:clamp(14px,3vmin,18px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}.slotPreview[data-mode=partial] .previewAmount{background:#e2c78e;color:#36291e}
+.slotPreview .previewWater,.slotPreview .previewProgress{position:absolute;left:4px;right:4px;height:5px;border:1px solid #302116;background:#302116;overflow:hidden;border-radius:2px}.slotPreview .previewWater{bottom:3px;right:32px}.slotPreview .previewProgress{top:3px}.slotPreview .previewWater span,.slotPreview .previewProgress span{display:block;width:0;height:100%;background:#78d5ff}.slotPreview .previewProgress span{background:#e8c78f}

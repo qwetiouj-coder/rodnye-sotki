@@ -12,7 +12,7 @@ test('complete wheat cycle to payout and reinvestment',()=>{const s=createState(
 test('dry plants pause; duplicate seed and premature harvest fail',()=>{const s=createState();plant(s);const before=serializeState(s);assert.ok(!applyTool(s,'seed:wheat',...p).ok);assert.ok(!applyTool(s,'harvest',...p).ok);assert.equal(serializeState(s),before);finishDay(s);assert.equal(tileAt(s,...p).crop.growthDays,0);});
 test('wrong season rots even without water; can remove',()=>{const s=createState();s.day=85;plant(s);finishDay(s);assert.equal(tileAt(s,...p).crop.rotten,true);assert.ok(applyTool(s,'harvest',...p).ok);assert.equal(s.inventory.wheat,0);});
 test('season transition rots incompatible crop, preserves compatible wheat',()=>{const s=createState();s.day=28;plant(s);assert.ok(applyTool(s,'wateringCan',...p).ok);finishDay(s);assert.equal(tileAt(s,...p).crop.rotten,false);assert.equal(tileAt(s,...p).crop.growthDays,1);s.day=56;finishDay(s);assert.equal(tileAt(s,...p).crop.rotten,true);});
-test('potato purchase, four wet days and harvest',()=>{const s=createState();assert.ok(buySeeds(s,'potato',1));plant(s,'potato');for(let i=0;i<4;i++){applyTool(s,'wateringCan',...p);finishDay(s);}assert.ok(applyTool(s,'harvest',...p).ok);assert.equal(s.inventory.potato,1);});
+test('potato purchase, four wet days and harvest',()=>{const s=createState();assert.ok(buySeeds(s,'potato',1));plant(s,'potato');for(let i=0;i<4;i++){applyTool(s,'wateringCan',...p);finishDay(s);}assert.ok(applyTool(s,'harvest',...p).ok);assert.equal(s.inventory.potato,0);assert.ok(s.drops[0].count>=1&&s.drops[0].count<=3);});
 test('shipping reversibility and quantity validation',()=>{const s=createState();s.inventory.wood=3;assert.ok(!transferShipping(s,'wood',4));assert.ok(!transferShipping(s,'wheatSeed',1));assert.ok(!transferShipping(s,'wood',-1));assert.ok(transferShipping(s,'wood',3));assert.ok(transferShipping(s,'wood',1,false));assert.equal(s.inventory.wood,1);assert.equal(shippingTotal(s),4);assert.ok(!buySeeds(s,'wheat',100));});
 test('save preserves crop, shipment and balance',()=>{const s=createState();plant(s);applyTool(s,'wateringCan',...p);finishDay(s);s.inventory.wood=3;transferShipping(s,'wood',2);assert.deepEqual(JSON.parse(serializeState(deserializeState(serializeState(s)))),JSON.parse(serializeState(s)));});
 test('v03 migration retains previous wheat seeds and tile progress',()=>{const s=createState();applyTool(s,'hoe',...p);const v=JSON.parse(serializeState(s));v.version=3;delete v.inventory.potato;delete v.inventory.wheat;delete v.inventory.potatoSeed;delete v.shipping.lastPayout;const migrated=deserializeState(JSON.stringify(v));assert.equal(migrated.version,5);assert.equal(migrated.inventory.wheatSeed,10);assert.equal(tileAt(migrated,...p).soil,'tilled');});
@@ -23,4 +23,27 @@ test('planting preflight is read-only and validates seed type, soil, stock, ener
  const s=createState();assert.ok(!applyTool(s,'seed:wheat',...p,true).ok);assert.ok(applyTool(s,'hoe',...p).ok);
  const before=serializeState(s);assert.ok(applyTool(s,'seed:wheat',...p,true).ok);assert.ok(applyTool(s,'seed',...p,true).ok);assert.ok(!applyTool(s,'seed:unknown',...p,true).ok);assert.ok(!applyTool(s,'seed:potato',...p,true).ok);assert.equal(serializeState(s),before);
  s.energy=0;assert.ok(!applyTool(s,'seed:wheat',...p,true).ok);s.energy=98;assert.ok(applyTool(s,'seed:wheat',...p).ok);const planted=serializeState(s);assert.ok(!applyTool(s,'seed:wheat',...p,true).ok);assert.equal(serializeState(s),planted);
+});
+
+// ART-09: approved atlas frames, harvest window and old-save compatibility.
+test('all six crop frames preserve the existing three/four watered-day balance',async()=>{
+ const {cropFrame}=await import('../src/config/crops.js');
+ for(const type of ['wheat','potato']){
+  const s=createState();if(type==='potato')assert.ok(buySeeds(s,type,1));plant(s,type);
+  const frames=[cropFrame(tileAt(s,...p).crop,false)];
+  for(let i=0;i<(type==='wheat'?3:4);i++){
+   assert.ok(applyTool(s,'wateringCan',...p).ok);let q=tileAt(s,...p);frames.push(cropFrame(q.crop,q.watered));
+   finishDay(s);q=tileAt(s,...p);frames.push(cropFrame(q.crop,q.watered));
+  }
+  assert.deepEqual([...new Set(frames)],[0,1,2,3,4]);
+  finishDay(s);finishDay(s);assert.equal(tileAt(s,...p).crop.rotten,false);
+  const restored=deserializeState(serializeState(s));assert.equal(tileAt(restored,...p).crop.ripeDays,2);
+  assert.equal(finishDay(restored).rotten,1);const q=tileAt(restored,...p);assert.equal(cropFrame(q.crop,q.watered),5);
+  assert.ok(applyTool(restored,'harvest',...p).ok);assert.equal(restored.inventory[type],0);
+ }
+});
+test('legacy ripe save gets full grace period, invalid age is rejected',()=>{
+ const s=createState();plant(s);s.tileOverrides['9,11'].crop.growthDays=3;
+ const restored=deserializeState(serializeState(s));assert.equal(finishDay(restored).rotten,0);assert.equal(tileAt(restored,...p).crop.ripeDays,1);
+ const v=JSON.parse(serializeState(restored));v.tileOverrides['9,11'].crop.ripeDays=4;assert.throws(()=>deserializeState(JSON.stringify(v)));
 });

@@ -1,0 +1,76 @@
+name: Release v0.5.8 candidate checks
+on:
+  push:
+    branches: [release-v058]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: farm-game
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: |
+          mkdir -p ../reports
+          set -o pipefail
+          npm test | tee ../reports/unit-tests.txt
+          npm run prototype | tee ../reports/build.txt
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Decode and verify sprite alpha policies
+        run: |
+          set -o pipefail
+          cp builds/art-verification.json ../reports/art-verification.json
+          BROWSER_REPORT=../reports python tests/art_alpha_browser.py 2>&1 | tee ../reports/art-alpha.txt
+      - name: Mobile browser regression
+        run: |
+          set -o pipefail
+          BROWSER_REPORT=../reports python tests/browser_check.py 2>&1 | tee ../reports/browser.txt
+      - name: HUD and impact effects touch regression
+        run: |
+          set -o pipefail
+          if [ -f tests/hud_fx_browser.py ]; then BROWSER_REPORT=../reports python tests/hud_fx_browser.py 2>&1 | tee ../reports/hud-fx.txt; fi
+      - name: Inventory and home integration touch regression
+        run: |
+          set -o pipefail
+          BROWSER_REPORT=../reports python tests/inventory_browser.py 2>&1 | tee ../reports/inventory.txt
+          BROWSER_REPORT=../reports python tests/merged_browser.py 2>&1 | tee ../reports/merged.txt
+          BROWSER_REPORT=../reports python tests/drops_browser.py 2>&1 | tee ../reports/drops.txt
+      - name: Save candidate HTML and PNG
+        run: |
+          mkdir -p ../preview
+          version=$(node -p "require('./package.json').version")
+          cp "builds/farm_F1_v${version}.html" ../preview/
+          cp public/assets/objects/fence_atlas_01.png public/assets/tiles/pond_atlas_01.png public/assets/tiles/soil_chernozem_*.png public/assets/objects/house_*.png public/assets/objects/well_*.png public/assets/objects/tree_*.png public/assets/objects/rock_*.png public/assets/decorations/decor_*.png public/assets/player/player_*.png public/assets/player/axe_sheet.png public/assets/player/pickaxe_sheet.png public/assets/player/hoe_sheet.png public/assets/player/watering_can_sheet.png public/assets/player/harvest_sheet.png ../preview/
+          cp ../reports/farmer_walk_sheet.png ../preview/
+          if [ -f public/assets/objects/bed_01.png ]; then cp public/assets/objects/bed_01.png ../preview/; fi
+          if [ -f public/assets/tiles/wood_floor_01.png ]; then cp public/assets/tiles/wood_floor_01.png ../preview/; fi
+          if [ -f public/assets/objects/stove_01.png ]; then cp public/assets/objects/stove_01.png ../preview/; fi
+          if [ -f public/assets/objects/home_interior_atlas.png ]; then cp public/assets/objects/home_interior_atlas.png ../preview/; fi
+          cp public/assets/icons/*.png public/assets/objects/barn_01.png public/assets/objects/barn_winter_01.png public/assets/objects/barn_floor_01.png public/assets/objects/barn_interior_atlas.png ../preview/
+          cp public/assets/tiles/path_*_atlas.png public/assets/tiles/pond_*_atlas.png ../preview/
+          git rev-parse HEAD > ../preview/source-commit.txt
+          (cd ../preview && sha256sum *.html *.png > SHA256SUMS)
+      - name: Archive structured sources
+        run: |
+          git archive --format=zip --output=../preview/rodnye-sotki-source.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-candidate-build
+          path: preview/
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-candidate-reports
+          path: reports/
+          retention-days: 90
