@@ -813,6 +813,50 @@
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
       "approvalRef": "2026-12-05 owner requested trial import of latest flat top-down crate variants matched to game style; each frame cropped to full 32x32 tile, nearest-neighbor and binary alpha. In-game acceptance pending."
+    },
+    "public/assets/icons/icon_sleep_morning.png": {
+      "gitBlob": "dfce9d16e9ae53a8ce360f97a09b0081ac4a9e97",
+      "sha256": "49c93d49bb39aaf983c3b4693a61dda40f579c498249e47373b3ebd794dd1e84",
+      "dimensions": [
+        32,
+        32
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner requested four time-of-day icons and their integration into sleep dial; approved for trial PREVIEW. In-game Android acceptance pending."
+    },
+    "public/assets/icons/icon_sleep_day.png": {
+      "gitBlob": "695b9fae6f35d3e4b54b6202821ade2571bd3b6d",
+      "sha256": "ce8738b2e7a2a9ced700cafa6ab679bb8b5bb5f80469095230198dcb01b5b695",
+      "dimensions": [
+        32,
+        32
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner requested four time-of-day icons and their integration into sleep dial; approved for trial PREVIEW. In-game Android acceptance pending."
+    },
+    "public/assets/icons/icon_sleep_evening.png": {
+      "gitBlob": "3307357528593798faa80114f16ce76d0605e0dd",
+      "sha256": "08d573944304b3dea345e7f9736d3905be7bd1978b17fe36b038114748596abc",
+      "dimensions": [
+        32,
+        32
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner requested four time-of-day icons and their integration into sleep dial; approved for trial PREVIEW. In-game Android acceptance pending."
+    },
+    "public/assets/icons/icon_sleep_night.png": {
+      "gitBlob": "262b1d71804066d74b794fa81fad7d0e9e5320d2",
+      "sha256": "2ef3bfe4a04a7de6768d0698ca1be29af8be107ec5f26bbfd7d2f121a6a618d7",
+      "dimensions": [
+        32,
+        32
+      ],
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner requested four time-of-day icons and their integration into sleep dial; approved for trial PREVIEW. In-game Android acceptance pending."
     }
   }
 }
