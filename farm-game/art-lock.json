@@ -769,6 +769,17 @@
       ],
       "alphaPolicy": "binary",
       "approvalRef": "2026-12-05 — владелец запросил строительный забор в инвентаре/DEV; иконка из существующего ART-07A без новой графики."
+    },
+    "public/assets/objects/cellar_hatch.png": {
+      "gitBlob": "e1de899a79457a1bd09b58e49ad57975cd8f8f0a",
+      "status": "APPROVED_FOR_PREVIEW",
+      "sha256": "c5a59e0f62474fc76027ab31ab23e2fa5c53fe1abfffabf948ae8355d7fedc2f",
+      "dimensions": [
+        32,
+        32
+      ],
+      "alphaPolicy": "binary",
+      "approvalRef": "2026-12-05 owner approved wooden hatch and requested placement in home; exact concept cropped and nearest-neighbor adapted to one tile; in-game acceptance pending."
     }
   }
 }
