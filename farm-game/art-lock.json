@@ -1084,6 +1084,16 @@
         192
       ],
       "note": "Exact dev.95 candidate, pending owner acceptance"
+    },
+    "public/assets/tiles/irrigation_atlas.png": {
+      "gitBlob": "f2f85bbfc4cfa15c5bc0ad312d03c51183e21862",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report",
+      "dimensions": [
+        256,
+        128
+      ],
+      "note": "Irrigation candidate; technical normalization, owner review pending"
     }
   }
 }
