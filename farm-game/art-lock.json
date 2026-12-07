@@ -1134,6 +1134,18 @@
         32
       ],
       "note": "Exact 32x32 crop of irrigation_atlas; pending visual acceptance"
+    },
+    "public/assets/objects/sprinkler_spray_6x160.png": {
+      "gitBlob": "54ea4bb2c6ed64d72c3cb5748de8ade14fcb9fbd",
+      "sha256": "ab9096a6b2f9a4aca77330d5d114a6b5365fa723f86159a15c4c9c7de6c76df5",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested import of generated six-frame water effect, 2026-12-07; DEV only, pending Android visual acceptance",
+      "alphaPolicy": "binary",
+      "dimensions": [
+        480,
+        320
+      ],
+      "note": "Six 160x160 cells, original source 4371190cdd916bba8d4a6d8ebfcace235298fae6f1360417a20e4ddc995f3ffa; threshold alpha, nearest-neighbor and opposing jets about fixed origin."
     }
   }
 }

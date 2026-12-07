@@ -1,4 +1,4 @@
-import {drawIrrigation,poweredIrrigation} from '../systems/IrrigationSystem.js';
+import {drawIrrigation,drawSprinklerSpray,poweredIrrigation} from '../systems/IrrigationSystem.js';
 import {drawEstateHill} from '../config/estate.js';
 import {FOREST_AREA} from '../config/locations.js';
 import {forestTileAt} from '../systems/ForestSystem.js';
@@ -32,7 +32,7 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
  // Align camera transform to physical pixels to avoid seams at noninteger zoom.
  const transform=ctx.getTransform();ctx.translate(Math.round(-left*zoom*transform.a)/transform.a,Math.round(-top*zoom*transform.d)/transform.d);ctx.scale(zoom,zoom);
  const forest=state.activeLocation==='forest_01',mapWidth=forest?FOREST_AREA.w:CONFIG.farmWidth,mapHeight=forest?FOREST_AREA.h:CONFIG.farmHeight;
- const tiles=[],depth=[],irrigationPower=forest?new Set():poweredIrrigation(state);
+ const tiles=[],depth=[],irrigationNow=performance.now(),irrigationPower=forest?new Set():poweredIrrigation(state);
  for(let y=Math.max(0,y0-1);y<Math.min(mapHeight,y1+(forest?8:5));y++)for(let x=Math.max(0,x0-2);x<Math.min(mapWidth,x1+4);x++){
   const q=forest?forestTileAt(x,y,state):tileAt(state,x,y);if(!q)continue;tiles.push(q);const px=x*t,py=y*t;rect(ctx,px,py,t+.5,t+.5,palettes[season]);
   sprite(ctx,assets,q.terrain==='dirt'?`dirt_0${q.variant%2+1}`:`grass_${season}_0${(season==='winter'?winterGroundVariant(x,y):q.variant)+1}`,px,py,t+.8,t+.8);
@@ -41,7 +41,7 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
   const pathDrawn=drawFarmPath(ctx,assets,season,q,px,py,t);
   if(q.soil==='tilled')drawSoilTile(ctx,assets,state,q,px,py,t);
   if(q.decoration&&!q.object&&!pathDrawn&&q.soil!=='tilled')sprite(ctx,assets,`decor_${season}_0${q.decoration}`,px,py,t,t);
-  if(!forest&&state.irrigation?.[x+','+y])drawIrrigation(ctx,assets,state,x,y,t,irrigationPower);
+  if(!forest&&state.irrigation?.[x+','+y])drawIrrigation(ctx,assets,state,x,y,t,irrigationPower,irrigationNow);
   if(grid){ctx.strokeStyle='#31432e55';ctx.lineWidth=1/zoom;ctx.strokeRect(px,py,t,t);}
   if(q.crop){const c=q.crop,d=CROPS[c.type],frame=cropFrame(c,q.watered);depth.push({y:py+52,x:px,draw:()=>{const img=assets.images?.get(`${c.type}_growth_6x32`);if(img)ctx.drawImage(img,frame*32,0,32,32,px,py,t,t);if(!c.rotten&&c.growthDays>=d.days){rect(ctx,px+50,py+5,9,9,'#614a36');rect(ctx,px+52,py+7,5,5,'#ffdb75');}}});}
   const o=q.object;if(!o)continue;
@@ -77,6 +77,9 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
  }});}
  if(player)depth.push({y:player.y*t+40,x:player.x*t,draw:()=>drawPlayer(ctx,player,assets)});
  depth.sort((a,b)=>a.y-b.y||a.x-b.x);for(const q of depth)q.draw();
+ // Water is an overlay: render after terrain and crops, including centers just outside the viewport.
+ if(!forest)for(const key of irrigationPower){const [x,y]=key.split(',').map(Number);if(x<x0-2||x>x1+2||y<y0-2||y>y1+2)continue;drawSprinklerSpray(ctx,assets,state,x,y,t,irrigationPower,irrigationNow);}
+
  if(player?.effects?.particles.length){ctx.save();for(const p of player.effects.particles){ctx.globalAlpha=Math.min(1,(1-p.age/p.life)*2);rect(ctx,Math.round(p.x/2)*2,Math.round(p.y/2)*2,p.size,p.size,p.color);}ctx.restore();}
  const s=state.selectedTile;if(s){if(s.object&&s.hits){const max=s.object.type==='tree'?treeHits(s.object):s.object.type==='snowdrift'?snowdriftHits(s.object):4;rect(ctx,s.x*t+12,s.y*t+5,40,5,'#433c32');rect(ctx,s.x*t+12,s.y*t+5,40*(max-s.hits)/max,5,'#e8d991');}const building=!forest&&['buildFence','buildFenceSection'].includes(state.selectedTool),allowed=building&&checkFencePlacement(state,s.x,s.y).ok;if(building&&!s.object){ctx.save();ctx.globalAlpha=.48;drawConnectedBuiltFence(ctx,assets,s.x,s.y,(xx,yy)=>builtFenceAt(state,xx,yy));ctx.restore();}ctx.strokeStyle=building?(allowed?'#8deb78':'#ff7970'):s.open?'#fff0ad':'#ffb0a0';ctx.lineWidth=2/zoom;const x=s.x*t+3,y=s.y*t+3,r=t-6,n=12;ctx.beginPath();for(const [a,b,dx,dy] of [[x,y,1,1],[x+r,y,-1,1],[x,y+r,1,-1],[x+r,y+r,-1,-1]]){ctx.moveTo(a+dx*n,b);ctx.lineTo(a,b);ctx.lineTo(a,b+dy*n);}ctx.stroke();}
  if(player?.lootPopups?.length){ctx.save();ctx.font='bold 16px system-ui';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#352519';ctx.fillStyle='#fff0c4';for(const [i,n] of player.lootPopups.entries()){const x=player.x*t+32,y=player.y*t-55-n.age*18-i*22;ctx.globalAlpha=Math.min(1,(1.8-n.age)*3);sprite(ctx,assets,'icon_'+n.id,x-24,y-12,24,24);ctx.strokeText('+'+n.count,x+3,y);ctx.fillText('+'+n.count,x+3,y);}ctx.restore();}
