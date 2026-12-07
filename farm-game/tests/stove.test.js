@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createState} from '../src/core/GameState.js';
+import {createState} from './estate-fixture.js';
 import {homeAction,interactStove} from '../src/systems/HomeSystem.js';
 import {LOG_BURN_MS,stoveBurning,stoveFrame} from '../src/systems/StoveSystem.js';
 import {syncSlots} from '../src/systems/InventoryLayout.js';

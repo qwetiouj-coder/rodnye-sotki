@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createState} from '../src/core/GameState.js';
+import {createState} from './estate-fixture.js';
 import {enterHome,exitHome} from "../src/systems/HomeSystem.js";
 import {syncSlots,moveSlot,activeToolAvailable,DEFAULT_ACTIVE,SLOT_COUNT} from '../src/systems/InventoryLayout.js';
 import {serializeState,deserializeState} from '../src/systems/SaveSystem.js';
@@ -11,7 +11,7 @@ test('buy, ship, return and consume reconcile automatically',()=>{const s=create
 test('malformed layout repaired, out of bounds moves are rejected',()=>{const s=createState();s.inventorySlots=['axe','axe','unknown','wood'];const slots=syncSlots(s);assert.equal(slots.filter(x=>x==='axe').length,1);assert.equal(slots.includes('unknown'),false);assert.equal(slots.includes('wood'),false);assert.equal(moveSlot(s,-1,0),false);assert.equal(moveSlot(s,0,30),false);assert.equal(moveSlot(s,1,1),false);});
 
 test('house entry, indoor save, drag layout, exit and crop state are independent',()=>{
- const s=createState();s.inventory.wood=12;syncSlots(s);moveSlot(s,0,9);s.player={x:16,y:10};assert.ok(enterHome(s,'up'));s.player={x:2.25,y:1.75};moveSlot(s,9,10);
+ const s=createState();s.inventory.wood=12;syncSlots(s);moveSlot(s,0,9);s.player={x:17,y:14};assert.ok(enterHome(s,'up'));s.player={x:2.25,y:1.75};moveSlot(s,9,10);
  const restored=deserializeState(serializeState(s));assert.equal(restored.activeLocation,'home');assert.deepEqual(restored.player,{x:2.25,y:1.75});assert.deepEqual(restored.inventorySlots,s.inventorySlots);assert.deepEqual(restored.inventory,s.inventory);
  restored.player={x:2,y:2};assert.ok(exitHome(restored,'down'));assert.equal(restored.inventorySlots[10],'axe');assert.equal(restored.inventory.wood,12);assert.equal(restored.day,1);assert.equal(restored.energy,100);
 });

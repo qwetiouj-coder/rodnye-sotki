@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createState} from '../src/core/GameState.js';
+import {createState} from './estate-fixture.js';
 import {tileAt} from '../src/systems/WorldSystem.js';
 import {walkable,canOccupy} from '../src/systems/PlayerSystem.js';
 import {serializeState,deserializeState} from '../src/systems/SaveSystem.js';
 import {LANDMARKS} from '../src/config/locations.js';
 import {applyTool} from '../src/systems/ToolSystem.js';
 test('compact barn occupies exactly four by three cells; protected from tools',()=>{
- const s=createState(),b=LANDMARKS.find(l=>l.id==='barn');assert.deepEqual([b.x,b.y,b.w,b.h],[18,7,4,3]);
- for(let y=7;y<=9;y++)for(let x=18;x<=21;x++){assert.equal(tileAt(s,x,y).landmark?.id,'barn');assert.equal(walkable(s,x,y),false);assert.equal(applyTool(s,'hoe',x,y).ok,false);}
- for(const [x,y] of [[17,7],[22,7],[18,6],[18,10]])assert.notEqual(tileAt(s,x,y).landmark?.id,'barn');
+ const s=createState(),b=LANDMARKS.find(l=>l.id==='barn');assert.deepEqual([b.x,b.y,b.w,b.h],[20,8,4,3]);
+ for(let y=8;y<=10;y++)for(let x=20;x<=23;x++){assert.equal(tileAt(s,x,y).landmark?.id,'barn');assert.equal(walkable(s,x,y),false);assert.equal(applyTool(s,'hoe',x,y).ok,false);}
+ for(const [x,y] of [[19,8],[24,8],[20,7],[20,11]])assert.notEqual(tileAt(s,x,y).landmark?.id,'barn');
 });
 test('legacy save moves crops, dropped resources and farmer out of barn; no progress lost',()=>{
  const s=createState();delete s.barnPlacementRevision;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createState} from '../src/core/GameState.js';
+import {createState} from './estate-fixture.js';
 import {BARN_ENTRANCE,BARN_ROOM,BARN_INSIDE_DOOR} from '../src/config/locations.js';
 import {barnAction,enterBarn,exitBarn} from '../src/systems/BarnSystem.js';
 import {canOccupy,walkable,findPath} from '../src/systems/PlayerSystem.js';

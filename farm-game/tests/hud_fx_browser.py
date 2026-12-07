@@ -29,7 +29,7 @@ with sync_playwright() as p:
     assert page.locator('#fatigueIcon').is_hidden() and page.locator('#normalEnergyIcon').is_visible()
     print('HUD: live twin values, transient messages hide automatically')
     for tool,kind,fixture in [('axe','tree','{object:{type:"tree",variant:1}}'),('pickaxe','rock','{object:{type:"rock",variant:1}}'),('hoe','soil','{}')]:
-        page.evaluate(f'''()=>{{state=createState();state.player={{x:10,y:12}};state.tileOverrides['9,12']={fixture};player.reset(state);player.direction='left';selectTool(null);centerPlayer();commit();window.fxDraws=[];window.shakeDraws=[];}}''')
+        page.evaluate(f'''()=>{{state=createState(7391);state.player={{x:26,y:21}};state.tileOverrides['25,21']={fixture};player.reset(state);player.direction='left';selectTool(null);centerPlayer();commit();window.fxDraws=[];window.shakeDraws=[];}}''')
         # instrument actual canvas rendering, not only model state
         page.evaluate('''()=>{if(window.fxHook)return;window.fxHook=true;const fill=ctx.fillRect.bind(ctx),rot=ctx.rotate.bind(ctx);ctx.fillRect=(...a)=>{if(['#a66c3f','#d5aa69','#704526','#92999d','#d5d9d4','#626b70','#74513a','#a47a51','#4c3527'].includes(ctx.fillStyle)&&[2,4].includes(a[2])&&a[2]===a[3])window.fxDraws.push(a);return fill(...a)};ctx.rotate=a=>{window.shakeDraws.push(a);return rot(a)}}''')
         page.locator(f'[data-tool={tool}]').tap();page.locator('#actionButton').tap()
@@ -41,10 +41,10 @@ with sync_playwright() as p:
         page.wait_for_function('player.actionTime===0&&player.effects.particles.length===0&&player.effects.shakes.size===0')
         print(f'{tool}: real touch, contact-time particle spawn, actual canvas pixels, expiry')
     # Final hit does not leave a standing shake or duplicate reward.
-    page.evaluate('''()=>{state=createState();state.tileOverrides['9,12']={object:{type:"tree",variant:1},hits:7};player.reset(state);player.direction='left';selectTool(null);centerPlayer();commit()}''')
+    page.evaluate('''()=>{state=createState(7391);state.player={x:26,y:21};state.tileOverrides['25,21']={object:{type:"tree",variant:1},hits:7};player.reset(state);player.direction='left';selectTool(null);centerPlayer();commit()}''')
     page.locator('[data-tool=axe]').tap();page.locator('#actionButton').tap();page.wait_for_function('player.falls.length===1&&player.effects.particles.length>0');assert page.evaluate('player.effects.shakes.size===0&&state.inventory.wood===0&&state.drops[0].count===3')
     page.wait_for_function('player.falls.length===0&&player.effects.particles.length===0')
-    page.evaluate('state=createState();player.reset(state);state.hp=63;commit()');assert page.locator('#hp').inner_text()=='63/100';assert page.evaluate('deserializeState(testStorage.get(SAVE_KEY)).hp===63')
+    page.evaluate('state=createState(7391);player.reset(state);state.hp=63;commit()');assert page.locator('#hp').inner_text()=='63/100';assert page.evaluate('deserializeState(testStorage.get(SAVE_KEY)).hp===63')
     page.locator('#inventoryToggle').tap();assert page.locator('#inventoryDialog').is_visible();page.locator('#closeInventory').tap()
     assert not errors,errors
     print('Final hit: fall + chips, no shake conflict; HP display/save, inventory touch, no JS errors')

@@ -19,7 +19,8 @@ import {tileAt,hash} from './WorldSystem.js';
 import {skillThreshold} from './SkillSystem.js';
 import {canOccupy,PLAYER_RADIUS} from './PlayerSystem.js';
 import {TOOL_RULES,MAX_SKILL_LEVEL} from '../config/tools.js';
-export const SAVE_KEY='farm-game-art02-preview-v053';
+// Keep the verified PREVIEW namespace, but isolate incompatible estate geometry.
+export const SAVE_KEY='farm-game-art02-preview-v053'+':estate-v1';
 export const GROUND_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-path-soil-rules';
 export const STABLE_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-map-revision-4';
 export const MOVEMENT_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-free-movement';
@@ -37,6 +38,7 @@ export function serializeState(state){const {selectedTool,selectedTile,...data}=
 export function deserializeState(raw){
  if(typeof raw!=='string'||raw.length>1000000)throw Error('Размер сохранения недопустим');
  const v=JSON.parse(raw),s=createState();
+ if(v?.estateRevision!==1||!integer(v.estateSeed,0,4294967295))throw Error('Нужны сохранения новой усадьбы');s.estateSeed=v.estateSeed;
  if(!v||![3,4,5].includes(v.version)||!integer(v.day,1,10000000)||v.maxEnergy!==100||!integer(v.energy,0,100)||!integer(v.coins,0)||v.unlockedExpansion!==0||JSON.stringify(v.openLocations)!=='["farm"]')throw Error('Несовместимое сохранение');
  if(v.cellarRevision!==undefined&&![1,2,3].includes(v.cellarRevision))throw Error('Неизвестная версия кладовки');
  if(v.constructionRevision!==undefined&&![1,2].includes(v.constructionRevision))throw Error('Неизвестная версия строительства');
@@ -57,7 +59,7 @@ export function deserializeState(raw){
  if(v.barnPlacementRevision!==undefined&&![1,2].includes(v.barnPlacementRevision))throw Error('Неизвестная версия размещения сарая');
  if(v.barnInteriorRevision!==undefined&&![1,2].includes(v.barnInteriorRevision))throw Error('Неизвестная версия интерьера сарая');
  const oldBarn=v.barnRevision===undefined||v.barnPlacementRevision!==2;
- const clean=createState(),displaced=[];
+ const clean=createState(),displaced=[];clean.estateSeed=s.estateSeed;
  if(v.forestRevision!==undefined&&![1,2,3].includes(v.forestRevision))throw Error("Неизвестная версия леса");
  const migrateWest=v.forestRevision===undefined;
  if(v.mapRevision!==undefined&&![2,3,4].includes(v.mapRevision))throw Error('Неизвестная версия карты');
@@ -71,7 +73,7 @@ export function deserializeState(raw){
   const [ox,oy]=key.split(',').map(Number),x=ox+dx,y=oy+dy,now=tileAt(clean,x,y),buildingFootprint=['home','well'].includes(now?.landmark?.id)||(oldBarn&&now?.landmark?.id==='barn'),newPond=legacy&&!!now?.pond,newFence=oldFence&&now?.object?.type==='fence',path=farmPathAt(x,y),south=oldSouth(ox,oy);
   if(shift&&(!integer(ox,0,23)||(!integer(oy,0,23)&&!south)))throw Error('Недоступный тайл прежней карты');
   const q=south||tileAt(clean,x,y,v.version>=5&&!buildingFootprint,!newPond,!newFence,false,!path);
-  if(!q?.open||q.landmark||q.pond||q.object?.type==='fence'||key!==`${ox},${oy}`)throw Error('Недоступный тайл');
+  if(!q?.open||q.landmark||q.pond||q.terrain==='hill'||q.object?.type==='fence'||key!==`${ox},${oy}`)throw Error('Недоступный тайл');
   const out={};
   if('object' in p){if(p.object===null){if(!['tree','rock'].includes(q.object?.type))throw Error('Неверный объект');out.object=null;}else{const o=p.object;if(v.treeRevision!==1||!o||o.type!=='tree'||![1,2,4].includes(o.variant)||!integer(o.age,0,TREE_DAYS)||q.terrain!=='grass'||(farmPathAt(x,y)&&!(migrateWest&&westForestPathAt(x,y)))||buildingFootprint||newPond||newFence||south||'soil' in p||'crop' in p)throw Error('Неверное посаженное дерево');out.object={type:'tree',variant:o.variant,age:o.age};}}
   if('hits' in p){const obj='object' in out?out.object:q.object;const max=obj?.type==='tree'?treeHits(obj):obj?.type==='rock'?TOOL_RULES.pickaxe.hits:0;if('soil' in p||!integer(p.hits,1,max-1))throw Error('Неверные повреждения');out.hits=p.hits;}

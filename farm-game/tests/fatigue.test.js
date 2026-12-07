@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createState} from '../src/core/GameState.js';
+import {createState} from './estate-fixture.js';
 import {DAY_MS} from '../src/config/time-water.js';
 import {tickClock,sleepSevenHours} from '../src/systems/DaySystem.js';
 import {isFatigued,hasEnergy,spendEnergy,restoreEnergy} from '../src/systems/EnergySystem.js';

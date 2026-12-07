@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {CONFIG} from '../src/config/game.js';
+import {ESTATE_ROWS,ESTATE_SPAWN,ESTATE_EXITS,estateHillMask,ESTATE_HILL_SLOTS} from '../src/config/estate.js';
+import {HOME_ENTRANCE,BARN_ENTRANCE,WELL_ACCESS} from '../src/config/locations.js';
+import {createState} from '../src/core/GameState.js';
+import {tileAt} from '../src/systems/WorldSystem.js';
+import {findPath} from '../src/systems/PlayerSystem.js';
+import {serializeState,deserializeState} from '../src/systems/SaveSystem.js';
+test('exact dimensions and complete hill masks',()=>{assert.equal(CONFIG.farmWidth,38);assert.equal(CONFIG.farmHeight,30);assert.equal(ESTATE_ROWS.length,30);assert.ok(ESTATE_ROWS.every(r=>r.length===38));const s=createState();for(let y=0;y<30;y++)for(let x=0;x<38;x++)if(ESTATE_ROWS[y][x]==='h'){assert.equal(tileAt(s,x,y).object.type,'hill');assert.ok(Object.hasOwn(ESTATE_HILL_SLOTS,estateHillMask(x,y)));}});
+test('spawn and key routes reachable across 80 seeds',()=>{for(let seed=0;seed<80;seed++){const s=createState();s.estateSeed=seed;assert.deepEqual(s.player,ESTATE_SPAWN);for(const p of [HOME_ENTRANCE,BARN_ENTRANCE,WELL_ACCESS,...ESTATE_EXITS])assert.notEqual(findPath(s,ESTATE_SPAWN,p),null,'seed '+seed+' '+JSON.stringify(p));}});
+test('resource seed is serialized and resources persist',()=>{const s=createState();s.estateSeed=301;const restored=deserializeState(serializeState(s));assert.equal(restored.estateSeed,301);let different=false;const other=createState();other.estateSeed=302;for(let y=0;y<30;y++)for(let x=0;x<38;x++){const q=tileAt(s,x,y);assert.deepEqual(tileAt(restored,x,y).object,q.object);if(JSON.stringify(tileAt(other,x,y).object)!==JSON.stringify(q.object))different=true;}assert.ok(different);});

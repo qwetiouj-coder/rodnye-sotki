@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createState} from '../src/core/GameState.js';
+import {createState} from './estate-fixture.js';
 import {forestTileAt,FOREST_TREES} from '../src/systems/ForestSystem.js';
 import {applyTool} from '../src/systems/ToolSystem.js';
 import {advanceTrees} from '../src/systems/TreeSystem.js';

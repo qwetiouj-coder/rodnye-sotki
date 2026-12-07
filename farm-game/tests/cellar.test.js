@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createState} from '../src/core/GameState.js';
+import {createState} from './estate-fixture.js';
 import {HOME_HATCH,HOME_ROOM,CELLAR_ROOM,CELLAR_LANDING} from '../src/config/locations.js';
 import {cellarAction,transitionCellar} from '../src/systems/CellarSystem.js';
 import {walkable,canOccupy,findPath} from '../src/systems/PlayerSystem.js';

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {renderHomeRoom} from '../src/rendering/HomeRenderer.js';
 import {CameraSystem} from '../src/systems/CameraSystem.js';
 import {HOME_INSIDE_DOOR,HOME_STOVE,HOME_SLEEP_SPOT} from '../src/config/locations.js';
-import {createState} from '../src/core/GameState.js';
+import {createState} from './estate-fixture.js';
 import {walkable,findPath} from '../src/systems/PlayerSystem.js';
 test('cutaway wall, threshold, rug and tall stove draw independently; room stays walkable',()=>{
  const atlas={},floor={},calls=[];

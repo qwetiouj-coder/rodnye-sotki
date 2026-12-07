@@ -10,13 +10,13 @@ with sync_playwright() as p:
     page=browser.new_page(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,device_scale_factor=1)
     errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
     page.set_content(html.replace('<head>','<head>'+shim));page.wait_for_function('assets.images.size===Object.keys(ART_DATA).length')
-    page.evaluate('''()=>{state=createState();state.player={x:10,y:11};state.tileOverrides['9,11']={soil:'tilled',watered:false,crop:{type:'potato',growthDays:4,rotten:false}};player.reset(state);player.direction='left';selectTool(null);centerPlayer();commit();window.popupText=[];window.lootDraws=[];const text=ctx.fillText.bind(ctx),draw=ctx.drawImage.bind(ctx);ctx.fillText=(...a)=>{window.popupText.push(a);return text(...a)};ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('icon_potato'))window.lootDraws.push(a.slice(1));return draw(...a)};}''')
+    page.evaluate('''()=>{state=createState(7391);state.player={x:26,y:20};state.tileOverrides['25,20']={soil:'tilled',watered:false,crop:{type:'potato',growthDays:4,rotten:false}};player.reset(state);player.direction='left';selectTool(null);centerPlayer();commit();window.popupText=[];window.lootDraws=[];const text=ctx.fillText.bind(ctx),draw=ctx.drawImage.bind(ctx);ctx.fillText=(...a)=>{window.popupText.push(a);return text(...a)};ctx.drawImage=(...a)=>{if(a[0]===assets.images.get('icon_potato'))window.lootDraws.push(a.slice(1));return draw(...a)};}''')
     assert page.locator('[data-tool=harvest]').count()==0
     page.wait_for_function("document.getElementById('actionLabel').textContent==='Собрать'")
     page.locator('#actionButton').tap()
     page.wait_for_function("player.actionTime===0&&state.drops.length===1")
     count=page.evaluate('state.drops[0].count');assert 1<=count<=3
-    assert page.evaluate('state.inventory.potato===0 && !tileAt(state,9,11).crop && deserializeState(testStorage.get(SAVE_KEY)).drops.length===1')
+    assert page.evaluate('state.inventory.potato===0 && !tileAt(state,25,20).crop && deserializeState(testStorage.get(SAVE_KEY)).drops.length===1')
     assert page.locator('#status').is_hidden()
     page.wait_for_function('window.lootDraws.some(a=>a[2]===28&&a[3]===28)')
     # Actual draw coordinates must change during the hop and settle afterward.
@@ -37,9 +37,9 @@ with sync_playwright() as p:
     page.wait_for_function('player.lootPopups.length===0')
     assert page.evaluate('deserializeState(testStorage.get(SAVE_KEY)).inventory.potato')==count
     # Move the collected potato stack into active slot six and select via the hotbar.
-    page.evaluate('''()=>{moveSlot(state,syncSlots(state).indexOf('potato'),5);state.player={x:10,y:11};player.reset(state);player.direction='left';centerPlayer();commit()}''')
+    page.evaluate('''()=>{moveSlot(state,syncSlots(state).indexOf('potato'),5);state.player={x:26,y:20};player.reset(state);player.direction='left';centerPlayer();commit()}''')
     page.locator('#hotbar [data-tool="seed:potatoProduce"]').tap();assert page.locator('#status').inner_text()=='Картофель'
-    page.locator('#actionButton').tap();page.wait_for_function("player.actionTime===0&&tileAt(state,9,11).crop?.type==='potato'")
+    page.locator('#actionButton').tap();page.wait_for_function("player.actionTime===0&&tileAt(state,25,20).crop?.type==='potato'")
     assert page.evaluate('state.inventory.potato')==count-1
     assert page.evaluate('state.inventory.potatoSeed===0')
     assert not errors,errors

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createState} from '../src/core/GameState.js';
+import {createState} from './estate-fixture.js';
 import {FARM_PATH,farmPathAt} from '../src/config/paths.js';
 import {tileAt,canBuildOnTile} from '../src/systems/WorldSystem.js';
 import {applyTool} from '../src/systems/ToolSystem.js';
