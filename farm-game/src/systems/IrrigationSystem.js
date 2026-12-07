@@ -6,6 +6,9 @@ import {calendarAt} from './CalendarSystem.js';
 const irrigationDirs=[[0,-1],[1,0],[0,1],[-1,0]];
 const irrigationKey=(x,y)=>x+','+y;
 export const irrigationKinds=['hose','splitter','pump','sprinkler'];
+export const SPRINKLER_RADIUS=2;
+export const SPRINKLER_FRAME_MS=130;
+export function sprinklerSprayFrame(now,x,y){return Math.floor((now+(x*37+y*53)%780)/SPRINKLER_FRAME_MS)%6;}
 const irrigationReserved=[ESTATE_SPAWN,...ESTATE_EXITS,HOME_ENTRANCE,BARN_ENTRANCE,WELL_ACCESS];
 const irrigationFailure=message=>({ok:false,message});
 function irrigationPorts(n){return n.kind==='pump'||n.kind==='sprinkler'?1<<n.dir:15;}
@@ -19,9 +22,24 @@ export function placeIrrigation(s,kind,x,y,dir=0){const result=checkIrrigation(s
 export function removeIrrigation(s,x,y){if(s.activeLocation!=='farm'||!s.irrigation?.[irrigationKey(x,y)])return irrigationFailure('Здесь нет оборудования');const kind=s.irrigation[irrigationKey(x,y)].kind;if(s.inventory[kind]>=IRRIGATION_STOCK_LIMIT)return irrigationFailure('Стопка в рюкзаке заполнена');s.inventory[kind]++;delete s.irrigation[irrigationKey(x,y)];return {ok:true,message:'Оборудование убрано'};}
 export function toggleIrrigationPump(s,x,y){const n=s.irrigation?.[irrigationKey(x,y)];if(s.activeLocation!=='farm'||n?.kind!=='pump')return irrigationFailure('Это не насос');n.on=!n.on;return {ok:true,message:n.on?'Насос включён':'Насос выключен'};}
 export function poweredIrrigation(s){const powered=new Set(),queue=[];if(calendarAt(s.day).season==='winter')return powered;for(const [k,n] of Object.entries(s.irrigation||{})){if(n.kind==='pump'&&n.on&&irrigationSource(s,...k.split(',').map(Number))){powered.add(k);queue.push(k);}}for(let j=0;j<queue.length;j++){const k=queue[j],[x,y]=k.split(',').map(Number),n=s.irrigation[k];if(n.kind==='sprinkler')continue;const mask=irrigationMask(s,x,y);for(let i=0;i<4;i++){if(!(mask&(1<<i)))continue;const [dx,dy]=irrigationDirs[i],nk=irrigationKey(x+dx,y+dy),next=s.irrigation[nk];if(powered.has(nk)||next.kind==='pump')continue;powered.add(nk);queue.push(nk);}}return powered;}
-export function waterIrrigation(s){let count=0;for(const k of poweredIrrigation(s)){if(s.irrigation[k].kind!=='sprinkler')continue;const [x,y]=k.split(',').map(Number);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const p=s.tileOverrides[irrigationKey(x+dx,y+dy)];if(p?.soil==='tilled'&&!p.watered){p.watered=true;p.lastSoilActionDay=s.day;count++;}}}return count;}
+export function waterIrrigation(s){let count=0;for(const k of poweredIrrigation(s)){if(s.irrigation[k].kind!=='sprinkler')continue;const [x,y]=k.split(',').map(Number);for(let dy=-SPRINKLER_RADIUS;dy<=SPRINKLER_RADIUS;dy++)for(let dx=-SPRINKLER_RADIUS;dx<=SPRINKLER_RADIUS;dx++){const p=s.tileOverrides[irrigationKey(x+dx,y+dy)];if((dx||dy)&&p?.soil==='tilled'&&!p.watered){p.watered=true;p.lastSoilActionDay=s.day;count++;}}}return count;}
 export function validateIrrigation(s,raw){if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length>CONFIG.farmWidth*CONFIG.farmHeight)throw Error('Неверная система полива');const out={};for(const [k,n] of Object.entries(raw)){const [x,y]=k.split(',').map(Number);if(k!==irrigationKey(x,y)||!Number.isInteger(x)||!Number.isInteger(y)||!n||!irrigationKinds.includes(n.kind)||!Number.isInteger(n.dir)||n.dir<0||n.dir>3||typeof n.on!=='boolean'||(n.on&&n.kind!=='pump')||!irrigationGround(s,x,y,n.kind)||(n.kind==='pump'&&!irrigationSource(s,x,y)))throw Error('Неверное оборудование полива');out[k]={kind:n.kind,dir:n.dir,on:n.on};}if(!irrigationValidLinks({...s,irrigation:out}))throw Error('Неверное соединение шлангов');return out;}
 export const IRRIGATION_STOCK_LIMIT=100000000;
 export function validateIrrigationStock(s,raw){const initial={hose:40,splitter:6,pump:2,sprinkler:6},out={};if(raw!==undefined&&(!raw||typeof raw!=='object'||Array.isArray(raw)))throw Error('Неверный запас оборудования');for(const kind of irrigationKinds){const used=Object.values(s.irrigation).filter(n=>n.kind===kind).length,n=raw===undefined?initial[kind]-used:raw?.[kind];if(!Number.isSafeInteger(n)||n<0||n+used>1000000)throw Error('Неверный запас оборудования');out[kind]=n;}return out;}
-export function irrigationSpriteSlot(s,x,y,powered){const n=s.irrigation?.[irrigationKey(x,y)];if(!n)return null;if(n.kind==='pump')return 16+n.dir;if(n.kind==='sprinkler')return (powered.has(irrigationKey(x,y))?24:20)+n.dir;return irrigationMask(s,x,y);}
-export function drawIrrigation(ctx,assets,s,x,y,t,powered){const slot=irrigationSpriteSlot(s,x,y,powered),img=assets.images?.get('irrigation_atlas');if(slot!==null&&img)ctx.drawImage(img,(slot%8)*32,Math.floor(slot/8)*32,32,32,x*t,y*t,t,t);}
+export function irrigationSpriteSlot(s,x,y,powered){const n=s.irrigation?.[irrigationKey(x,y)];if(!n)return null;if(n.kind==='pump')return 16+n.dir;if(n.kind==='sprinkler')return 20+n.dir;return irrigationMask(s,x,y);}
+export function drawIrrigation(ctx,assets,s,x,y,t,powered,now=0){
+ const slot=irrigationSpriteSlot(s,x,y,powered),img=assets.images?.get('irrigation_atlas');if(slot===null||!img)return;
+ const sx=(slot%8)*32,sy=Math.floor(slot/8)*32;ctx.drawImage(img,sx,sy,32,32,x*t,y*t,t,t);
+ if(s.irrigation[irrigationKey(x,y)].kind==='pump'&&powered.has(irrigationKey(x,y))){
+  // Pulse the body only; the fixed output port and all tile seams stay aligned.
+  ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.12+.14*(.5+.5*Math.sin(now*Math.PI*2/800));
+  ctx.drawImage(img,sx+8,sy+8,16,16,(x+.25)*t,(y+.25)*t,t/2,t/2);ctx.restore();
+ }
+}
+export function drawSprinklerSpray(ctx,assets,s,x,y,t,powered,now){
+ if(s.irrigation?.[irrigationKey(x,y)]?.kind!=='sprinkler'||!powered.has(irrigationKey(x,y)))return;
+ const img=assets.images?.get('sprinkler_spray_6x160');if(!img)return;
+ const frame=sprinklerSprayFrame(now,x,y),size=SPRINKLER_RADIUS*2+1;
+ ctx.save();ctx.globalAlpha=.78;ctx.drawImage(img,(frame%3)*160,Math.floor(frame/3)*160,160,160,(x-SPRINKLER_RADIUS)*t,(y-SPRINKLER_RADIUS)*t,size*t,size*t);ctx.restore();
+}
+
