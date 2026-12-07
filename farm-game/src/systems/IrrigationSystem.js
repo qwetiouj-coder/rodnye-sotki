@@ -29,17 +29,15 @@ export function validateIrrigationStock(s,raw){const initial={hose:40,splitter:6
 export function irrigationSpriteSlot(s,x,y,powered){const n=s.irrigation?.[irrigationKey(x,y)];if(!n)return null;if(n.kind==='pump')return 16+n.dir;if(n.kind==='sprinkler')return 20+n.dir;return irrigationMask(s,x,y);}
 export function drawIrrigation(ctx,assets,s,x,y,t,powered,now=0){
  const slot=irrigationSpriteSlot(s,x,y,powered),img=assets.images?.get('irrigation_atlas');if(slot===null||!img)return;
- const sx=(slot%8)*32,sy=Math.floor(slot/8)*32;ctx.drawImage(img,sx,sy,32,32,x*t,y*t,t,t);
- if(s.irrigation[irrigationKey(x,y)].kind==='pump'&&powered.has(irrigationKey(x,y))){
-  // Pulse the body only; the fixed output port and all tile seams stay aligned.
-  ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.12+.14*(.5+.5*Math.sin(now*Math.PI*2/800));
-  ctx.drawImage(img,sx+8,sy+8,16,16,(x+.25)*t,(y+.25)*t,t/2,t/2);ctx.restore();
- }
+ const sx=(slot%8)*32,sy=Math.floor(slot/8)*32;
+ const scale=s.irrigation[irrigationKey(x,y)].kind==='pump'&&powered.has(irrigationKey(x,y))?1+.03*Math.sin(now*Math.PI*2/800):1;
+ const size=t*scale,offset=(t-size)/2;
+ ctx.drawImage(img,sx,sy,32,32,x*t+offset,y*t+offset,size,size);
 }
 export function drawSprinklerSpray(ctx,assets,s,x,y,t,powered,now){
  if(s.irrigation?.[irrigationKey(x,y)]?.kind!=='sprinkler'||!powered.has(irrigationKey(x,y)))return;
  const img=assets.images?.get('sprinkler_spray_6x160');if(!img)return;
- const frame=sprinklerSprayFrame(now,x,y),size=SPRINKLER_RADIUS*2+1;
- ctx.save();ctx.globalAlpha=.78;ctx.drawImage(img,(frame%3)*160,Math.floor(frame/3)*160,160,160,(x-SPRINKLER_RADIUS)*t,(y-SPRINKLER_RADIUS)*t,size*t,size*t);ctx.restore();
+ const frame=sprinklerSprayFrame(now,x,y);
+ ctx.save();ctx.globalAlpha=.78;ctx.drawImage(img,(frame%3)*160,Math.floor(frame/3)*160,160,160,x*t,y*t,t,t);ctx.restore();
 }
 
