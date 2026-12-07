@@ -1,5 +1,6 @@
+import {estateCells} from './estate.js';
 // ART-07A: approved fence atlas, nine 40x40 padded slots, original 2x world scale.
-export const FENCE=Object.freeze(Array.from({length:9},(_,i)=>Object.freeze({x:10+i,y:4})));
+export const FENCE=Object.freeze(estateCells('f'));
 export const FENCE_ART=Object.freeze({es:0,horizontal:1,sw:2,verticalLeft:3,single:4,verticalRight:5,ne:6,horizontalAlt:7,nw:8});
 export function builtFenceAt(state,x,y){return [true,'section'].includes(state.builtFences?.[x+','+y]);}
 export function environmentFenceFrame(x,y){return fenceAt(x,y-1)||fenceAt(x,y+1)?1:0;}
