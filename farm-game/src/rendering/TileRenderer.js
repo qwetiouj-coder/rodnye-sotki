@@ -1,3 +1,4 @@
+import {drawIrrigation,poweredIrrigation} from '../systems/IrrigationSystem.js';
 import {drawEstateHill} from '../config/estate.js';
 import {FOREST_AREA} from '../config/locations.js';
 import {forestTileAt} from '../systems/ForestSystem.js';
@@ -31,7 +32,7 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
  // Align camera transform to physical pixels to avoid seams at noninteger zoom.
  const transform=ctx.getTransform();ctx.translate(Math.round(-left*zoom*transform.a)/transform.a,Math.round(-top*zoom*transform.d)/transform.d);ctx.scale(zoom,zoom);
  const forest=state.activeLocation==='forest_01',mapWidth=forest?FOREST_AREA.w:CONFIG.farmWidth,mapHeight=forest?FOREST_AREA.h:CONFIG.farmHeight;
- const tiles=[],depth=[];
+ const tiles=[],depth=[],irrigationPower=forest?new Set():poweredIrrigation(state);
  for(let y=Math.max(0,y0-1);y<Math.min(mapHeight,y1+(forest?8:5));y++)for(let x=Math.max(0,x0-2);x<Math.min(mapWidth,x1+4);x++){
   const q=forest?forestTileAt(x,y,state):tileAt(state,x,y);if(!q)continue;tiles.push(q);const px=x*t,py=y*t;rect(ctx,px,py,t+.5,t+.5,palettes[season]);
   sprite(ctx,assets,q.terrain==='dirt'?`dirt_0${q.variant%2+1}`:`grass_${season}_0${(season==='winter'?winterGroundVariant(x,y):q.variant)+1}`,px,py,t+.8,t+.8);
@@ -40,6 +41,7 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
   const pathDrawn=drawFarmPath(ctx,assets,season,q,px,py,t);
   if(q.soil==='tilled')drawSoilTile(ctx,assets,state,q,px,py,t);
   if(q.decoration&&!q.object&&!pathDrawn&&q.soil!=='tilled')sprite(ctx,assets,`decor_${season}_0${q.decoration}`,px,py,t,t);
+  if(!forest&&state.irrigation?.[x+','+y])drawIrrigation(ctx,assets,state,x,y,t,irrigationPower);
   if(grid){ctx.strokeStyle='#31432e55';ctx.lineWidth=1/zoom;ctx.strokeRect(px,py,t,t);}
   if(q.crop){const c=q.crop,d=CROPS[c.type],frame=cropFrame(c,q.watered);depth.push({y:py+52,x:px,draw:()=>{const img=assets.images?.get(`${c.type}_growth_6x32`);if(img)ctx.drawImage(img,frame*32,0,32,32,px,py,t,t);if(!c.rotten&&c.growthDays>=d.days){rect(ctx,px+50,py+5,9,9,'#614a36');rect(ctx,px+52,py+7,5,5,'#ffdb75');}}});}
   const o=q.object;if(!o)continue;

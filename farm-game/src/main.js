@@ -1,3 +1,4 @@
+import {placeIrrigation,removeIrrigation,toggleIrrigationPump,waterIrrigation} from './systems/IrrigationSystem.js';
 import {transitionForest} from './systems/ForestSystem.js';
 import {sleepDialFrame,renderSleepDial} from './ui/SleepDial.js';
 import {placeBuiltFence} from './systems/BuildSystem.js';
@@ -60,16 +61,19 @@ function updateHUD(){
  $('saveStatus').textContent=saveOK?'✓ Локально':'⚠ Нет автосохранения';
  $('saveDetails').textContent=saveOK?'Автосохранение при движении, после действий и смены дня. Оно привязано к браузеру и адресу файла. Сделай резервную копию перед обновлением сборки.':'Автосохранение недоступно. Скопируй код резервной копии и сохрани его в заметках.';
 }
-function commit(){saveOK=saveLocal(storage,state);updateHUD();}
+let irrigationMode=null;
+function commit(){waterIrrigation(state);saveOK=saveLocal(storage,state);updateHUD();}
 const actionLabels={buildFence:'Поставить',buildFenceSection:'Поставить',axe:'Рубить',pickaxe:'Добыть',hoe:'Вспахать',wateringCan:'Полить',harvest:'Собрать','seed:wheat':'Посадить','seed:potato':'Посадить','seed:potatoProduce':'Посадить','seed:birch_catkin':'Посадить','seed:spruce_cone':'Посадить','seed:pine_cone':'Посадить'};
 let lastActionKey=null;
 function updateActionButton(){
  const tool=state.selectedTool,action=cellarAction(state,player.aim||player.direction)||barnAction(state,player.aim||player.direction)||homeAction(state,player.aim||player.direction),inside=!['farm','forest_01'].includes(state.activeLocation);
- const building=['buildFence','buildFenceSection'].includes(tool)&&state.activeLocation==='farm';const special=building?null:canRefillWater(state,player.aim||player.direction)?['💧','Набрать']: (action==='enter'||action==='enterBarn')?['↗','Войти']:(action==='exit'||action==='exitBarn')?['↙','Выйти']:action==='enterCellar'?['↓','Спуститься']:action==='exitCellar'?['↑','Подняться']:inside&&nearestCrate(state)&&heldCrateItem(state)?['↓','Положить']:action==='sleep'?['☾','Спать']:action==='openRack'?['▤','Открыть']:action==='stoveOpen'?['▤','Открыть']:action==='stoveClose'?['▣','Закрыть']:action==='stoveFuel'?['♨','Подложить дрова']:inside?['✦','Действие']:null;
- $('cancelBuild').hidden=!building;const label=special?.[1]||(tool==='axe'&&facingTile(state,player.aim||player.direction)?.object?.type==='builtFence'?'Разобрать':actionLabels[tool])||(!tool&&facingTile(state,player.aim||player.direction)?.crop?'Собрать':'Действие'),id=special?null:Object.keys(SLOT_ITEMS).find(k=>SLOT_ITEMS[k][2]===tool),key=label+'|'+id;
+ if(state.activeLocation!=='farm')irrigationMode=null;$('irrigationToggle').hidden=state.activeLocation!=='farm';
+ const building=!!irrigationMode||['buildFence','buildFenceSection'].includes(tool)&&state.activeLocation==='farm';const special=building?null:canRefillWater(state,player.aim||player.direction)?['💧','Набрать']: (action==='enter'||action==='enterBarn')?['↗','Войти']:(action==='exit'||action==='exitBarn')?['↙','Выйти']:action==='enterCellar'?['↓','Спуститься']:action==='exitCellar'?['↑','Подняться']:inside&&nearestCrate(state)&&heldCrateItem(state)?['↓','Положить']:action==='sleep'?['☾','Спать']:action==='openRack'?['▤','Открыть']:action==='stoveOpen'?['▤','Открыть']:action==='stoveClose'?['▣','Закрыть']:action==='stoveFuel'?['♨','Подложить дрова']:inside?['✦','Действие']:null;
+ $('cancelBuild').hidden=!building;const label=(irrigationMode?(irrigationMode.kind==='remove'?'Убрать':'Установить'):(!tool&&state.irrigation?.[Math.round(facingTile(state,player.aim||player.direction)?.x)+','+Math.round(facingTile(state,player.aim||player.direction)?.y)]?.kind==='pump'?'Насос':null))||special?.[1]||(tool==='axe'&&facingTile(state,player.aim||player.direction)?.object?.type==='builtFence'?'Разобрать':actionLabels[tool])||(!tool&&facingTile(state,player.aim||player.direction)?.crop?'Собрать':'Действие'),id=special?null:Object.keys(SLOT_ITEMS).find(k=>SLOT_ITEMS[k][2]===tool),key=label+'|'+id;
  if(key!==lastActionKey){lastActionKey=key;if(id)renderItemIcon($('actionIcon'),id);else $('actionIcon').textContent=special?.[0]||'✦';$('actionLabel').textContent=label;$('actionButton').setAttribute('aria-label',label);}
 }
 function selectTool(tool){
+ irrigationMode=null;
  if(!['farm','forest_01','cellar'].includes(state.activeLocation)&&!(state.activeLocation==='home'&&tool==='wood'))tool=null;
  if(player.actionTime>0)player.cancel();
  actionQueued=false;state.selectedTool=tool&&activeToolAvailable(state,tool)?tool:null;
@@ -81,6 +85,7 @@ function queueAction(){if(!modalOpen()&&!document.hidden&&player.actionTime<=0)a
 function performAction(){
  if(player.actionTime>0||modalOpen())return;
  const direction=player.aim||player.direction,home=homeAction(state,direction),barn=barnAction(state,direction);
+ if(state.activeLocation==='farm'&&irrigationMode){const q=facingTile(state,direction);if(!q)return;const r=irrigationMode.kind==='remove'?removeIrrigation(state,q.x,q.y):placeIrrigation(state,irrigationMode.kind,q.x,q.y,irrigationMode.dir);if(r.ok)commit();showItemName(r.message);return;}
  if(state.activeLocation==='farm'&&['buildFence','buildFenceSection'].includes(state.selectedTool)){const q=facingTile(state,direction);const result=q?placeBuiltFence(state,q.x,q.y):{ok:false,message:'За пределами карты'};if(result.ok)commit();showItemName(result.message);return;}
  const cellar=cellarAction(state,direction);if(cellar){if(transitionCellar(state,direction)){controls.clear();player.reset(state);player.direction='left';selectTool(null);centerPlayer();commit();showItemName(state.activeLocation==='cellar'?'Кладовка':'Дом');}return;}
  if(state.activeLocation==='cellar'){if(nearestCrate(state)&&heldCrateItem(state)){if(putCrateItem(state)){commit();showItemName('Стопка в ящике');}else showItemName('Ящик заполнен');}else status();return;}
@@ -96,6 +101,7 @@ function performAction(){
  const s=facingTile(state,direction),tool=state.selectedTool|| (s?.crop?'harvest':null);
  state.selectedTile=s;
  if(!s||!s.open){status('За пределами карты');return;}
+ if(state.activeLocation==='farm'&&!tool&&state.irrigation?.[s.x+','+s.y]?.kind==='pump'){const r=toggleIrrigationPump(state,s.x,s.y);if(r.ok)commit();showItemName(r.message);return;}
  if(s.object?.type==='protectedTree'){showItemName(tool?.startsWith('seed:')?'Для посадки нужна свободная трава':'Старая сосна — рубить нельзя');return;}
  if(s.object?.type==='fence'){showItemName('Забор окружения — нельзя разобрать');return;}
  if(s.pond){if(refillWater(state,direction)){commit();showItemName('Лейка наполнена');}else status(s.object?'В воду и заросли нельзя зайти.':s.terrain==='pier'?'Пирс.':'Берег пруда.');return;}
@@ -127,6 +133,9 @@ function selectActiveSlot(i){
 const inventoryUI=new InventoryUI({state:()=>state,select:selectActiveSlot,move:(from,to,amount=null)=>{if(inventoryUI.rackId?moveStorageSlot(state,inventoryUI.rackId,from,to,amount):moveSlot(state,from,to)){if(state.selectedTool&&!activeToolAvailable(state,state.selectedTool))selectTool(null);commit();}},dialog:$('inventoryDialog'),hotbar:$('hotbar'),active:$('activeSlots'),bag:$('inventoryList'),hint:$('slotHint'),capacity:$('capacity'),rack:$('rackSlots'),rackCapacity:$('rackCapacity')});
 const cratePopup=new CratePopup($('viewport'),(id,i)=>{if(!modalOpen()&&takeCrateItem(state,id,i)){commit();showItemName('Стопка получена');}});
 installStaticIcons();
+$('irrigationToggle').onclick=()=>{closeInventory();$('irrigationDialog').showModal();};
+$('closeIrrigation').onclick=()=>$('irrigationDialog').close();
+for(const b of $('irrigationDialog').querySelectorAll('[data-irrigation]'))b.onclick=()=>{selectTool(null);irrigationMode={kind:b.dataset.irrigation,dir:Number(b.dataset.dir||0)};$('irrigationDialog').close();updateActionButton();showItemName('Выбери клетку перед фермером');};
 $('cancelBuild').onclick=()=>{selectTool(null);showItemName('Строительство отменено');};
 function quantity(max){const el=document.createElement('input');el.type='number';el.min='1';el.max=String(max);el.step='1';el.value='1';el.inputMode='numeric';el.setAttribute('aria-label','Количество');return el;}
 function renderShop(){const list=$('shopList');list.replaceChildren();$('shopCoins').textContent=state.coins;for(const [id,c] of Object.entries(CROPS)){const row=document.createElement('div');row.className='tradeRow';const label=document.createElement('div');label.append(itemIcon(id==='wheat'?'wheat_seed':'potato'),document.createTextNode(` ${c.name} · ${c.buy} `),itemIcon('coin'),document.createTextNode('/шт.'));const hint=document.createElement('small');hint.textContent=`${c.days} дн. · ${c.seasons.map(k=>seasonNames[k]).join(', ')} · в наличии ${state.inventory[c.seed]}`;label.append(hint);const controls=document.createElement('div');controls.className='tradeControls';const input=quantity(Math.floor(state.coins/c.buy));const b=document.createElement('button');b.textContent='Купить';b.disabled=state.coins<c.buy;b.onclick=()=>{if(buySeeds(state,id,Number(input.value))){commit();renderShop();$('shopMessage').textContent='Семена получены.';}else $('shopMessage').textContent='Проверь количество и монеты.';};controls.append(input,b);row.append(label,controls);list.append(row);}}

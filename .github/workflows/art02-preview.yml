@@ -1,7 +1,7 @@
 name: ART-02 isolated preview
 on:
   push:
-    branches: [art-02-preview-v053-dev1, art-06a-pond-dev24, art-06a-pond-relocate-dev25, art-04a-izba-v2-dev26, art-07a-fence-dev27, farm-28x28-dev28, landscape-controls-dev29, release-v053, fixed-camera-planting-v054, free-movement-durability-v055, home-interior-v056, art-08-interior-dev38, tree-growth-dev75, estate-layout-dev100]
+    branches: [art-02-preview-v053-dev1, art-06a-pond-dev24, art-06a-pond-relocate-dev25, art-04a-izba-v2-dev26, art-07a-fence-dev27, farm-28x28-dev28, landscape-controls-dev29, release-v053, fixed-camera-planting-v054, free-movement-durability-v055, home-interior-v056, art-08-interior-dev38, tree-growth-dev75, estate-layout-dev100, irrigation-dev101]
 permissions:
   contents: read
 jobs:
@@ -45,6 +45,10 @@ jobs:
           BROWSER_REPORT=../reports python tests/inventory_browser.py 2>&1 | tee ../reports/inventory.txt
           BROWSER_REPORT=../reports python tests/merged_browser.py 2>&1 | tee ../reports/merged.txt
           BROWSER_REPORT=../reports python tests/drops_browser.py 2>&1 | tee ../reports/drops.txt
+      - name: Irrigation mobile regression
+        run: |
+          set -o pipefail
+          BROWSER_REPORT=../reports python tests/irrigation_browser.py 2>&1 | tee ../reports/irrigation.txt
       - name: Save preview HTML and PNG
         run: |
           mkdir -p ../preview
@@ -57,7 +61,7 @@ jobs:
           if [ -f public/assets/objects/stove_01.png ]; then cp public/assets/objects/stove_01.png ../preview/; fi
           if [ -f public/assets/objects/home_interior_atlas.png ]; then cp public/assets/objects/home_interior_atlas.png ../preview/; fi
           cp public/assets/icons/*.png public/assets/objects/barn_01.png public/assets/objects/barn_winter_01.png public/assets/objects/barn_floor_01.png public/assets/objects/barn_interior_atlas.png ../preview/
-          cp public/assets/tiles/path_*_atlas.png public/assets/tiles/pond_*_atlas.png ../preview/
+          cp public/assets/tiles/path_*_atlas.png public/assets/tiles/pond_*_atlas.png public/assets/tiles/irrigation_atlas.png ../preview/
           git rev-parse HEAD > ../preview/source-commit.txt
           (cd ../preview && sha256sum *.html *.png > SHA256SUMS)
       - name: Archive structured sources

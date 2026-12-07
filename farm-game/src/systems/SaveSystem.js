@@ -1,3 +1,4 @@
+import {validateIrrigation} from './IrrigationSystem.js';
 import {forestTileAt} from './ForestSystem.js';
 import {westForestPathAt} from '../config/paths.js';
 import {validateBuiltFences} from './BuildSystem.js';
@@ -99,6 +100,7 @@ export function deserializeState(raw){
   if(migrateWest&&fences&&typeof fences==='object'&&!Array.isArray(fences)){fences={...fences};for(const [k,value] of Object.entries(fences)){const [x,y]=k.split(',').map(Number);if(k!==x+','+y||!Number.isInteger(x)||!Number.isInteger(y)||!westForestPathAt(x,y))continue;if(![true,'section'].includes(value))throw Error('Неверный строительный забор');const item=value==='section'?'fence_section':'wood';if(s.inventory[item]>=100000000)throw Error('Нет места для возврата секции');s.inventory[item]++;delete fences[k];}}
   s.builtFences=validateBuiltFences(s,fences);syncSlots(s);}
  if(v.snowdrifts!==undefined){const rawDrifts=migrateWest&&Array.isArray(v.snowdrifts)?v.snowdrifts.filter(d=>{const size=SNOWDRIFT_SIZES[d?.stage-1];return !(size&&Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.y<=10&&d.y+size[1]>10&&d.x<7&&d.x+size[0]>0);}):v.snowdrifts;const drifts=validateSnowdrifts(s,rawDrifts,(v.activeLocation===undefined||v.activeLocation==='farm')?v.player:null);if(SNOWDRIFTS_ENABLED)s.snowdrifts=drifts;else if(drifts.length)throw Error('Сугробы ещё не активированы');}
+ if(v.irrigation!==undefined)s.irrigation=validateIrrigation(s,v.irrigation);
  if(v.homeRevision!==undefined&&![1,2,3,4,5,6].includes(v.homeRevision))throw Error('Неизвестная версия дома');
  if(v.activeLocation!==undefined&&!['farm','home','barn','cellar','forest_01'].includes(v.activeLocation))throw Error('Неизвестная локация');
  if([2,3].includes(v.forestRevision)){
