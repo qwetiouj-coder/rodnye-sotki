@@ -9,9 +9,9 @@ with sync_playwright() as p:
  page=ctx.new_page();errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
  def load(raw=None):
   initial=json.dumps(raw)
-  shim='<script>const testStorage=new Map();if('+initial+')testStorage.set("farm-game-art02-preview-v053",'+initial+');Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
+  shim='<script>const testStorage=new Map();if('+initial+')testStorage.set("farm-game-art02-preview-v053:estate-v1",'+initial+');Object.defineProperty(window,"localStorage",{value:{getItem:k=>testStorage.get(k)||null,setItem:(k,v)=>testStorage.set(k,v)}});</script>'
   page.set_content(html.replace('<head>','<head>'+shim));page.wait_for_function('assets.images.size===Object.keys(ART_DATA).length')
- load();page.evaluate("state.player={x:16,y:10};player.reset(state);player.direction='up';player.aim='up';commit();updateActionButton()")
+ load();page.evaluate("state.player={...HOME_ENTRANCE};player.reset(state);player.direction='up';player.aim='up';commit();updateActionButton()")
  page.wait_for_function("document.getElementById('actionLabel').textContent==='Войти'");page.locator('#actionButton').tap();page.wait_for_function("state.activeLocation==='home'")
  assert page.evaluate("[...document.querySelectorAll('#hotbar button')].every(b=>b.disabled)")
  page.locator('#inventoryToggle').tap();slot=lambda i:page.locator(f'#inventoryDialog [data-slot="{i}"]')
@@ -28,7 +28,7 @@ with sync_playwright() as p:
  assert page.evaluate("state.inventorySlots[6]==='axe' && state.day===1 && state.energy===100 && [...document.querySelectorAll('#hotbar button')].every(b=>!b.disabled)");assert not errors,errors
  print('Combined: entry, indoor hotbar blocked, backpack touch drag, saved room + layout reload, exit, energy and counts preserved',flush=True)
  # Open an actual rack through the action button, move items, and verify isolation.
- page.evaluate("state.player={x:20,y:10};player.reset(state);player.direction='up';player.aim='up';commit();updateActionButton()")
+ page.evaluate("state.player={...BARN_ENTRANCE};player.reset(state);player.direction='up';player.aim='up';commit();updateActionButton()")
  # A held action must not open the next modal while its touch is still active.
  box=page.locator('#actionButton').bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2
  client=ctx.new_cdp_session(page);client.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
