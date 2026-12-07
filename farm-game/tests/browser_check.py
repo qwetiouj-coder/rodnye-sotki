@@ -966,10 +966,11 @@ with sync_playwright() as p:
         assert dev.locator('#devPanel_resources').is_hidden()
         assert dev.locator('#devTab_irrigation').get_attribute('aria-pressed')=='true'
         dev.locator('#devIrrigationAmount').fill('7')
-        for kind,initial in [('hose',40),('splitter',6),('pump',2),('sprinkler',6)]:
+        for kind,initial in [('hose',0),('splitter',0),('pump',0),('sprinkler',0)]:
             dev.locator('#devGrant_'+kind).tap()
             assert dev.locator('#devStock_'+kind).inner_text()==str(initial+7)
-        assert dev.evaluate("JSON.stringify(deserializeState(localStorage.getItem('dev:'+SAVE_KEY)).irrigationStock)===JSON.stringify(state.irrigationStock)")
+        assert dev.evaluate("JSON.stringify(deserializeState(localStorage.getItem('dev:inventory-v1:'+SAVE_KEY)).inventory)===JSON.stringify(state.inventory)")
+        assert dev.evaluate("['hose','splitter','pump','sprinkler'].every(k=>state.inventorySlots.includes(k))")
         dev.locator('#devTab_resources').tap()
         dev.locator('#devSeeds').tap()
         dev.locator('#devMaterials').tap()
@@ -1017,7 +1018,7 @@ with sync_playwright() as p:
         dev.locator('#devTab_farm').tap()
         dev.locator('#devClear').tap()
         assert dev.evaluate("tileAt(state,13,11).landmark.id==='home' && tileAt(state,22,13).landmark.id==='shipping'")
-        assert dev.evaluate("deserializeState(localStorage.getItem('dev:'+SAVE_KEY)).coins===1100")
+        assert dev.evaluate("deserializeState(localStorage.getItem('dev:inventory-v1:'+SAVE_KEY)).coins===1100")
         dev.reload()
         assert dev.locator('#coins').inner_text()=='1100'
         dev.locator('#devBadge').tap()
@@ -1073,7 +1074,7 @@ with sync_playwright() as p:
         release.goto('https://stable.test/?dev=1')
         release.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
         assert release.locator('#devBadge').count()==0
-        assert release.evaluate("state.coins===777 && state.player.x===10 && state.player.y===12 && localStorage.getItem('farm-game-art02-preview-v053')==='preview-sentinel' && localStorage.getItem('dev:'+SAVE_KEY)==='dev-sentinel'")
+        assert release.evaluate("state.coins===777 && state.player.x===10 && state.player.y===12 && localStorage.getItem('farm-game-art02-preview-v053')==='preview-sentinel' && localStorage.getItem('dev:inventory-v1:'+SAVE_KEY)==='dev-sentinel'")
         assert not errors,errors
         print('STABLE: old localStorage migration, backup, isolation and disabled DEV verified')
         stable.close()

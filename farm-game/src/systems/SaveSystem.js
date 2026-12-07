@@ -1,4 +1,4 @@
-import {validateIrrigation,validateIrrigationStock} from './IrrigationSystem.js';
+import {irrigationKinds,validateIrrigation,validateIrrigationStock} from './IrrigationSystem.js';
 import {forestTileAt} from './ForestSystem.js';
 import {westForestPathAt} from '../config/paths.js';
 import {validateBuiltFences} from './BuildSystem.js';
@@ -53,7 +53,9 @@ export function deserializeState(raw){
  if(v.wateringWater!==undefined){if(!integer(v.wateringWater,0,WATER_CAPACITY))throw Error('Неверный запас воды');s.wateringWater=v.wateringWater;}
  if(v.hp!==undefined||v.maxHp!==undefined){if(v.maxHp!==100||!integer(v.hp,0,100))throw Error('Неверное здоровье');s.hp=v.hp;}
  if(v.treeRevision!==undefined&&v.treeRevision!==1)throw Error('Неизвестная версия роста деревьев');
- for(const k of Object.keys(s.inventory)){if(k==='pine_cone'&&![2,3].includes(v.forestRevision)&&!Object.hasOwn(v.inventory||{},k))continue;if(k==='fence_section'&&v.constructionRevision!==2&&!Object.hasOwn(v.inventory||{},k))continue;if(v.treeRevision===undefined&&!Object.hasOwn(v.inventory||{},k)&&['birch_catkin','spruce_cone'].includes(k))continue;if(v.version===3&&!Object.hasOwn(v.inventory||{},k)&&['potatoSeed','wheat','potato'].includes(k))continue;if(!integer(v.inventory?.[k],0,100000000))throw Error('Неверный инвентарь');s.inventory[k]=v.inventory[k];}
+ if(v.irrigationInventoryRevision!==undefined&&v.irrigationInventoryRevision!==1)throw Error('Неизвестная версия оборудования');
+ if(v.irrigationInventoryRevision===1&&v.irrigationStock!==undefined)throw Error('Дублирующий запас оборудования');
+ for(const k of Object.keys(s.inventory)){if(irrigationKinds.includes(k)&&v.irrigationInventoryRevision===undefined){if(Object.hasOwn(v.inventory||{},k))throw Error('Неизвестный формат оборудования');continue;}if(k==='pine_cone'&&![2,3].includes(v.forestRevision)&&!Object.hasOwn(v.inventory||{},k))continue;if(k==='fence_section'&&v.constructionRevision!==2&&!Object.hasOwn(v.inventory||{},k))continue;if(v.treeRevision===undefined&&!Object.hasOwn(v.inventory||{},k)&&['birch_catkin','spruce_cone'].includes(k))continue;if(v.version===3&&!Object.hasOwn(v.inventory||{},k)&&['potatoSeed','wheat','potato'].includes(k))continue;if(!integer(v.inventory?.[k],0,100000000))throw Error('Неверный инвентарь');s.inventory[k]=v.inventory[k];}
  for(const k of Object.keys(s.skills)){const a=v.skills?.[k];if(!a||!integer(a.level,1,MAX_SKILL_LEVEL)||!integer(a.xp,0,a.level===MAX_SKILL_LEVEL?0:skillThreshold(a.level)-1))throw Error('Неверный навык');s.skills[k]={level:a.level,xp:a.xp};}
  if(!v.tileOverrides||typeof v.tileOverrides!=='object'||Array.isArray(v.tileOverrides))throw Error('Неверная карта');
  if(v.barnRevision!==undefined&&v.barnRevision!==1)throw Error('Неизвестная версия сарая');
@@ -100,7 +102,8 @@ export function deserializeState(raw){
   if(migrateWest&&fences&&typeof fences==='object'&&!Array.isArray(fences)){fences={...fences};for(const [k,value] of Object.entries(fences)){const [x,y]=k.split(',').map(Number);if(k!==x+','+y||!Number.isInteger(x)||!Number.isInteger(y)||!westForestPathAt(x,y))continue;if(![true,'section'].includes(value))throw Error('Неверный строительный забор');const item=value==='section'?'fence_section':'wood';if(s.inventory[item]>=100000000)throw Error('Нет места для возврата секции');s.inventory[item]++;delete fences[k];}}
   s.builtFences=validateBuiltFences(s,fences);syncSlots(s);}
  if(v.snowdrifts!==undefined){const rawDrifts=migrateWest&&Array.isArray(v.snowdrifts)?v.snowdrifts.filter(d=>{const size=SNOWDRIFT_SIZES[d?.stage-1];return !(size&&Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.y<=10&&d.y+size[1]>10&&d.x<7&&d.x+size[0]>0);}):v.snowdrifts;const drifts=validateSnowdrifts(s,rawDrifts,(v.activeLocation===undefined||v.activeLocation==='farm')?v.player:null);if(SNOWDRIFTS_ENABLED)s.snowdrifts=drifts;else if(drifts.length)throw Error('Сугробы ещё не активированы');}
- if(v.irrigation!==undefined)s.irrigation=validateIrrigation(s,v.irrigation);s.irrigationStock=validateIrrigationStock(s,v.irrigationStock);
+ if(v.irrigation!==undefined)s.irrigation=validateIrrigation(s,v.irrigation);
+ if(v.irrigationInventoryRevision===undefined&&(v.irrigationStock!==undefined||v.irrigation!==undefined)){Object.assign(s.inventory,validateIrrigationStock(s,v.irrigationStock));syncSlots(s);}
  if(v.homeRevision!==undefined&&![1,2,3,4,5,6].includes(v.homeRevision))throw Error('Неизвестная версия дома');
  if(v.activeLocation!==undefined&&!['farm','home','barn','cellar','forest_01'].includes(v.activeLocation))throw Error('Неизвестная локация');
  if([2,3].includes(v.forestRevision)){
@@ -174,6 +177,7 @@ export function saveLocal(storage,state){try{
  // Keep the exact original stable save before the first map migration or replacement.
  // If a backup cannot be stored, do not overwrite the old save.
  const raw=storage.getItem(SAVE_KEY);
+ if(raw&&!storage.getItem(SAVE_KEY+':before-irrigation-inventory')){let previous=false;try{previous=JSON.parse(raw)?.irrigationInventoryRevision===undefined;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-irrigation-inventory',raw);}
  if(raw&&!storage.getItem(SAVE_KEY+':before-forest-planting')){let previous=true;try{previous=JSON.parse(raw)?.forestRevision!==3;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-forest-planting',raw);}
  if(raw&&!storage.getItem(SAVE_KEY+':before-forest-trees')){let previous=true;try{previous=![2,3].includes(JSON.parse(raw)?.forestRevision);}catch{}if(previous)storage.setItem(SAVE_KEY+':before-forest-trees',raw);}
  if(raw&&!storage.getItem(SAVE_KEY+':before-forest')){let previous=true;try{previous=JSON.parse(raw)?.forestRevision!==1;}catch{}if(previous)storage.setItem(SAVE_KEY+':before-forest',raw);}

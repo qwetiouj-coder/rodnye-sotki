@@ -1094,6 +1094,46 @@
         128
       ],
       "note": "Irrigation candidate; technical normalization, owner review pending"
+    },
+    "public/assets/icons/icon_irrigation_hose.png": {
+      "gitBlob": "d6253d13948da5d2d66f65866c04a51fe8303505",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report",
+      "dimensions": [
+        32,
+        32
+      ],
+      "note": "Exact 32x32 crop of irrigation_atlas; pending visual acceptance"
+    },
+    "public/assets/icons/icon_irrigation_splitter.png": {
+      "gitBlob": "7f1ba9eba6715b42f197853d236b2add758534ec",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report",
+      "dimensions": [
+        32,
+        32
+      ],
+      "note": "Exact 32x32 crop of irrigation_atlas; pending visual acceptance"
+    },
+    "public/assets/icons/icon_irrigation_pump.png": {
+      "gitBlob": "d7535df1c2fb5d44d7a340e1a4167333cadcc844",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report",
+      "dimensions": [
+        32,
+        32
+      ],
+      "note": "Exact 32x32 crop of irrigation_atlas; pending visual acceptance"
+    },
+    "public/assets/icons/icon_irrigation_sprinkler.png": {
+      "gitBlob": "f094d082c5fcc407bb63543b9d753094db1c166a",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report",
+      "dimensions": [
+        32,
+        32
+      ],
+      "note": "Exact 32x32 crop of irrigation_atlas; pending visual acceptance"
     }
   }
 }
