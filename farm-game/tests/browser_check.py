@@ -1030,7 +1030,22 @@ with sync_playwright() as p:
         assert dev.locator('#devBadge').count()==0 and dev.locator('#coins').inner_text()=='777'
         assert dev.evaluate("localStorage.getItem('farm-game-f0-v04')==='stable-sentinel' && localStorage.getItem('dev:farm-game-f0-v04')==='stable-dev-sentinel' && localStorage.getItem('farm-game-v03')==='legacy-sentinel'")
         assert not errors,errors
-        print('DEV: touch toolbox, gallery, JSON export, reset and real localStorage isolation passed')
+        # Dedicated DEV path uses the same isolated save as the legacy query URL.
+        dev.goto('https://farm.test/dev/')
+        dev.wait_for_function('assets.images.size === Object.keys(ART_DATA).length')
+        assert dev.locator('#devBadge').count()==1
+        assert dev.locator('#coins').inner_text()=='100'
+        dev.locator('#devBadge').tap()
+        dev.locator('#devTab_resources').tap()
+        dev.locator('#devCoins').tap()
+        assert dev.locator('#coins').inner_text()=='1100'
+        dev.locator('#devExit').tap()
+        dev.wait_for_url('https://farm.test/preview/')
+        assert dev.locator('#devBadge').count()==0 and dev.locator('#coins').inner_text()=='777'
+        dev.goto('https://farm.test/?dev=1')
+        assert dev.locator('#coins').inner_text()=='1100'
+        assert not errors,errors
+        print('DEV: touch toolbox, gallery, JSON export, reset, dedicated path and real localStorage isolation passed')
         mobile.close()
     if '<meta name="farm-dev-enabled" content="false">' in html:
         stable=browser.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,device_scale_factor=1)

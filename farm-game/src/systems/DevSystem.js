@@ -11,6 +11,7 @@ import {finishDay,clockLabel} from '../systems/DaySystem.js';
 import {createState} from '../core/GameState.js';
 import {ART_DATA} from '../config/art-data.js';
 import {IRRIGATION_STOCK_LIMIT} from './IrrigationSystem.js';
+export function isDedicatedDevPath(pathname){return typeof pathname==='string'&&/\/dev(?:\/index\.html|\/)?$/.test(pathname);}
 export function devStorage(storage,enabled){if(!enabled||!storage)return storage;return {getItem:key=>storage.getItem('dev:'+key),setItem:(key,value)=>storage.setItem('dev:'+key,value)};}
 export function devGrant(s,item,n){if(!Number.isSafeInteger(n)||n<0)throw Error('Invalid quantity');if(item==='coins')s.coins=Math.min(Number.MAX_SAFE_INTEGER,s.coins+n);else if(Object.hasOwn(s.inventory,item))s.inventory[item]=Math.min(100000000,s.inventory[item]+n);else throw Error('Invalid item');}
 export function devGrantIrrigation(s,kind,n){if(!['hose','splitter','pump','sprinkler'].includes(kind)||!Number.isSafeInteger(n)||n<1||n>1000)throw Error('Количество от 1 до 1000');const used=Object.values(s.irrigation||{}).filter(p=>p.kind===kind).length,current=s.irrigationStock[kind];if(current+n+used>IRRIGATION_STOCK_LIMIT)throw Error('Запас слишком большой');s.irrigationStock[kind]=current+n;return s.irrigationStock[kind];}
@@ -65,6 +66,6 @@ export function installDevPanel(api){
  function reportText(){const s=api.state(),d=api.diagnostics();return JSON.stringify({version:document.title,mode:'DEV',time:new Date().toISOString(),day:s.day,clock:clockLabel(s),awakeMs:s.awakeMs,fatigued:isFatigued(s),wateringWater:s.wateringWater,player:s.player,energy:s.energy,coins:s.coins,inventory:s.inventory,irrigationStock:s.irrigationStock,diagnostics:d,errors:[...errors],viewport:{w:innerWidth,h:innerHeight,dpr:devicePixelRatio}},null,2);}
  button(d,'devExport','Показать отчёт',()=>{report.value=reportText();report.focus();report.select();return 'Отчёт готов — можно скопировать';});
  button(d,'devDownload','Скачать JSON',()=>{report.value=reportText();const url=URL.createObjectURL(new Blob([report.value],{type:'application/json'}));const a=make('a','',dialog);a.href=url;a.download='rodnye-sotki-dev-report.json';a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);return 'Отчёт подготовлен';});
- const exit=make('button','Выйти в обычную игру',dialog);exit.id='devExit';exit.className='wide';exit.onclick=()=>{api.commit();const url=new URL(location.href);url.searchParams.delete('dev');location.assign(url.href);};
+ const exit=make('button','Выйти в обычную игру',dialog);exit.id='devExit';exit.className='wide';exit.onclick=()=>{api.commit();const url=new URL(location.href);url.searchParams.delete('dev');if(isDedicatedDevPath(url.pathname))url.pathname=url.pathname.replace(/\/dev(?:\/index\.html|\/)?$/,'/preview/');location.assign(url.href);};
  const open=()=>{api.cancel();if(inv.open)inv.close();refresh();dialog.showModal();};marker.onclick=open;entry.onclick=open;
 }

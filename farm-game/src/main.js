@@ -36,8 +36,8 @@ import {calendarAt} from './systems/CalendarSystem.js';
 import {CameraSystem} from './systems/CameraSystem.js';
 import {AssetManager} from './rendering/AssetManager.js';
 import {render} from './rendering/TileRenderer.js';
-import {devStorage,installDevPanel} from './systems/DevSystem.js';
-const devEnabled=document.querySelector('meta[name="farm-dev-enabled"]')?.content==='true'&&new URLSearchParams(location.search).get('dev')==='1';
+import {devStorage,installDevPanel,isDedicatedDevPath} from './systems/DevSystem.js';
+const devEnabled=document.querySelector('meta[name="farm-dev-enabled"]')?.content==='true'&&(isDedicatedDevPath(location.pathname)||new URLSearchParams(location.search).get('dev')==='1');
 let devClockSpeed=1,sleepAnimation=null;
 let storage;try{storage=devStorage(window.localStorage,devEnabled);}catch{}
 const loaded=loadLocal(storage);let state=loaded.state,saveOK=loaded.ok;
