@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createState} from '../src/core/GameState.js';
+import {createState} from './estate-fixture.js';
 import {applyTool} from '../src/systems/ToolSystem.js';
 import {collectDrops,dropResource,dropPose,DROP_FLIGHT_MS} from '../src/systems/DropSystem.js';
 import {serializeState,deserializeState} from '../src/systems/SaveSystem.js';
@@ -16,7 +16,7 @@ test('harvested potato can be replanted from the exact selected stack; yield bou
  const oldRandom=Math.random;try{for(const r of [0,.5,.999]){Math.random=()=>r;const s=createState();s.inventory.potato=1;s.inventory.potatoSeed=2;assert.ok(applyTool(s,'hoe',x,y).ok);assert.ok(applyTool(s,'seed:potatoProduce',x,y,true).ok);assert.equal(s.inventory.potato,1);assert.ok(applyTool(s,'seed:potatoProduce',x,y).ok);assert.equal(s.inventory.potato,0);assert.equal(s.inventory.potatoSeed,2);for(let i=0;i<4;i++){assert.ok(applyTool(s,'wateringCan',x,y).ok);finishDay(s);}assert.ok(applyTool(s,'harvest',x,y).ok);assert.equal(s.inventory.potato,0);assert.equal(s.drops[0].count,1+Math.floor(r*3));s.player={x,y};collectDrops(s);assert.equal(s.inventory.potato,1+Math.floor(r*3));assert.ok(applyTool(s,'seed:potatoProduce',x,y).ok);}}finally{Math.random=oldRandom;}
 });
 test('legacy harvest pseudo-item removed, potato stack can be assigned to empty active slot',()=>{const s=createState();s.inventorySlots=['axe','pickaxe','hoe','wateringCan','wheatSeed','harvest'];s.inventory.potato=3;assert.equal(syncSlots(s)[5],null);assert.equal(syncSlots(s).includes('harvest'),false);assert.ok(moveSlot(s,6,5));assert.ok(activeToolAvailable(s,'seed:potatoProduce'));assert.equal(activeToolAvailable(s,'harvest'),false);});
-test('drop validation rejects duplicate, out-of-bounds, blocked and invalid counts; legacy saves load empty',()=>{const s=createState(),v=JSON.parse(serializeState(s));delete v.drops;assert.deepEqual(deserializeState(JSON.stringify(v)).drops,[]);const d={id:'wood',count:3,x,y};for(const drops of [[d,d],[{...d,x:-1}],[{...d,count:-1}],[{...d,id:'axe'}],[{...d,x:11,y:10}]])assert.throws(()=>deserializeState(JSON.stringify({...v,drops})));});
+test('drop validation rejects duplicate, out-of-bounds, blocked and invalid counts; legacy saves load empty',()=>{const s=createState(),v=JSON.parse(serializeState(s));delete v.drops;assert.deepEqual(deserializeState(JSON.stringify(v)).drops,[]);const d={id:'wood',count:3,x,y};for(const drops of [[d,d],[{...d,x:-1}],[{...d,count:-1}],[{...d,id:'axe'}],[{...d,x:22,y:13}]])assert.throws(()=>deserializeState(JSON.stringify({...v,drops})));});
 
 test('loot visually scatters and lands without changing saved coordinates or pickup',()=>{
  const s=createState();dropResource(s,'wood',3,x,y);const d=s.drops[0],now=performance.now(),saved=serializeState(s);
