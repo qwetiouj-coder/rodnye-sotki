@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createState} from './estate-fixture.js';
-import {devStorage,devGrant,devSeason,devClear,devRipen,devSample} from '../src/systems/DevSystem.js';
+import {devStorage,devGrant,devGrantIrrigation,devSeason,devClear,devRipen,devSample} from '../src/systems/DevSystem.js';
 import {SAVE_KEY,saveLocal,loadLocal,serializeState,deserializeState} from '../src/systems/SaveSystem.js';
 import {tileAt} from '../src/systems/WorldSystem.js';
 import {freeTreeTile,plantTree,advanceTrees} from '../src/systems/TreeSystem.js';
@@ -12,3 +12,5 @@ test('DEV sample crops cover all stages without overwriting crops',()=>{const s=
 test('DEV clearing removes only trees and rocks and keeps landmarks and crops',()=>{const s=createState();devSample(s);const removed=devClear(s);assert.ok(removed>0);assert.equal(devClear(s),0);assert.ok(tileAt(s,13,11).landmark);assert.ok(tileAt(s,22,13).landmark);assert.ok(tileAt(s,24,18).crop);assert.doesNotThrow(()=>deserializeState(serializeState(s)));});
 
 test('DEV clearing planted and self-seeded trees leaves a valid save and preserves progress',()=>{const s=createState();s.coins=1100;s.inventory.birch_catkin=2;let p;for(let y=0;y<28&&!p;y++)for(let x=0;x<28;x++)if(freeTreeTile(s,x,y)){p=[x,y];break;}assert.ok(p);assert.ok(plantTree(s,'birch_catkin',...p).ok);assert.equal(advanceTrees(s,2,()=>0).treesSpawned,2);devSample(s);assert.ok(devClear(s)>0);assert.equal(devClear(s),0);assert.equal(tileAt(s,...p).object,null);assert.equal(Object.hasOwn(s.tileOverrides,p.join(',')),false);const loaded=deserializeState(serializeState(s));assert.equal(loaded.coins,1100);assert.equal(loaded.inventory.birch_catkin,1);assert.equal(tileAt(loaded,...p).object,null);assert.ok(tileAt(loaded,24,18).crop);});
+
+test('DEV grants irrigation items independently, validates bounds and keeps extra stock through save',()=>{const s=createState();const start={...s.irrigationStock};for(const [kind,n] of [['hose',20],['pump',2],['splitter',7],['sprinkler',5]]){const before={...s.irrigationStock};devGrantIrrigation(s,kind,n);assert.deepEqual(s.irrigationStock,{...before,[kind]:before[kind]+n});}const next=deserializeState(serializeState(s));assert.deepEqual(next.irrigationStock,{hose:start.hose+20,pump:start.pump+2,splitter:start.splitter+7,sprinkler:start.sprinkler+5});for(const [k,n] of [['bad',1],['hose',0],['hose',-1],['hose',1.5],['hose',1001]])assert.throws(()=>devGrantIrrigation(s,k,n));const bad=JSON.parse(serializeState(s));bad.irrigationStock.hose=1000001;assert.throws(()=>deserializeState(JSON.stringify(bad)));});
