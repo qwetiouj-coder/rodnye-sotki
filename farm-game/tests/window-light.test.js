@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createState} from '../src/core/GameState.js';
+import {createState} from './estate-fixture.js';
 import {HOME_STOVE,HOME_WINDOW,HOME_BED,CELLAR_LANDING} from '../src/config/locations.js';
 import {DAY_MS} from '../src/config/time-water.js';
 import {forceWeather} from '../src/systems/WeatherSystem.js';

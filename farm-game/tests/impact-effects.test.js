@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ImpactEffects} from '../src/systems/ImpactEffects.js';
 import {PlayerSystem} from '../src/systems/PlayerSystem.js';
-import {createState} from '../src/core/GameState.js';
+import {createState} from './estate-fixture.js';
 import {applyTool} from '../src/systems/ToolSystem.js';
 import {deserializeState,serializeState} from '../src/systems/SaveSystem.js';
 test('three impact particle materials, bounded lifetime and cap',()=>{const f=new ImpactEffects(()=>.5);for(const [tool,count] of [['axe',12],['pickaxe',11],['hoe',10]]){f.hit(tool,9,12,10,12);assert.equal(f.particles.filter(p=>p.tool===tool).length,count);}assert.equal(f.shakeAngle(9,12),0);f.update(.025);assert.notEqual(f.shakeAngle(9,12),0);assert.equal(f.shakeAngle(8,12),0);f.update(.32);assert.equal(f.shakeAngle(9,12),0);f.update(1);assert.equal(f.particles.length,0);for(let i=0;i<20;i++)f.hit('axe',9,12,10,12);assert.equal(f.particles.length,96);f.hit('axe',9,12,10,12,false);assert.equal(f.shakeAngle(9,12),0);});

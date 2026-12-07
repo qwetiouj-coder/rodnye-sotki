@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createState} from '../src/core/GameState.js';
+import {createState} from './estate-fixture.js';
 import {weatherAt,forceWeather,weatherCloud,WEATHER_TYPES} from '../src/systems/WeatherSystem.js';
 import {rainSplashFrame,rainSplashAllowed,drawRainAir,drawRainSplashes} from '../src/rendering/RainRenderer.js';
 import {drawSnowAir} from '../src/rendering/SnowRenderer.js';
