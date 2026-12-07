@@ -133,7 +133,7 @@ function selectActiveSlot(i){
 const inventoryUI=new InventoryUI({state:()=>state,select:selectActiveSlot,move:(from,to,amount=null)=>{if(inventoryUI.rackId?moveStorageSlot(state,inventoryUI.rackId,from,to,amount):moveSlot(state,from,to)){if(state.selectedTool&&!activeToolAvailable(state,state.selectedTool))selectTool(null);commit();}},dialog:$('inventoryDialog'),hotbar:$('hotbar'),active:$('activeSlots'),bag:$('inventoryList'),hint:$('slotHint'),capacity:$('capacity'),rack:$('rackSlots'),rackCapacity:$('rackCapacity')});
 const cratePopup=new CratePopup($('viewport'),(id,i)=>{if(!modalOpen()&&takeCrateItem(state,id,i)){commit();showItemName('Стопка получена');}});
 installStaticIcons();
-$('irrigationToggle').onclick=()=>{closeInventory();$('irrigationDialog').showModal();};
+$('irrigationToggle').onclick=()=>{closeInventory();$('irrigationStock').textContent=`Шланги: ${state.irrigationStock.hose} · Разветвители: ${state.irrigationStock.splitter} · Насосы: ${state.irrigationStock.pump} · Дождеватели: ${state.irrigationStock.sprinkler}`;$('irrigationDialog').showModal();};
 $('closeIrrigation').onclick=()=>$('irrigationDialog').close();
 for(const b of $('irrigationDialog').querySelectorAll('[data-irrigation]'))b.onclick=()=>{selectTool(null);irrigationMode={kind:b.dataset.irrigation,dir:Number(b.dataset.dir||0)};$('irrigationDialog').close();updateActionButton();showItemName('Выбери клетку перед фермером');};
 $('cancelBuild').onclick=()=>{selectTool(null);showItemName('Строительство отменено');};
