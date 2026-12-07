@@ -19,7 +19,8 @@ import {tileAt,hash} from './WorldSystem.js';
 import {skillThreshold} from './SkillSystem.js';
 import {canOccupy,PLAYER_RADIUS} from './PlayerSystem.js';
 import {TOOL_RULES,MAX_SKILL_LEVEL} from '../config/tools.js';
-export const SAVE_KEY='farm-game-art02-preview-estate-v1';
+// Keep the verified PREVIEW namespace, but isolate incompatible estate geometry.
+export const SAVE_KEY='farm-game-art02-preview-v053'+':estate-v1';
 export const GROUND_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-path-soil-rules';
 export const STABLE_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-map-revision-4';
 export const MOVEMENT_MIGRATION_BACKUP_KEY=SAVE_KEY+':before-free-movement';

@@ -1,4 +1,4 @@
-import {ESTATE_SPAWN} from '../config/estate.js';
+import {ESTATE_SPAWN,ESTATE_EXITS} from '../config/estate.js';
 import {forestTileAt} from './ForestSystem.js';
 import {CONFIG} from '../config/game.js';
 import {farmPathAt} from '../config/paths.js';
@@ -23,7 +23,7 @@ export function treeSpecies(o){return o.variant===4?'pine':o.variant===2?'spruce
 export function seedFor(o){return o.variant===4?'pine_cone':o.variant===2?'spruce_cone':'birch_catkin';}
 export function treeArt(o,season){const stage=treeStage(o);return stage===0?{id:'tree_seed_planting'}:stage===5?{id:'tree_'+season+'_0'+o.variant}:{id:'tree_growth_'+treeSpecies(o)+'_'+season,frame:stage-1};}
 export function treeLoot(o,roll){return {wood:TREE_WOOD[treeStage(o)],seed:treeStage(o)===5&&roll<TREE_SEED_CHANCE?seedFor(o):null,xp:TREE_XP[treeStage(o)]};}
-const reserved=[HOME_DOOR,HOME_ENTRANCE,WELL_ACCESS,BARN_ENTRANCE,ESTATE_SPAWN];
+const reserved=[HOME_DOOR,HOME_ENTRANCE,WELL_ACCESS,BARN_ENTRANCE,ESTATE_SPAWN,...ESTATE_EXITS];
 export function freeTreeTile(s,x,y){
  const q=tileAt(s,x,y);
  return !!q?.open&&q.location==='farm'&&q.terrain==='grass'&&!q.object&&!q.crop&&q.soil==='none'&&!q.landmark&&!q.pond&&!farmPathAt(x,y)&&!reserved.some(p=>p.x===x&&p.y===y)&&!(s.drops||[]).some(d=>d.x===x&&d.y===y)&&!(s.activeLocation==='farm'&&Math.abs(s.player.x-x)<.68&&Math.abs(s.player.y-y)<.68);
