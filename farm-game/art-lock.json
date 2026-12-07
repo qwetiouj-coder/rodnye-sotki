@@ -1044,6 +1044,46 @@
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
       "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+    },
+    "public/assets/tiles/estate_hill_spring.png": {
+      "gitBlob": "7f543289bcaee60211995ec938b1ba688d17c811",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report",
+      "dimensions": [
+        256,
+        192
+      ],
+      "note": "Exact dev.95 candidate, pending owner acceptance"
+    },
+    "public/assets/tiles/estate_hill_summer.png": {
+      "gitBlob": "350fb7e1e3002770cfcb6703c7f8780375db25b7",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report",
+      "dimensions": [
+        256,
+        192
+      ],
+      "note": "Exact dev.95 candidate, pending owner acceptance"
+    },
+    "public/assets/tiles/estate_hill_autumn.png": {
+      "gitBlob": "3671a69a3e589b5b4ac9380e6e3b600457b5d0bc",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report",
+      "dimensions": [
+        256,
+        192
+      ],
+      "note": "Exact dev.95 candidate, pending owner acceptance"
+    },
+    "public/assets/tiles/estate_hill_winter.png": {
+      "gitBlob": "2c2f4af57070ed93bbf440dfcf7d022efd7b2c1e",
+      "status": "BASELINE_NOT_REVIEWED",
+      "alphaPolicy": "legacy-report",
+      "dimensions": [
+        256,
+        192
+      ],
+      "note": "Exact dev.95 candidate, pending owner acceptance"
     }
   }
 }
