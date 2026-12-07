@@ -1,3 +1,4 @@
+import {drawEstateHill} from '../config/estate.js';
 import {FOREST_AREA} from '../config/locations.js';
 import {forestTileAt} from '../systems/ForestSystem.js';
 import {checkFencePlacement} from '../systems/BuildSystem.js';
@@ -34,6 +35,7 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
  for(let y=Math.max(0,y0-1);y<Math.min(mapHeight,y1+(forest?8:5));y++)for(let x=Math.max(0,x0-2);x<Math.min(mapWidth,x1+4);x++){
   const q=forest?forestTileAt(x,y,state):tileAt(state,x,y);if(!q)continue;tiles.push(q);const px=x*t,py=y*t;rect(ctx,px,py,t+.5,t+.5,palettes[season]);
   sprite(ctx,assets,q.terrain==='dirt'?`dirt_0${q.variant%2+1}`:`grass_${season}_0${(season==='winter'?winterGroundVariant(x,y):q.variant)+1}`,px,py,t+.8,t+.8);
+  if(!forest&&q.terrain==='hill')drawEstateHill(ctx,assets,season,x,y,px,py,t);
   if(q.pond){const img=assets.images?.get(season==='summer'?'pond_atlas_01':'pond_'+season+'_atlas')||assets.images?.get('pond_atlas_01');if(img)ctx.drawImage(img,q.pond.col*32,q.pond.row*32,32,32,px,py,t,t);}
   const pathDrawn=drawFarmPath(ctx,assets,season,q,px,py,t);
   if(q.soil==='tilled')drawSoilTile(ctx,assets,state,q,px,py,t);

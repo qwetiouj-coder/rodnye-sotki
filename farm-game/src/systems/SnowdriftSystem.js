@@ -1,3 +1,4 @@
+import {ESTATE_SPAWN,ESTATE_EXITS} from '../config/estate.js';
 import {CONFIG} from '../config/game.js';
 import {HOME_DOOR,HOME_ENTRANCE,BARN_ENTRANCE,WELL_ACCESS} from '../config/locations.js';
 import {farmPathAt} from '../config/paths.js';
@@ -12,7 +13,7 @@ export const MAX_SNOWDRIFTS=8;
 export function snowdriftHits(d){return d.stage;}
 export function snowdriftAt(s,x,y){return (s.snowdrifts||[]).find(d=>{const [w,h]=SNOWDRIFT_SIZES[d.stage-1];return x>=d.x&&x<d.x+w&&y>=d.y&&y<d.y+h;})||null;}
 export function snowdriftFits(s,d,others=s.snowdrifts||[],player=s.activeLocation==='farm'?s.player:null){
- const [w,h]=SNOWDRIFT_SIZES[d.stage-1],protectedSpots=[HOME_DOOR,HOME_ENTRANCE,BARN_ENTRANCE,WELL_ACCESS];
+ const [w,h]=SNOWDRIFT_SIZES[d.stage-1],protectedSpots=[HOME_DOOR,HOME_ENTRANCE,BARN_ENTRANCE,WELL_ACCESS,ESTATE_SPAWN,...ESTATE_EXITS];
  for(let y=d.y;y<d.y+h;y++)for(let x=d.x;x<d.x+w;x++){
   const q=tileAt(s,x,y,true,true,true,false);
   if(!q?.open||q.terrain!=='grass'||q.object||q.landmark||q.pond||q.crop||q.soil==='tilled'||farmPathAt(x,y)||protectedSpots.some(p=>Math.max(Math.abs(x-p.x),Math.abs(y-p.y))<=1)||s.drops?.some(p=>p.x===x&&p.y===y))return false;
