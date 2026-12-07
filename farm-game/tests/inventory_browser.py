@@ -66,7 +66,7 @@ with sync_playwright() as p:
   touch_drag(slot(0).bounding_box(),slot(6).bounding_box());assert slot(6).get_attribute('data-item')=='axe';assert slot(0).get_attribute('data-item')==''
   # Swap two occupied cells using click/tap fallback.
   slot(1).tap();slot(6).tap();assert slot(1).get_attribute('data-item')=='axe';assert slot(6).get_attribute('data-item')=='pickaxe'
-  page.locator('#closeInventory').tap();assert page.locator('#hotbar [data-slot="1"]').get_attribute('data-item')=='axe'
+  page.locator('#closeInventory').tap();assert not page.locator('#inventoryDialog').is_visible(),(w,h,'close must not reopen inventory via compatibility click');assert page.locator('#hotbar [data-slot="1"]').get_attribute('data-item')=='axe'
   page.locator('#hotbar [data-slot="1"]').tap();assert page.evaluate('state.selectedTool')=='axe';assert page.locator('#actionIcon img').count()==1
   page.locator('#inventoryToggle').tap();touch_drag(slot(1).bounding_box(),slot(7).bounding_box());assert page.evaluate('state.selectedTool') is None
   page.locator('#closeInventory').tap();raw=page.evaluate('localStorage.getItem(SAVE_KEY)');page.close();page=ctx.new_page();page.on('pageerror',lambda e: errors.append(str(e)));load(page,raw);page.wait_for_function('assets.images.size===Object.keys(ART_DATA).length');assert page.evaluate('state.inventorySlots[7]')=='axe';assert page.evaluate('state.inventory.wheatSeed')==10
