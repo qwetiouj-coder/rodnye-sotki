@@ -2,6 +2,9 @@ name: ART-02 isolated preview
 on:
   push:
     branches: [art-02-preview-v053-dev1, art-06a-pond-dev24, art-06a-pond-relocate-dev25, art-04a-izba-v2-dev26, art-07a-fence-dev27, farm-28x28-dev28, landscape-controls-dev29, release-v053, fixed-camera-planting-v054, free-movement-durability-v055, home-interior-v056, art-08-interior-dev38, tree-growth-dev75, estate-layout-dev100, irrigation-dev101]
+  pull_request:
+    branches: [art-02-preview-v053-dev1]
+    types: [opened, synchronize, reopened, ready_for_review]
 permissions:
   contents: read
 jobs:
