@@ -1,3 +1,4 @@
+import {shopAction,transitionShop} from './systems/ShopSystem.js';
 import {villageTransition} from './systems/VillageSystem.js';
 import {placeIrrigation,removeIrrigation,toggleIrrigationPump,waterIrrigation} from './systems/IrrigationSystem.js';
 import {transitionForest} from './systems/ForestSystem.js';
@@ -68,10 +69,10 @@ function commit(){waterIrrigation(state);saveOK=saveLocal(storage,state);updateH
 const actionLabels={buildFence:'Поставить',buildFenceSection:'Поставить',axe:'Рубить',pickaxe:'Добыть',hoe:'Вспахать',wateringCan:'Полить',harvest:'Собрать','seed:wheat':'Посадить','seed:potato':'Посадить','seed:potatoProduce':'Посадить','seed:birch_catkin':'Посадить','seed:spruce_cone':'Посадить','seed:pine_cone':'Посадить'};
 let lastActionKey=null;
 function updateActionButton(){
- const tool=state.selectedTool,action=cellarAction(state,player.aim||player.direction)||barnAction(state,player.aim||player.direction)||homeAction(state,player.aim||player.direction),inside=!['farm','forest_01','village_01'].includes(state.activeLocation);
+ const tool=state.selectedTool,action=shopAction(state,player.aim||player.direction)||cellarAction(state,player.aim||player.direction)||barnAction(state,player.aim||player.direction)||homeAction(state,player.aim||player.direction),inside=!['farm','forest_01','village_01'].includes(state.activeLocation);
  const irrigationBuilding=state.activeLocation==='farm'&&!!tool?.startsWith('irrigation:'),rotating=irrigationBuilding&&['irrigation:pump','irrigation:sprinkler'].includes(tool);
  $('rotateIrrigation').hidden=!rotating;if(rotating){$('rotateIrrigation').textContent='Порт '+irrigationArrows[irrigationDir];$('rotateIrrigation').setAttribute('aria-label','Повернуть порт '+irrigationArrows[irrigationDir]);}
- const building=irrigationBuilding||['buildFence','buildFenceSection'].includes(tool)&&state.activeLocation==='farm';const special=building?null:canRefillWater(state,player.aim||player.direction)?['💧','Набрать']: (action==='enter'||action==='enterBarn')?['↗','Войти']:(action==='exit'||action==='exitBarn')?['↙','Выйти']:action==='enterCellar'?['↓','Спуститься']:action==='exitCellar'?['↑','Подняться']:inside&&nearestCrate(state)&&heldCrateItem(state)?['↓','Положить']:action==='sleep'?['☾','Спать']:action==='openRack'?['▤','Открыть']:action==='stoveOpen'?['▤','Открыть']:action==='stoveClose'?['▣','Закрыть']:action==='stoveFuel'?['♨','Подложить дрова']:inside?['✦','Действие']:null;
+ const building=irrigationBuilding||['buildFence','buildFenceSection'].includes(tool)&&state.activeLocation==='farm';const special=building?null:canRefillWater(state,player.aim||player.direction)?['💧','Набрать']: (action==='enter'||action==='enterBarn'||action==='enterShop')?['↗','Войти']:(action==='exit'||action==='exitBarn'||action==='exitShop')?['↙','Выйти']:action==='talkZina'?['✦','Поговорить']:action==='enterCellar'?['↓','Спуститься']:action==='exitCellar'?['↑','Подняться']:inside&&nearestCrate(state)&&heldCrateItem(state)?['↓','Положить']:action==='sleep'?['☾','Спать']:action==='openRack'?['▤','Открыть']:action==='stoveOpen'?['▤','Открыть']:action==='stoveClose'?['▣','Закрыть']:action==='stoveFuel'?['♨','Подложить дрова']:inside?['✦','Действие']:null;
  $('cancelBuild').hidden=!building;const q=facingTile(state,player.aim||player.direction),equipment=state.activeLocation==='farm'&&q?state.irrigation?.[q.x+','+q.y]:null;
  const label=(irrigationBuilding?'Установить':equipment&&tool==='axe'?'Убрать':equipment?.kind==='pump'&&!tool?'Насос':null)||special?.[1]||(tool==='axe'&&q?.object?.type==='builtFence'?'Разобрать':actionLabels[tool])||(!tool&&q?.crop?'Собрать':'Действие'),id=irrigationBuilding||!special?Object.keys(SLOT_ITEMS).find(k=>SLOT_ITEMS[k][2]===tool):null,key=label+'|'+id;
  if(key!==lastActionKey){lastActionKey=key;if(id)renderItemIcon($('actionIcon'),id);else $('actionIcon').textContent=special?.[0]||'✦';$('actionLabel').textContent=label;$('actionButton').setAttribute('aria-label',label);}
@@ -88,7 +89,10 @@ const modalOpen=()=>!!document.querySelector('dialog[open]');
 function queueAction(){if(!modalOpen()&&!document.hidden&&player.actionTime<=0)actionQueued=true;}
 function performAction(){
  if(player.actionTime>0||modalOpen())return;
- if(state.activeLocation==='village_01'){showItemName('Деревня — пока только прогулка');return;}
+ const shop=shopAction(state,player.aim||player.direction);
+ if(shop==='enterShop'||shop==='exitShop'){if(transitionShop(state,player.aim||player.direction)){controls.clear();player.reset(state);player.direction=shop==='enterShop'?'up':'down';selectTool(null);centerPlayer();commit();showItemName(shop==='enterShop'?'Продукты':'Деревушка');}return;}
+ if(state.activeLocation==='shop_interior'){if(shop==='talkZina')showItemName('Зина: Здравствуй!');else status();return;}
+ if(state.activeLocation==='village_01'){status();return;}
  const direction=player.aim||player.direction,home=homeAction(state,direction),barn=barnAction(state,direction);
  if(state.activeLocation==='farm'&&state.selectedTool?.startsWith('irrigation:')){const q=facingTile(state,direction);if(!q)return;const r=placeIrrigation(state,state.selectedTool.slice(11),q.x,q.y,irrigationDir);if(r.ok)commit();showItemName(r.message);return;}
  if(state.activeLocation==='farm'&&state.selectedTool==='axe'){const q=facingTile(state,direction);if(q&&state.irrigation?.[q.x+','+q.y]){const r=removeIrrigation(state,q.x,q.y);if(r.ok)commit();showItemName(r.message);updateActionButton();return;}}

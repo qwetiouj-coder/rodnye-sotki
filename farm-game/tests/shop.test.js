@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createState} from '../src/core/GameState.js';
+import {SHOP_LAYOUT,SHOP_ZINA,SHOP_OUTSIDE,shopTileAt} from '../src/config/shop.js';
+import {shopAction,transitionShop} from '../src/systems/ShopSystem.js';
+import {canOccupy,findPath} from '../src/systems/PlayerSystem.js';
+import {villageTileAt,VILLAGE_LAYOUT} from '../src/config/village.js';
+import {serializeState,deserializeState} from '../src/systems/SaveSystem.js';
+test('shop exact layout, expanded exterior and collision',()=>{assert.equal(SHOP_LAYOUT.objects.length,13);assert.equal(SHOP_LAYOUT.wallHeightTiles,2);assert.equal(VILLAGE_LAYOUT.objects.find(o=>o.id==='shop').w,5);assert.ok(villageTileAt(18,12).object);assert.equal(villageTileAt(16,14).object,null);assert.equal(shopTileAt(10,-1),null);assert.equal(shopTileAt(2,1).object.type,'shopkeeper');assert.equal(shopTileAt(1,2).object.id,'checkout');});
+test('shop entrance, accessible counter, greeting and save round trip',()=>{const s=createState();s.activeLocation='village_01';s.player={...SHOP_OUTSIDE};assert.equal(transitionShop(s,'down'),false);assert.equal(transitionShop(s,'up'),true);assert.equal(s.activeLocation,'shop_interior');assert.ok(canOccupy(s,5,5));assert.ok(findPath(s,s.player,{x:2,y:3}));assert.equal(canOccupy(s,SHOP_ZINA.x,SHOP_ZINA.y),false);s.player={x:2,y:3};assert.equal(shopAction(s,'up'),'talkZina');const copy=deserializeState(serializeState(s));assert.deepEqual(copy.player,s.player);assert.equal(copy.activeLocation,'shop_interior');copy.player={x:6,y:5};assert.equal(transitionShop(copy,'down'),true);assert.deepEqual(copy.player,SHOP_OUTSIDE);assert.equal(copy.activeLocation,'village_01');});
+test('old village save in new shop column moves to entrance',()=>{const s=createState();s.activeLocation='village_01';s.player={x:18,y:12};const copy=deserializeState(serializeState(s));assert.deepEqual(copy.player,SHOP_OUTSIDE);});

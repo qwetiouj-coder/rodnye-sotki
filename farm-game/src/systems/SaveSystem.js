@@ -105,7 +105,7 @@ export function deserializeState(raw){
  if(v.irrigation!==undefined)s.irrigation=validateIrrigation(s,v.irrigation);
  if(v.irrigationInventoryRevision===undefined&&(v.irrigationStock!==undefined||v.irrigation!==undefined)){Object.assign(s.inventory,validateIrrigationStock(s,v.irrigationStock));syncSlots(s);}
  if(v.homeRevision!==undefined&&![1,2,3,4,5,6].includes(v.homeRevision))throw Error('Неизвестная версия дома');
- if(v.activeLocation!==undefined&&!['farm','home','barn','cellar','forest_01','village_01'].includes(v.activeLocation))throw Error('Неизвестная локация');
+ if(v.activeLocation!==undefined&&!['farm','home','barn','cellar','forest_01','village_01','shop_interior'].includes(v.activeLocation))throw Error('Неизвестная локация');
  if([2,3].includes(v.forestRevision)){
   if(!v.forestChanges||typeof v.forestChanges!=='object'||Array.isArray(v.forestChanges)||Object.keys(v.forestChanges).length>24||!Array.isArray(v.forestDrops)||v.forestDrops.length>(v.forestRevision===2?48:4480))throw Error('Неверное состояние леса');
   for(const [k,h] of Object.entries(v.forestChanges)){const [x,y]=k.split(',').map(Number);if(k!==x+','+y||forestTileAt(x,y)?.object?.type!=='tree'||!(h===null||integer(h,1,7)))throw Error('Неверное дерево леса');s.forestChanges[k]=h;}
@@ -115,10 +115,19 @@ export function deserializeState(raw){
   }
   const seen=new Set();for(const d of v.forestDrops){const k=d?.x+','+d?.y,dk=k+','+d?.id;if(!d||!['wood','birch_catkin','spruce_cone','pine_cone'].includes(d.id)||!integer(d.count,1,100000000)|| (v.forestRevision===2?s.forestChanges[k]!==null:(!forestTileAt(d.x,d.y,s)||forestTileAt(d.x,d.y,s).terrain!=='grass'||forestTileAt(d.x,d.y,s).object))||seen.has(dk))throw Error('Неверный ресурс леса');seen.add(dk);s.forestDrops.push({id:d.id,count:d.count,x:d.x,y:d.y});}
  }
+ if(v.activeLocation==='shop_interior'){
+  if(v.version!==5||v.mapRevision!==4||!v.player)throw Error('Неверное сохранение магазина');
+  s.activeLocation='shop_interior';const p=v.player;
+  if(!canOccupy(s,p.x,p.y))throw Error('Фермер вне магазина');s.player={x:p.x,y:p.y};return s;
+ }
  if(v.activeLocation==='village_01'){
   if(v.version!==5||v.mapRevision!==4||!v.player)throw Error('Неверное сохранение деревни');
   s.activeLocation='village_01';const p=v.player;
-  if(!canOccupy(s,p.x,p.y))throw Error('Фермер вне деревни');s.player={x:p.x,y:p.y};return s;
+  if(!canOccupy(s,p.x,p.y)){
+   // The shop gained one eastern column. Preserve old saves in that strip.
+   if(Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=17.68-1e-8&&p.x<=18.68+1e-8&&p.y>=10.32-1e-8&&p.y<=13.68+1e-8){s.player={x:16,y:14};return s;}
+   throw Error('Фермер вне деревни');
+  }s.player={x:p.x,y:p.y};return s;
  }
  if(v.activeLocation==='forest_01'){
   if(v.version!==5||v.mapRevision!==4||![1,2,3].includes(v.forestRevision)||!v.player)throw Error('Неверное сохранение леса');

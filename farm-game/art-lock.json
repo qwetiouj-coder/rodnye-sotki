@@ -1148,15 +1148,15 @@
       "note": "Six 160x160 cells, original source 4371190cdd916bba8d4a6d8ebfcace235298fae6f1360417a20e4ddc995f3ffa; threshold alpha, nearest-neighbor and opposing jets about fixed origin."
     },
     "public/assets/objects/village_shop.png": {
+      "gitBlob": "bea5fb7b8e60750c8efd941a181aa2f3fdcd7f92",
+      "sha256": "261c6f8199b48ef27b2e0e77c7addeb339fdb3eee09d1e3bdb34a83b4e4cb9ed",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner-approved temporary village layout and dev.102 visual prototype, 2026-12-08",
-      "gitBlob": "66c262985cfab4e15d759bc53942f4fcc7002aca",
-      "sha256": "6b277cb6636607ca88e34e429533a553e802284229dae285b4835a93f7157b47",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "binary",
       "dimensions": [
-        128,
+        160,
         96
-      ],
-      "alphaPolicy": "binary"
+      ]
     },
     "public/assets/objects/village_house_old.png": {
       "status": "APPROVED_FOR_PREVIEW",
@@ -1249,6 +1249,259 @@
       ],
       "alphaPolicy": "allowed-partial",
       "alphaReason": "Preserve 256 existing partially transparent edge pixels from the reviewed road atlas; blended over seasonal terrain."
+    },
+    "public/assets/objects/shop_floor.png": {
+      "gitBlob": "2fbd8362bd8af58c4ada9b90a21a9b3387b3f8e9",
+      "sha256": "a16f8c13f180fd735240e7ed1177553e90cf1848df11c5855cd6fec90ea29e34",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "opaque",
+      "dimensions": [
+        32,
+        32
+      ]
+    },
+    "public/assets/objects/shop_wall.png": {
+      "gitBlob": "d9df9d7629011eeca9ebdb1dee79651e92ac1942",
+      "sha256": "4e4b0aa562cc349658101ff7883d5fe0917d7c857365b9dd8c1168f8e0d8a757",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "opaque",
+      "dimensions": [
+        32,
+        64
+      ]
+    },
+    "public/assets/objects/shop_left.png": {
+      "gitBlob": "bb75151bef10212aeb8c397ef2ea9f75e620c158",
+      "sha256": "6c1f885c21141cd55ade55ba18b413e91462d5efbf128ef4a1cbe9418cb708bc",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "opaque",
+      "dimensions": [
+        12,
+        32
+      ]
+    },
+    "public/assets/objects/shop_right.png": {
+      "gitBlob": "80f8cfa106d2cd693647ff84922f8ea15ffe4b9d",
+      "sha256": "9e7e2c84b767d44b37cf75934e7c99c6d3146b97d35de77dbf2d0f90387516bc",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "opaque",
+      "dimensions": [
+        12,
+        32
+      ]
+    },
+    "public/assets/objects/shop_bottom.png": {
+      "gitBlob": "def151771fb1bddc8d0ebadeeca62a0b77fe5e4b",
+      "sha256": "3a6ae8c8cf646b1e3577c683ce7007a04b112ded16faa9a4fc4ce32a756df666",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "opaque",
+      "dimensions": [
+        32,
+        16
+      ]
+    },
+    "public/assets/objects/shop_door.png": {
+      "gitBlob": "a71a5c012ed03f965abf6854726ea1f51780934e",
+      "sha256": "f10994c157571fb240b33fa84cd32c2d29d6cf20eb0dc3784e1fa899b692c0f1",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "opaque",
+      "dimensions": [
+        32,
+        16
+      ]
+    },
+    "public/assets/objects/shop_shelf_grocery.png": {
+      "gitBlob": "a04fd5ca965f7422a1af5d8a98703297cec3aa1e",
+      "sha256": "32a7de72af53ee3827e32b6daf84f66f6796c48909449e548fc101211f9ad478",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "binary",
+      "dimensions": [
+        94,
+        79
+      ]
+    },
+    "public/assets/objects/shop_fridge_double.png": {
+      "gitBlob": "0a938c53aa14cdf43ceec2084217e0363c93821f",
+      "sha256": "73a857b1d136c2a9ab738862ec55a57d809e961fd7e4db7e9c52cace1a461c11",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "binary",
+      "dimensions": [
+        62,
+        75
+      ]
+    },
+    "public/assets/objects/shop_fridge_single.png": {
+      "gitBlob": "8193753da281ad53f713fe7d7c2c1ddb1d8bbd3a",
+      "sha256": "d38517888f6a2cfcb74ddd7992204de02e7c7a10f6c5b6edbdcbe7181d90b56e",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "binary",
+      "dimensions": [
+        28,
+        67
+      ]
+    },
+    "public/assets/objects/shop_fridge_triple.png": {
+      "gitBlob": "9de9263a0f6345cd7ebda04525d82c494c886f97",
+      "sha256": "5baa45c0a3e186cff63fc2964a88fe61c66a1282ec3ed768d9bfb2ba0d3771ce",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "binary",
+      "dimensions": [
+        94,
+        78
+      ]
+    },
+    "public/assets/objects/shop_shelf_small.png": {
+      "gitBlob": "7cf804b3d93e67d99337a96fc48af6620ce63c35",
+      "sha256": "4c943d2fd0ea0df439fdc55d3157c3ce2d790ddec615a3d92d4eacbd36f20272",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "binary",
+      "dimensions": [
+        28,
+        44
+      ]
+    },
+    "public/assets/objects/shop_deli_meat.png": {
+      "gitBlob": "df79de1a50b918ee70b045a7164312b19d752012",
+      "sha256": "da9b16ef2b8aad82ec85690b343bb39670f88221fa9f9a08202bbb180b4a1c8b",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "binary",
+      "dimensions": [
+        94,
+        55
+      ]
+    },
+    "public/assets/objects/shop_deli_dairy.png": {
+      "gitBlob": "cadef919d9aeddd66daf519bfc50294e66aa49cd",
+      "sha256": "d4eba21d9d72721d6738aef02f7a35c315d33f759b56fd1f0e56160ea0078744",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "binary",
+      "dimensions": [
+        94,
+        58
+      ]
+    },
+    "public/assets/objects/shop_produce.png": {
+      "gitBlob": "511336495e0a1dbe89a034ded16741317faee83b",
+      "sha256": "36c9960ed830cb437f6494b63f030341f187d08156ffdd6d051ffd3eb0becd94",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "binary",
+      "dimensions": [
+        94,
+        42
+      ]
+    },
+    "public/assets/objects/shop_checkout.png": {
+      "gitBlob": "ceac57ff3a108f0e9c0e634a895677beb3c4a511",
+      "sha256": "1dedbb67a0fa9196e28a2cbd78f609a01796644d362e279a927b6f5727a9ac3b",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "binary",
+      "dimensions": [
+        126,
+        56
+      ]
+    },
+    "public/assets/objects/shop_shelf_end.png": {
+      "gitBlob": "89d5c9c74946334e81adb2b32b31c43b3d065353",
+      "sha256": "26063470ef4515d3eb5e367bfd63634272e35b583e480f329dcf82d72dad334b",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "binary",
+      "dimensions": [
+        62,
+        68
+      ]
+    },
+    "public/assets/objects/shop_snack_rack.png": {
+      "gitBlob": "5a678379ae20a6883eba21e4a8e3591d22e25ba4",
+      "sha256": "41a87e8e9442a252191883a04950481d1273f435119d3aea8d60ede16b5eabc9",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "binary",
+      "dimensions": [
+        28,
+        58
+      ]
+    },
+    "public/assets/objects/shop_stock_shelf.png": {
+      "gitBlob": "5c03f24e9f87b754c781d753a606a51e5a9a1080",
+      "sha256": "e56ab69c3f0043869030817924182683239bda58806ddd7f4e0f17a2eb1194a2",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "binary",
+      "dimensions": [
+        62,
+        33
+      ]
+    },
+    "public/assets/objects/shop_clock.png": {
+      "gitBlob": "ceffdcd209b5626cb5f7622d47fd07f5cc6a7623",
+      "sha256": "8c0de25df605280a12a9af0368ce24fc53e94f664e8943b292cb1df2560e3d1b",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "binary",
+      "dimensions": [
+        28,
+        28
+      ]
+    },
+    "public/assets/player/zina_down.png": {
+      "gitBlob": "fca4e2012e8d9202ecf284c70f8e8fea6b1140a4",
+      "sha256": "a278f11e2497529bf3054bb7701bb135cd49db77700b795b50cf7a2648e05f6a",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "binary",
+      "dimensions": [
+        32,
+        48
+      ]
+    },
+    "public/assets/player/zina_left.png": {
+      "gitBlob": "6166f1a449dd74e399411dd6bef8c0c3d0a67787",
+      "sha256": "531f0bb331ee6d66a9df085a14162a3fcdcf606843e4e0739c34950f977c91a2",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "binary",
+      "dimensions": [
+        32,
+        48
+      ]
+    },
+    "public/assets/player/zina_right.png": {
+      "gitBlob": "66b0e961cb2d9b1cb94cce00c723adf1a5b4dbcf",
+      "sha256": "3809c5c17800e888fd20a0e949092b360f5b5f2a52a3d1c380bf0db26faaea75",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "binary",
+      "dimensions": [
+        32,
+        48
+      ]
+    },
+    "public/assets/player/zina_up.png": {
+      "gitBlob": "bdfc97e37449d31287dc00e277a71b194dc9438c",
+      "sha256": "2d2f763fbe562a699300c08e6ba684c1087f3c357aa453b55231ae1aa47c1397",
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "alphaPolicy": "binary",
+      "dimensions": [
+        32,
+        48
+      ]
     }
   }
 }
