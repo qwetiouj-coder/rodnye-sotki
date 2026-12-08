@@ -1146,6 +1146,109 @@
         320
       ],
       "note": "Six 160x160 cells, original source 4371190cdd916bba8d4a6d8ebfcace235298fae6f1360417a20e4ddc995f3ffa; threshold alpha, nearest-neighbor and opposing jets about fixed origin."
+    },
+    "public/assets/objects/village_shop.png": {
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner-approved temporary village layout and dev.102 visual prototype, 2026-12-08",
+      "gitBlob": "66c262985cfab4e15d759bc53942f4fcc7002aca",
+      "sha256": "6b277cb6636607ca88e34e429533a553e802284229dae285b4835a93f7157b47",
+      "dimensions": [
+        128,
+        96
+      ],
+      "alphaPolicy": "binary"
+    },
+    "public/assets/objects/village_house_old.png": {
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner-approved temporary village layout and dev.102 visual prototype, 2026-12-08",
+      "gitBlob": "607eef63fdb398b186605111642b7a886fa44bbd",
+      "sha256": "91775913e23f8d7f4dc25a3d158b7238ebcff64ebb5443e3e8f3b7f2b64b914f",
+      "dimensions": [
+        160,
+        129
+      ],
+      "alphaPolicy": "binary"
+    },
+    "public/assets/objects/village_house_corner.png": {
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner-approved temporary village layout and dev.102 visual prototype, 2026-12-08",
+      "gitBlob": "a708aa6bd907f5fc8cd7295e27056e2fd79ec260",
+      "sha256": "8d2e36e1fa0872ba2ec54a2892f966a194ff476ef5642e9edd880accbadab9cc",
+      "dimensions": [
+        192,
+        144
+      ],
+      "alphaPolicy": "binary"
+    },
+    "public/assets/objects/village_house_tall.png": {
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner-approved temporary village layout and dev.102 visual prototype, 2026-12-08",
+      "gitBlob": "dcd2b731f5945095887836612634f6db9c9b921b",
+      "sha256": "f6aad078d2733bb180258835400f1c6ec836828972a30470137f826233789628",
+      "dimensions": [
+        96,
+        195
+      ],
+      "alphaPolicy": "binary"
+    },
+    "public/assets/objects/village_fence_green_atlas.png": {
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner-approved temporary village layout and dev.102 visual prototype, 2026-12-08",
+      "gitBlob": "33956bd320dc6ae0b95ccb69349a0192b207423b",
+      "sha256": "154afcce858279607021241a3614f65edc5d9deb3cb030f6f0f44f0c062d7194",
+      "dimensions": [
+        120,
+        120
+      ],
+      "alphaPolicy": "binary"
+    },
+    "public/assets/tiles/village_road_spring.png": {
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner-approved temporary village layout and dev.102 visual prototype, 2026-12-08",
+      "gitBlob": "0836544379ab5d8ab99da45243d5b528e915cd06",
+      "sha256": "9fa0e85a28e5591a6be58fa7995943c1b29691765fb8f994798b473a2586e341",
+      "dimensions": [
+        128,
+        96
+      ],
+      "alphaPolicy": "allowed-partial",
+      "alphaReason": "Preserve 256 existing partially transparent edge pixels from the reviewed road atlas; blended over seasonal terrain."
+    },
+    "public/assets/tiles/village_road_summer.png": {
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner-approved temporary village layout and dev.102 visual prototype, 2026-12-08",
+      "gitBlob": "a5174dc38fbcd5e5eb7d878281f1ee412277e08f",
+      "sha256": "2a2e8837812cf731cb29043f9e2b8a64edcca9b671cfb022071a81f87d2290ec",
+      "dimensions": [
+        128,
+        96
+      ],
+      "alphaPolicy": "allowed-partial",
+      "alphaReason": "Preserve 256 existing partially transparent edge pixels from the reviewed road atlas; blended over seasonal terrain."
+    },
+    "public/assets/tiles/village_road_autumn.png": {
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner-approved temporary village layout and dev.102 visual prototype, 2026-12-08",
+      "gitBlob": "5c58b063408e629ac21f3212490b68f6bee56078",
+      "sha256": "063406b179575fba17498db2e429ad33b5bfa093c93e210c4645abffeaafe86d",
+      "dimensions": [
+        128,
+        96
+      ],
+      "alphaPolicy": "allowed-partial",
+      "alphaReason": "Preserve 256 existing partially transparent edge pixels from the reviewed road atlas; blended over seasonal terrain."
+    },
+    "public/assets/tiles/village_road_winter.png": {
+      "status": "APPROVED_FOR_PREVIEW",
+      "approvalRef": "Owner-approved temporary village layout and dev.102 visual prototype, 2026-12-08",
+      "gitBlob": "4fea16f6d28c05bb076614c278f9788b816f8b12",
+      "sha256": "6931799705738c68efec5af5d66c8facef5f91a1d24e09cca4879dde6803b801",
+      "dimensions": [
+        128,
+        96
+      ],
+      "alphaPolicy": "allowed-partial",
+      "alphaReason": "Preserve 256 existing partially transparent edge pixels from the reviewed road atlas; blended over seasonal terrain."
     }
   }
 }

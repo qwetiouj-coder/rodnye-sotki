@@ -5,7 +5,7 @@ export function rainSplashAllowed(tile){return !!tile?.open&&!tile.object&&!tile
 // World-space splashes drawn before buildings, trees and characters, anchored to the ground.
 export function drawRainSplashes(ctx,state,assets,tiles,t,ms){
  const mode=WEATHER_TYPES[weatherAt(state)],img=assets.images?.get('rain_splash_6x16');
- if(!mode.splash||!img||state.activeLocation!=='farm')return;
+ if(!mode.splash||!img||!['farm','village_01'].includes(state.activeLocation))return;
  ctx.save();ctx.globalAlpha=.76;
  for(const q of tiles){if(!rainSplashAllowed(q))continue;for(let i=0;i<2;i++){
   const seed=(q.x+1)*73856093^(q.y+1)*19349663^i*83492791;
@@ -18,7 +18,7 @@ export function drawRainSplashes(ctx,state,assets,tiles,t,ms){
 }
 // Screen-space falling drops; bounded count, no allocations or timers per particle.
 export function drawRainAir(ctx,state,w,h,ms){
- if(state.activeLocation!=='farm')return;
+ if(!['farm','village_01'].includes(state.activeLocation))return;
  const type=weatherAt(state),mode=WEATHER_TYPES[type];if(!mode.drops)return;
  ctx.save();ctx.lineWidth=type==='drizzle'?1.25:1.75;ctx.strokeStyle=type==='drizzle'?'rgba(181,208,225,.46)':'rgba(181,208,225,.58)';ctx.beginPath();
  const sec=ms/1000,len=type==='drizzle'?11:type==='rain'?19:25,wrap=(v,n)=>(v%n+n)%n;
