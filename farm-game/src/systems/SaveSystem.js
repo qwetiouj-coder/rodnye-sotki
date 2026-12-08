@@ -124,8 +124,8 @@ export function deserializeState(raw){
   if(v.version!==5||v.mapRevision!==4||!v.player)throw Error('Неверное сохранение деревни');
   s.activeLocation='village_01';const p=v.player;
   if(!canOccupy(s,p.x,p.y)){
-   // The shop gained one eastern column. Preserve old saves in that strip.
-   if(Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=17.68-1e-8&&p.x<=18.68+1e-8&&p.y>=10.32-1e-8&&p.y<=13.68+1e-8){s.player={x:16,y:14};return s;}
+   // Preserve positions from previous versions in the expanded north/east shop strips.
+   if(Number.isFinite(p.x)&&Number.isFinite(p.y)&&((p.x>=17.68-1e-8&&p.x<=19.68+1e-8&&p.y>=10.32-1e-8&&p.y<=13.68+1e-8)||(p.x>=13.32-1e-8&&p.x<=19.68+1e-8&&p.y>=9.32-1e-8&&p.y<=10.68+1e-8))){s.player={x:16,y:14};return s;}
    throw Error('Фермер вне деревни');
   }s.player={x:p.x,y:p.y};return s;
  }
