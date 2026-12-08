@@ -1,3 +1,4 @@
+import {shopTileAt} from '../config/shop.js';
 import {villageTileAt} from '../config/village.js';
 import {forestTileAt} from './ForestSystem.js';
 import {tileAt} from './WorldSystem.js';
@@ -6,7 +7,7 @@ import {ImpactEffects} from './ImpactEffects.js';
 import {homeTileAt} from './HomeSystem.js';
 import {cellarTileAt} from './CellarSystem.js';
 import {barnTileAt} from './BarnSystem.js';
-export function activeTileAt(state,x,y){return state.activeLocation==='village_01'?villageTileAt(x,y):state.activeLocation==='forest_01'?forestTileAt(x,y,state):state.activeLocation==='home'?homeTileAt(x,y):state.activeLocation==='barn'?barnTileAt(x,y):state.activeLocation==='cellar'?cellarTileAt(x,y):tileAt(state,x,y);}
+export function activeTileAt(state,x,y){return state.activeLocation==='shop_interior'?shopTileAt(x,y):state.activeLocation==='village_01'?villageTileAt(x,y):state.activeLocation==='forest_01'?forestTileAt(x,y,state):state.activeLocation==='home'?homeTileAt(x,y):state.activeLocation==='barn'?barnTileAt(x,y):state.activeLocation==='cellar'?cellarTileAt(x,y):tileAt(state,x,y);}
 export function walkable(state,x,y){const q=activeTileAt(state,x,y);return !!q?.open&&!q.object;}
 const STEP_DIRECTIONS=Object.freeze({up:[0,-1],down:[0,1],left:[-1,0],right:[1,0],upLeft:[-1,-1],upRight:[1,-1],downLeft:[-1,1],downRight:[1,1]});
 export const PLAYER_RADIUS=.18;

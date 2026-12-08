@@ -1,3 +1,4 @@
+import {renderShopRoom} from './ShopRenderer.js';
 import {VILLAGE_AREA,VILLAGE_GATE_Y,VILLAGE_OBJECTS,VILLAGE_OBJECT_MAP,VILLAGE_LAYOUT,villageTerrain,villageTileAt} from '../config/village.js';
 import {ESTATE_HILL_SLOTS} from '../config/estate.js';
 import {farmPathSlot,farmPathMask} from '../config/paths.js';
@@ -30,7 +31,7 @@ function rect(ctx,x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
 
 function treeSprite(ctx,assets,o,season,x,y){const a=treeArt(o,season),img=assets.images?.get(a.id);if(a.frame!==undefined&&img){ctx.drawImage(img,a.frame*64,0,64,96,x,y,64*TREE_DRAW_SCALE,96*TREE_DRAW_SCALE);}else if(a.frame===undefined)sprite(ctx,assets,a.id,x,y,64*TREE_DRAW_SCALE,96*TREE_DRAW_SCALE);}
 function sprite(ctx,assets,id,x,y,w,h,fallback){if(!assets.draw(ctx,id,x,y,w,h)&&fallback)rect(ctx,x,y,w,h,fallback);}
-export function render(ctx,camera,state,grid,assets,player){if(state.activeLocation==='village_01')return renderVillage(ctx,camera,state,grid,assets,player);if(state.activeLocation==='barn')return renderBarnRoom(ctx,camera,state,grid,assets,player);if(['home','cellar'].includes(state.activeLocation))return renderHomeRoom(ctx,camera,state,grid,assets,player);const {w,h,zoom}=camera,t=CONFIG.tile,left=camera.x-w/2/zoom,top=camera.y-h/2/zoom;const x0=Math.floor(left/t),y0=Math.floor(top/t),x1=Math.ceil((left+w/zoom)/t),y1=Math.ceil((top+h/zoom)/t),season=calendarAt(state.day).season;
+export function render(ctx,camera,state,grid,assets,player){if(state.activeLocation==='shop_interior')return renderShopRoom(ctx,camera,state,grid,assets,player);if(state.activeLocation==='village_01')return renderVillage(ctx,camera,state,grid,assets,player);if(state.activeLocation==='barn')return renderBarnRoom(ctx,camera,state,grid,assets,player);if(['home','cellar'].includes(state.activeLocation))return renderHomeRoom(ctx,camera,state,grid,assets,player);const {w,h,zoom}=camera,t=CONFIG.tile,left=camera.x-w/2/zoom,top=camera.y-h/2/zoom;const x0=Math.floor(left/t),y0=Math.floor(top/t),x1=Math.ceil((left+w/zoom)/t),y1=Math.ceil((top+h/zoom)/t),season=calendarAt(state.day).season;
  rect(ctx,0,0,w,h,'#35463a');ctx.save();ctx.imageSmoothingEnabled=false;
  // Align camera transform to physical pixels to avoid seams at noninteger zoom.
  const transform=ctx.getTransform();ctx.translate(Math.round(-left*zoom*transform.a)/transform.a,Math.round(-top*zoom*transform.d)/transform.d);ctx.scale(zoom,zoom);
