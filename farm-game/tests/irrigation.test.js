@@ -18,3 +18,91 @@ test('legacy separate stock migrates exactly once; preserves placed network and 
 test('sprinkler waters all 24 neighbors of a 5x5 square independently of inlet direction; no water beyond radius',()=>{const s=irrigationFixture();s.irrigation={'20,11':{kind:'pump',dir:1,on:true},'21,11':{kind:'sprinkler',dir:3,on:false}};for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)s.tileOverrides[(21+dx)+','+(11+dy)]={soil:'tilled',watered:false};assert.equal(waterIrrigation(s),24);for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)assert.equal(s.tileOverrides[(21+dx)+','+(11+dy)].watered,Math.max(Math.abs(dx),Math.abs(dy))<=2&&!!(dx||dy));s.irrigation['20,11'].on=false;assert.equal(waterIrrigation(s),0);s.irrigation['20,11'].on=true;s.day=85;assert.equal(poweredIrrigation(s).size,0);});
 
 test('visual spray is confined to one tile and pump pulse is centered scale only',()=>{const s=installNetwork();toggleIrrigationPump(s,20,11);const power=poweredIrrigation(s),calls=[],atlas={},spray={},assets={images:new Map([['irrigation_atlas',atlas],['sprinkler_spray_6x160',spray]])},ctx={drawImage:(...a)=>calls.push(a),save(){},restore(){}};for(let i=0;i<6;i++)drawSprinklerSpray(ctx,assets,s,23,13,64,power,i*130);assert.equal(calls.length,6);for(const c of calls){assert.equal(c[0],spray);assert.deepEqual(c.slice(5),[23*64,13*64,64,64]);}calls.length=0;drawSprinklerSpray(ctx,assets,s,23,13,64,new Set(),0);assert.equal(calls.length,0);for(const now of [0,200,600])drawIrrigation(ctx,assets,s,20,11,64,power,now);assert.equal(calls.length,3);for(const [i,scale] of [1,1.03,.97].entries()){const [x,y,w,h]=calls[i].slice(5);assert.equal(w,64*scale);assert.equal(h,w);assert.equal(x+w/2,20.5*64);assert.equal(y+h/2,11.5*64);}calls.length=0;drawIrrigation(ctx,assets,s,20,11,64,new Set(),200);assert.deepEqual(calls[0].slice(5),[20*64,11*64,64,64]);});
+
+test('two real sprinklers share a pump; overlap, isolation and save round trip',()=>{
+ const s=installNetwork();
+ assert.ok(removeIrrigation(s,23,14).ok);
+ assert.ok(placeIrrigation(s,'splitter',23,14).ok);
+ assert.ok(placeIrrigation(s,'sprinkler',24,14,3).ok);
+ assert.ok(toggleIrrigationPump(s,20,11).ok);
+ assert.equal(poweredIrrigation(s).size,9);
+ // Choose actual free grass inside the first, shared and second coverage zones.
+ const zones=[(a,b)=>a&&!b,(a,b)=>a&&b,(a,b)=>!a&&b];
+ const beds=zones.map(zone=>{
+  for(let y=11;y<=16;y++)for(let x=21;x<=26;x++){
+   const a=Math.max(Math.abs(x-23),Math.abs(y-13))<=2;
+   const b=Math.max(Math.abs(x-24),Math.abs(y-14))<=2;
+   const q=tileAt(s,x,y);
+   if(zone(a,b)&&q?.terrain==='grass'&&!q.object&&!q.landmark&&!q.pond&&applyTool(s,'hoe',x,y).ok)return {x,y};
+  }
+  assert.fail('No free bed in a coverage zone');
+ });
+ assert.equal(waterIrrigation(s),3);
+ assert.equal(waterIrrigation(s),0,'overlap must not double count');
+ const copy=deserializeState(serializeState(s));
+ assert.deepEqual(copy.irrigation,s.irrigation);
+ assert.deepEqual(copy.inventory,s.inventory);
+ assert.ok(removeIrrigation(copy,23,13).ok);
+ for(const {x,y} of beds)copy.tileOverrides[x+','+y].watered=false;
+ assert.equal(waterIrrigation(copy),2);
+ assert.equal(tileAt(copy,beds[0].x,beds[0].y).watered,false);
+ assert.equal(tileAt(copy,beds[1].x,beds[1].y).watered,true);
+ assert.equal(tileAt(copy,beds[2].x,beds[2].y).watered,true);
+ assert.equal(copy.inventory.sprinkler,s.inventory.sprinkler+1);
+});
+
+test('powered network persists through winter and automatically resumes in spring',()=>{
+ const s=installNetwork();
+ assert.ok(toggleIrrigationPump(s,20,11).ok);
+ s.day=84;
+ assert.ok(applyTool(s,'hoe',24,13).ok);
+ assert.equal(waterIrrigation(s),1);
+ advanceCalendarDay(s);
+ assert.equal(s.day,85);
+ assert.equal(tileAt(s,24,13).watered,false);
+ assert.equal(poweredIrrigation(s).size,0);
+ const winter=deserializeState(serializeState(s));
+ assert.deepEqual(winter.irrigation,s.irrigation);
+ assert.equal(winter.irrigation['20,11'].on,true);
+ for(let i=0;i<28;i++)advanceCalendarDay(winter);
+ assert.equal(winter.day,113);
+ assert.equal(poweredIrrigation(winter).size,8);
+ assert.deepEqual(winter.irrigation,s.irrigation);
+ assert.deepEqual(deserializeState(serializeState(winter)).irrigation,s.irrigation);
+});
+
+test('large cyclic graph terminates, reaches each connected node once and respects pump direction',()=>{
+ // Synthetic topology stress test, not a valid placement/save fixture.
+ const s=irrigationFixture();
+ s.irrigation={'20,11':{kind:'pump',dir:1,on:true}};
+ for(let y=0;y<30;y++)for(let x=21;x<=36;x++)s.irrigation[x+','+y]={kind:'splitter',dir:0,on:false};
+ s.irrigation['37,11']={kind:'sprinkler',dir:3,on:false};
+ s.irrigation['37,12']={kind:'sprinkler',dir:1,on:false};
+ for(let i=0;i<25;i++){
+  const powered=poweredIrrigation(s);
+  assert.equal(powered.size,482);
+  assert.ok(powered.has('37,11'));
+  assert.ok(!powered.has('37,12'));
+ }
+ s.irrigation['20,11'].on=false;
+ assert.equal(poweredIrrigation(s).size,0);
+ s.irrigation['20,11'].on=true;s.irrigation['20,11'].dir=0;
+ assert.deepEqual([...poweredIrrigation(s)],['20,11']);
+});
+
+test('rejected placement and full-stack demolition do not consume or duplicate equipment',()=>{
+ const s=installNetwork();
+ const before=serializeState(s);
+ assert.equal(placeIrrigation(s,'hose',21,12).ok,false);
+ assert.equal(placeIrrigation(s,'pump',24,18,0).ok,false);
+ assert.equal(serializeState(s),before);
+ s.inventory.hose=100000000;
+ const full=serializeState(s);
+ assert.equal(removeIrrigation(s,21,12).ok,false);
+ assert.equal(serializeState(s),full);
+ s.inventory.hose--;
+ assert.ok(removeIrrigation(s,21,12).ok);
+ assert.equal(s.inventory.hose,100000000);
+ assert.equal(removeIrrigation(s,21,12).ok,false);
+ assert.equal(s.inventory.hose,100000000);
+});
