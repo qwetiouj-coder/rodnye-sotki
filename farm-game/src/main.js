@@ -1,3 +1,4 @@
+import {villageTransition} from './systems/VillageSystem.js';
 import {placeIrrigation,removeIrrigation,toggleIrrigationPump,waterIrrigation} from './systems/IrrigationSystem.js';
 import {transitionForest} from './systems/ForestSystem.js';
 import {sleepDialFrame,renderSleepDial} from './ui/SleepDial.js';
@@ -51,7 +52,7 @@ function showItemName(name){const el=$('status');el.textContent=name;el.hidden=!
 function resourcePopup(gained){if(gained)player.lootPopups.push({...gained,age:0});}
 const seasonNames={spring:'Весна',summer:'Лето',autumn:'Осень',winter:'Зима'};
 const itemNames=Object.fromEntries(Object.entries(SLOT_ITEMS).map(([id,m])=>[id,m[0]]));
-function updateClockHUD(){const tired=isFatigued(state);if($('fatigueIcon').hidden===tired){$('fatigueIcon').hidden=!tired;$('normalEnergyIcon').hidden=tired;$('energyTrack').setAttribute('aria-label',tired?'Энергия — переутомление, расход ×3':'Энергия');}const label=clockLabel(state);if($('clock').textContent!==label)$('clock').textContent=label;const light=['farm','forest_01'].includes(state.activeLocation)?daylight(state)*weatherCloud(state):1;const filter=light>=1?'none':`brightness(${(.24+.76*light).toFixed(3)}) saturate(${(.62+.38*light).toFixed(3)})`;if(canvas.style.filter!==filter)canvas.style.filter=filter;}
+function updateClockHUD(){const tired=isFatigued(state);if($('fatigueIcon').hidden===tired){$('fatigueIcon').hidden=!tired;$('normalEnergyIcon').hidden=tired;$('energyTrack').setAttribute('aria-label',tired?'Энергия — переутомление, расход ×3':'Энергия');}const label=clockLabel(state);if($('clock').textContent!==label)$('clock').textContent=label;const light=['farm','forest_01','village_01'].includes(state.activeLocation)?daylight(state)*weatherCloud(state):1;const filter=light>=1?'none':`brightness(${(.24+.76*light).toFixed(3)}) saturate(${(.62+.38*light).toFixed(3)})`;if(canvas.style.filter!==filter)canvas.style.filter=filter;}
 function updateHUD(){
  updateClockHUD();
  $('energy').textContent=`${state.energy}/${state.maxEnergy}`;$('coins').textContent=state.coins;syncSlots(state);if(state.selectedTool&&!activeToolAvailable(state,state.selectedTool)){state.selectedTool=null;updateActionButton();}inventoryUI.render();
@@ -67,7 +68,7 @@ function commit(){waterIrrigation(state);saveOK=saveLocal(storage,state);updateH
 const actionLabels={buildFence:'Поставить',buildFenceSection:'Поставить',axe:'Рубить',pickaxe:'Добыть',hoe:'Вспахать',wateringCan:'Полить',harvest:'Собрать','seed:wheat':'Посадить','seed:potato':'Посадить','seed:potatoProduce':'Посадить','seed:birch_catkin':'Посадить','seed:spruce_cone':'Посадить','seed:pine_cone':'Посадить'};
 let lastActionKey=null;
 function updateActionButton(){
- const tool=state.selectedTool,action=cellarAction(state,player.aim||player.direction)||barnAction(state,player.aim||player.direction)||homeAction(state,player.aim||player.direction),inside=!['farm','forest_01'].includes(state.activeLocation);
+ const tool=state.selectedTool,action=cellarAction(state,player.aim||player.direction)||barnAction(state,player.aim||player.direction)||homeAction(state,player.aim||player.direction),inside=!['farm','forest_01','village_01'].includes(state.activeLocation);
  const irrigationBuilding=state.activeLocation==='farm'&&!!tool?.startsWith('irrigation:'),rotating=irrigationBuilding&&['irrigation:pump','irrigation:sprinkler'].includes(tool);
  $('rotateIrrigation').hidden=!rotating;if(rotating){$('rotateIrrigation').textContent='Порт '+irrigationArrows[irrigationDir];$('rotateIrrigation').setAttribute('aria-label','Повернуть порт '+irrigationArrows[irrigationDir]);}
  const building=irrigationBuilding||['buildFence','buildFenceSection'].includes(tool)&&state.activeLocation==='farm';const special=building?null:canRefillWater(state,player.aim||player.direction)?['💧','Набрать']: (action==='enter'||action==='enterBarn')?['↗','Войти']:(action==='exit'||action==='exitBarn')?['↙','Выйти']:action==='enterCellar'?['↓','Спуститься']:action==='exitCellar'?['↑','Подняться']:inside&&nearestCrate(state)&&heldCrateItem(state)?['↓','Положить']:action==='sleep'?['☾','Спать']:action==='openRack'?['▤','Открыть']:action==='stoveOpen'?['▤','Открыть']:action==='stoveClose'?['▣','Закрыть']:action==='stoveFuel'?['♨','Подложить дрова']:inside?['✦','Действие']:null;
@@ -87,6 +88,7 @@ const modalOpen=()=>!!document.querySelector('dialog[open]');
 function queueAction(){if(!modalOpen()&&!document.hidden&&player.actionTime<=0)actionQueued=true;}
 function performAction(){
  if(player.actionTime>0||modalOpen())return;
+ if(state.activeLocation==='village_01'){showItemName('Деревня — пока только прогулка');return;}
  const direction=player.aim||player.direction,home=homeAction(state,direction),barn=barnAction(state,direction);
  if(state.activeLocation==='farm'&&state.selectedTool?.startsWith('irrigation:')){const q=facingTile(state,direction);if(!q)return;const r=placeIrrigation(state,state.selectedTool.slice(11),q.x,q.y,irrigationDir);if(r.ok)commit();showItemName(r.message);return;}
  if(state.activeLocation==='farm'&&state.selectedTool==='axe'){const q=facingTile(state,direction);if(q&&state.irrigation?.[q.x+','+q.y]){const r=removeIrrigation(state,q.x,q.y);if(r.ok)commit();showItemName(r.message);updateActionButton();return;}}
@@ -199,7 +201,8 @@ function frame(now){
     if(x!==oldX||y!==oldY){const q=activeTileAt(state,x,y);if(q?.pond)status(q.terrain==='pier'?'Пирс.':'Берег пруда.');}
    }
    else {const q=facingTile(state,player.aim||player.direction);if(q?.pond&&q.object)status('В воду и заросли нельзя зайти.');}
-   if(transitionForest(state,controls.direction)){const dir=state.activeLocation==='forest_01'?'left':'right';controls.clear();player.reset(state);player.direction=dir;selectTool(null);centerPlayer();commit();positionDirty=false;showItemName(state.activeLocation==='forest_01'?'Лес':'Усадьба');}
+   if(villageTransition(state,controls.direction)){const dir=state.activeLocation==='village_01'?'right':'left';controls.clear();player.reset(state);player.direction=dir;selectTool(null);centerPlayer();commit();positionDirty=false;showItemName(state.activeLocation==='village_01'?'Деревушка':'Усадьба');}
+   else if(transitionForest(state,controls.direction)){const dir=state.activeLocation==='forest_01'?'left':'right';controls.clear();player.reset(state);player.direction=dir;selectTool(null);centerPlayer();commit();positionDirty=false;showItemName(state.activeLocation==='forest_01'?'Лес':'Усадьба');}
   }
  }
  player.update(dt);

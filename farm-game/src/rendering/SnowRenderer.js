@@ -1,7 +1,7 @@
 import {WEATHER_TYPES,weatherAt,weatherHash} from '../systems/WeatherSystem.js';
 // Screen-space pixel flakes; fixed population, deterministic motion and no particle allocations.
 export function drawSnowAir(ctx,state,w,h,ms){
- if(state.activeLocation!=='farm'||w<=0||h<=0)return;
+ if(!['farm','village_01'].includes(state.activeLocation)||w<=0||h<=0)return;
  const type=weatherAt(state),mode=WEATHER_TYPES[type];if(!mode.flakes)return;
  const sec=ms/1000,wrap=(v,n)=>(v%n+n)%n,storm=type==='blizzard';
  ctx.save();
