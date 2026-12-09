@@ -1,9 +1,11 @@
+import {drawFarmItem,hasFarmItemArt} from '../rendering/NewCropArt.js';
 import {ART_DATA} from '../config/art-data.js';
 import {ACTIVE_SLOTS,SLOT_COUNT,SLOT_ITEMS,slotCount,syncSlots} from '../systems/InventoryLayout.js';
 import {RACK_SLOTS,storageSlot} from '../systems/StorageSystem.js';
 import {DOUBLE_TAP_MS,heldStack,halfStack} from '../systems/StackGestures.js';
 import {WATER_CAPACITY} from '../config/time-water.js';
 export function itemIcon(name,alt=''){
+ if(hasFarmItemArt(name)){const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;canvas.className='pixelIcon';canvas.style.imageRendering='pixelated';canvas.setAttribute('aria-label',alt||name);drawFarmItem(canvas.getContext('2d'),name,0,0,32);return canvas;}
  const img=document.createElement('img');img.className='pixelIcon';img.src=ART_DATA['icon_'+name];img.alt=alt;img.draggable=false;return img;
 }
 export function renderItemIcon(node,id){const meta=SLOT_ITEMS[id];node.replaceChildren();if(meta?.[1])node.append(itemIcon(meta[1]));else if(id==='coal'){const label=document.createElement('span');label.className='coalFallback';label.textContent='Уг';node.append(label);}}

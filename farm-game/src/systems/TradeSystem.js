@@ -1,11 +1,11 @@
-import {CROPS,SELL_PRICES} from '../config/crops.js';
+import {CROPS,SELL_PRICES,FERTILIZER_PRICE} from '../config/crops.js';
 import {DAY_MS} from '../config/time-water.js';
 import {syncSlots} from './InventoryLayout.js';
 
 // Catalogue uses canonical inventory IDs; no duplicate stacks or free stock.
 export const TRADE_CATALOG=Object.freeze(Object.fromEntries([
  ...Object.values(CROPS).map(c=>[c.seed,Object.freeze({buy:c.buy})]),
- ...Object.entries({hose:15,splitter:45,sprinkler:120,pump:250}).map(([id,buy])=>[id,Object.freeze({buy})]),
+ ['fertilizer',Object.freeze({buy:FERTILIZER_PRICE})],
  ...Object.entries(SELL_PRICES).map(([id,baseSell])=>[id,Object.freeze({baseSell})])
 ]));
 const MAX_ITEM=100000000;

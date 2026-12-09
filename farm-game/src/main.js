@@ -67,7 +67,7 @@ function updateHUD(){
 let irrigationDir=0;
 const irrigationArrows=['↑','→','↓','←'];
 function commit(){waterIrrigation(state);saveOK=saveLocal(storage,state);updateHUD();}
-const actionLabels={buildFence:'Поставить',buildFenceSection:'Поставить',axe:'Рубить',pickaxe:'Добыть',hoe:'Вспахать',wateringCan:'Полить',harvest:'Собрать','seed:wheat':'Посадить','seed:potato':'Посадить','seed:potatoProduce':'Посадить','seed:birch_catkin':'Посадить','seed:spruce_cone':'Посадить','seed:pine_cone':'Посадить'};
+const actionLabels={buildFence:'Поставить',buildFenceSection:'Поставить',axe:'Рубить',pickaxe:'Добыть',hoe:'Вспахать',wateringCan:'Полить',harvest:'Собрать',fertilizer:'Удобрить','seed:carrot':'Посадить','seed:beet':'Посадить','seed:onion':'Посадить','seed:wheat':'Посадить','seed:potato':'Посадить','seed:potatoProduce':'Посадить','seed:birch_catkin':'Посадить','seed:spruce_cone':'Посадить','seed:pine_cone':'Посадить'};
 let lastActionKey=null;
 function updateActionButton(){
  const tool=state.selectedTool,action=shopAction(state,player.aim||player.direction)||cellarAction(state,player.aim||player.direction)||barnAction(state,player.aim||player.direction)||homeAction(state,player.aim||player.direction),inside=!['farm','forest_01','village_01'].includes(state.activeLocation);
@@ -126,7 +126,7 @@ function performAction(){
  if(tool){
   const checked=applyTool(state,tool,s.x,s.y,true);if(!checked.ok){if(tool==='wateringCan'&&state.wateringWater===0)showItemName('Лейка пуста — набери воду в колодце или пруду');else if(isFatigued(state)&&checked.message.includes('энергии'))showItemName('Переутомление — отдохни в кровати');else showItemName(checked.message);return;}
   status(checked.message);
-  player.animate(tool,()=>{const result=applyTool(state,tool,s.x,s.y);if(result.ok){player.effects.hit(tool,s.x,s.y,player.x,player.y,!result.destroyed);if(result.destroyed?.type==='tree')player.fallTree(s.x,s.y,result.destroyed.variant,calendarAt(state.day).season,result.destroyed.age);state.selectedTile=activeTileAt(state,s.x,s.y);resourcePopup(result.gained);commit();}if(s.object?.type==='builtFence')showItemName(result.message);else status(result.message);});return;
+  player.animate(tool,()=>{const result=applyTool(state,tool,s.x,s.y);if(result.ok){player.effects.hit(tool,s.x,s.y,player.x,player.y,!result.destroyed);if(result.destroyed?.type==='tree')player.fallTree(s.x,s.y,result.destroyed.variant,calendarAt(state.day).season,result.destroyed.age);state.selectedTile=activeTileAt(state,s.x,s.y);resourcePopup(result.gained);commit();}if(s.object?.type==='builtFence')showItemName(result.message);else if(tool==='fertilizer')showItemName(result.message);else status(result.message);});return;
  }
  if(s.crop){status(`${CROPS[s.crop.type].name} · ${s.crop.rotten?'засохло':isRipe(s.crop)?'созрело':s.crop.growthDays+'/'+CROPS[s.crop.type].days+' дней'} · ${s.watered?'полито':'сухо'}`);return;}
  if(s.object?.type==='tree'){const age=treeAge(s.object);status((treeSpecies(s.object)==='pine'?'Сосна':treeSpecies(s.object)==='spruce'?'Ель':'Берёза')+' · '+['Семечко','Росток','Саженец','Молодое дерево','Подросшее дерево','Взрослое дерево'][treeStage(s.object)]+' · '+age+'/28 дней роста'+(age<28&&calendarAt(state.day).season==='winter'?' · рост приостановлен':''));return;}
@@ -158,7 +158,7 @@ let shopMode='buy';
    const row=document.createElement('div');row.className='tradeRow';const label=document.createElement('div');
    if(SLOT_ITEMS[id]?.[1])label.append(itemIcon(SLOT_ITEMS[id][1]));
    label.append(document.createTextNode(' '+itemNames[id]+' · '+price+' '),itemIcon('coin'),document.createTextNode('/шт.'));
-   const hint=document.createElement('small');hint.textContent='У вас: '+state.inventory[id]+' · доступно: '+max;label.append(hint);
+   const hint=document.createElement('small');hint.textContent='У вас: '+state.inventory[id]+' · доступно: '+max;if(id==='fertilizer')hint.textContent+=' · +1 к урожаю, один раз на растение';else if(shopMode==='buy'){const crop=Object.values(CROPS).find(c=>c.seed===id);if(crop)hint.textContent+=' · '+crop.days+' дн. · '+crop.seasons.map(season=>seasonNames[season]).join(', ');}label.append(hint);
    const controls=document.createElement('div');controls.className='tradeControls';const input=quantity(Math.max(1,max)),all=document.createElement('button'),b=document.createElement('button');
    all.textContent='Макс.';all.disabled=!max;b.disabled=!max;input.disabled=!max;
    const update=()=>{const n=Number(input.value),valid=Number.isSafeInteger(n)&&n>=1&&n<=max;b.disabled=!valid;b.textContent=(shopMode==='buy'?'Купить':'Продать')+(valid?' · '+price*n:'');};
