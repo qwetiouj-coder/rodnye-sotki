@@ -907,7 +907,10 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Вернуть',exact=True).tap();assert page.locator('#shipTotal').inner_text()=='0'
     page.get_by_role('button',name='В ларь',exact=True).tap();assert page.locator('#shipTotal').inner_text()=='15'
     page.locator('#closeShipping').tap();new_day();assert page.locator('#coins').inner_text()=='115'
-    page.locator('#inventoryToggle').tap();page.locator('#shopToggle').tap();page.locator('#shopList .tradeRow').nth(1).get_by_role('button',name='Купить').tap();assert page.locator('#shopCoins').inner_text()=='107';page.locator('#closeShop').tap()
+    # Enter the existing shop fixture at the counter; exercise the real action button.
+    page.evaluate("state.activeLocation='shop_interior';state.player={x:2,y:3};state.dayClockMs=DAY_MS*10/24;player.reset(state);player.direction='up';player.aim='up';selectTool(null);centerPlayer();commit();updateActionButton()")
+    page.locator('#actionButton').tap();page.locator('#shopDialog').wait_for(state='visible')
+    page.locator('#shopList .tradeRow').nth(1).get_by_role('button',name='Купить · 8',exact=True).tap();assert page.locator('#shopCoins').inner_text()=='107';page.locator('#closeShop').tap()
     page.locator('#inventoryToggle').tap();page.locator('#saveToggle').tap();page.locator('#exportSave').tap();code=page.locator('#saveText').input_value();assert '"version":5' in code;page.locator('#importSave').tap();assert 'восстановлен' in page.locator('#backupStatus').inner_text();page.locator('#closeSave').tap()
     saved=page.evaluate('testStorage.get(SAVE_KEY)');assert '"day":5' in saved and '"coins":107' in saved
     assert page.evaluate('state.day===5')
