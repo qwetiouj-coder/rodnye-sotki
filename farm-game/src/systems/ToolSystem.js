@@ -2,7 +2,7 @@ import {forestTileAt} from './ForestSystem.js';
 import {removeBuiltFence} from './BuildSystem.js';
 import {snowdriftAt,hitSnowdrift} from './SnowdriftSystem.js';
 import {toolStored} from './InventoryLayout.js';
-import {plantCrop,harvestCrop} from './FarmingSystem.js';
+import {plantCrop,harvestCrop,fertilizeCrop} from './FarmingSystem.js';
 import {TOOL_RULES,SKILL_NAMES,MAX_SKILL_LEVEL} from '../config/tools.js';
 import {tileAt,hash} from './WorldSystem.js';
 import {TREE_SEEDS,treeHits,treeLoot,removeTree,plantTree} from './TreeSystem.js';
@@ -36,6 +36,7 @@ export function applyTool(state,tool,x,y,checkOnly=false){
  if(tool.startsWith('seed:'))return plantCrop(state,tool.slice(5),x,y,checkOnly);
  if(tool==='seed')return plantCrop(state,'wheat',x,y,checkOnly);
  if(tool==='harvest')return harvestCrop(state,x,y,checkOnly);
+ if(tool==='fertilizer')return fertilizeCrop(state,x,y,checkOnly);
  let r=TOOL_RULES[tool];if(!r||!state.tools.includes(tool)||toolStored(state,tool))return fail('Выбери инструмент.');
  if(q.object?.type==='builtFence')return tool==='axe'?removeBuiltFence(state,x,y,checkOnly):fail('Построенный забор можно разобрать топором.');
  if(q.object?.type==='snowdrift')return hitSnowdrift(state,snowdriftAt(state,x,y),checkOnly);

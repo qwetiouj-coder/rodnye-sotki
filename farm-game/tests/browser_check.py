@@ -85,17 +85,17 @@ with sync_playwright() as p:
     print('ART-01 winter: 32 exact edge joins, opaque tiles, four deterministic variants on actual Canvas')
     assert page.evaluate("['spring','summer','autumn','winter'].every(s=>{const i=assets.images.get('path_'+s+'_atlas');return i?.naturalWidth===256&&i?.naturalHeight===96;})")
     assert page.evaluate("""() => {
-      const sample=createState(7391);if(devSample(sample)!==12)return false;
-      const surface=document.createElement('canvas');surface.width=640;surface.height=320;
-      const g=surface.getContext('2d'),original=g.drawImage.bind(g),seen={wheat:[],potato:[]};
+      const sample=createState(7391);if(devSample(sample)!==6*Object.keys(CROPS).length)return false;
+      const surface=document.createElement('canvas');surface.width=640;surface.height=512;
+      const g=surface.getContext('2d'),original=g.drawImage.bind(g),seen=Object.fromEntries(Object.keys(CROPS).map(type=>[type,[]]));
       for(const type of Object.keys(seen)){
         const img=assets.images.get(type+'_growth_6x32');if(!img||img.width!==192||img.height!==32)return false;
       }
       g.drawImage=(...args)=>{for(const type of Object.keys(seen)){if(args[0]===assets.images.get(type+'_growth_6x32')&&args[3]===32&&args[4]===32)seen[type].push(args[1]);}return original(...args);};
-      render(g,{x:27*64,y:19*64,w:640,h:320,zoom:1},sample,false,assets,null);
+      render(g,{x:27*64,y:20*64,w:640,h:512,zoom:1},sample,false,assets,null);
       return Object.values(seen).every(v=>v.sort((a,b)=>a-b).join(',')==='0,32,64,96,128,160');
     }""")
-    print('ART-09: actual Canvas crop atlas draw for all twelve frames')
+    print('ART-09: actual Canvas crop atlas draw for all thirty frames')
     assert page.evaluate("""() => {
       for (const season of ['spring','summer','autumn','winter']) {
         for (let i=1;i<=3;i++) {
@@ -907,9 +907,26 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Вернуть',exact=True).tap();assert page.locator('#shipTotal').inner_text()=='0'
     page.get_by_role('button',name='В ларь',exact=True).tap();assert page.locator('#shipTotal').inner_text()=='15'
     page.locator('#closeShipping').tap();new_day();assert page.locator('#coins').inner_text()=='115'
-    page.locator('#inventoryToggle').tap();page.locator('#shopToggle').tap();page.locator('#shopList .tradeRow').nth(1).get_by_role('button',name='Купить').tap();assert page.locator('#shopCoins').inner_text()=='107';page.locator('#closeShop').tap()
+    # Enter the existing shop fixture at the counter; exercise the real action button.
+    page.evaluate("state.activeLocation='shop_interior';state.player={x:2,y:3};state.dayClockMs=DAY_MS*10/24;player.reset(state);player.direction='up';player.aim='up';selectTool(null);centerPlayer();commit();updateActionButton()")
+    page.locator('#actionButton').tap();page.locator('#shopDialog').wait_for(state='visible')
+    assert page.locator('#shopList .tradeRow').count()==6
+    assert page.locator('#shopList').get_by_text('Семена моркови',exact=False).count()==1
+    assert page.locator('#shopList').get_by_text('Семена свёклы',exact=False).count()==1
+    assert page.locator('#shopList').get_by_text('Семена лука',exact=False).count()==1
+    for name in ['Шланг','Разветвитель','Насос','Дождеватель']:
+        assert name not in page.locator('#shopList').inner_text()
+    page.locator('#shopList .tradeRow').nth(1).get_by_role('button',name='Купить · 8',exact=True).tap();assert page.locator('#shopCoins').inner_text()=='107'
+    page.locator('#shopList .tradeRow').nth(2).get_by_role('button',name='Купить · 6',exact=True).tap()
+    page.locator('#shopList .tradeRow').nth(5).get_by_role('button',name='Купить · 7',exact=True).tap()
+    assert page.evaluate('state.inventory.carrotSeed===1 && state.inventory.fertilizer===1 && state.coins===94')
+    page.evaluate("state.inventory.carrot=1;commit();")
+    page.locator('#shopSell').tap()
+    page.locator('#shopList .tradeRow').filter(has_text='Морковь').get_by_role('button',name='Продать · 14',exact=True).tap()
+    assert page.evaluate('state.inventory.carrot===0 && state.coins===108')
+    page.locator('#closeShop').tap()
     page.locator('#inventoryToggle').tap();page.locator('#saveToggle').tap();page.locator('#exportSave').tap();code=page.locator('#saveText').input_value();assert '"version":5' in code;page.locator('#importSave').tap();assert 'восстановлен' in page.locator('#backupStatus').inner_text();page.locator('#closeSave').tap()
-    saved=page.evaluate('testStorage.get(SAVE_KEY)');assert '"day":5' in saved and '"coins":107' in saved
+    saved=page.evaluate('testStorage.get(SAVE_KEY)');assert '"day":5' in saved and '"coins":108' in saved
     assert page.evaluate('state.day===5')
     page.locator('#inventoryToggle').tap();page.locator('#viewToggle').tap();page.locator('#grid').tap();assert page.locator('#grid').get_attribute('aria-pressed')=='true';page.locator('#grid').tap();page.locator('#closeView').tap()
     assert not errors,errors
