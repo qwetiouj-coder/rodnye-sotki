@@ -1,4 +1,3 @@
-import {drawNewCrop,drawFarmItem,hasFarmItemArt} from './NewCropArt.js';
 import {renderShopRoom} from './ShopRenderer.js';
 import {VILLAGE_AREA,VILLAGE_GATE_Y,VILLAGE_OBJECTS,VILLAGE_OBJECT_MAP,VILLAGE_LAYOUT,villageTerrain,villageTileAt} from '../config/village.js';
 import {ESTATE_HILL_SLOTS} from '../config/estate.js';
@@ -48,7 +47,7 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
   if(q.decoration&&!q.object&&!pathDrawn&&q.soil!=='tilled')sprite(ctx,assets,`decor_${season}_0${q.decoration}`,px,py,t,t);
   if(!forest&&state.irrigation?.[x+','+y])drawIrrigation(ctx,assets,state,x,y,t,irrigationPower,irrigationNow);
   if(grid){ctx.strokeStyle='#31432e55';ctx.lineWidth=1/zoom;ctx.strokeRect(px,py,t,t);}
-  if(q.crop){const c=q.crop,d=CROPS[c.type],frame=cropFrame(c,q.watered);depth.push({y:py+52,x:px,draw:()=>{const img=assets.images?.get(`${c.type}_growth_6x32`);if(img)ctx.drawImage(img,frame*32,0,32,32,px,py,t,t);else drawNewCrop(ctx,c,px,py,t);if(!c.rotten&&c.growthDays>=d.days){rect(ctx,px+50,py+5,9,9,'#614a36');rect(ctx,px+52,py+7,5,5,'#ffdb75');}}});}
+  if(q.crop){const c=q.crop,d=CROPS[c.type],frame=cropFrame(c,q.watered);depth.push({y:py+52,x:px,draw:()=>{const img=assets.images?.get(`${c.type}_growth_6x32`);if(img)ctx.drawImage(img,frame*32,0,32,32,px,py,t,t);if(c.fertilized&&!c.rotten){rect(ctx,px+5,py+5,8,8,'#614a36');rect(ctx,px+7,py+7,4,4,'#aebb3b');}if(!c.rotten&&c.growthDays>=d.days){rect(ctx,px+50,py+5,9,9,'#614a36');rect(ctx,px+52,py+7,5,5,'#ffdb75');}}});}
   const o=q.object;if(!o)continue;
   if(o.type==='tree')depth.push({y:py+38,x:px,draw:()=>{
    const angle=player?.effects?.shakeAngle(x,y)||0;
@@ -87,7 +86,7 @@ export function render(ctx,camera,state,grid,assets,player){if(state.activeLocat
 
  if(player?.effects?.particles.length){ctx.save();for(const p of player.effects.particles){ctx.globalAlpha=Math.min(1,(1-p.age/p.life)*2);rect(ctx,Math.round(p.x/2)*2,Math.round(p.y/2)*2,p.size,p.size,p.color);}ctx.restore();}
  const s=state.selectedTile;if(s){if(s.object&&s.hits){const max=s.object.type==='tree'?treeHits(s.object):s.object.type==='snowdrift'?snowdriftHits(s.object):4;rect(ctx,s.x*t+12,s.y*t+5,40,5,'#433c32');rect(ctx,s.x*t+12,s.y*t+5,40*(max-s.hits)/max,5,'#e8d991');}const building=!forest&&['buildFence','buildFenceSection'].includes(state.selectedTool),allowed=building&&checkFencePlacement(state,s.x,s.y).ok;if(building&&!s.object){ctx.save();ctx.globalAlpha=.48;drawConnectedBuiltFence(ctx,assets,s.x,s.y,(xx,yy)=>builtFenceAt(state,xx,yy));ctx.restore();}ctx.strokeStyle=building?(allowed?'#8deb78':'#ff7970'):s.open?'#fff0ad':'#ffb0a0';ctx.lineWidth=2/zoom;const x=s.x*t+3,y=s.y*t+3,r=t-6,n=12;ctx.beginPath();for(const [a,b,dx,dy] of [[x,y,1,1],[x+r,y,-1,1],[x,y+r,1,-1],[x+r,y+r,-1,-1]]){ctx.moveTo(a+dx*n,b);ctx.lineTo(a,b);ctx.lineTo(a,b+dy*n);}ctx.stroke();}
- if(player?.lootPopups?.length){ctx.save();ctx.font='bold 16px system-ui';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#352519';ctx.fillStyle='#fff0c4';for(const [i,n] of player.lootPopups.entries()){const x=player.x*t+32,y=player.y*t-55-n.age*18-i*22;ctx.globalAlpha=Math.min(1,(1.8-n.age)*3);if(hasFarmItemArt(n.id))drawFarmItem(ctx,n.id,x-24,y-12,24);else sprite(ctx,assets,'icon_'+n.id,x-24,y-12,24,24);ctx.strokeText('+'+n.count,x+3,y);ctx.fillText('+'+n.count,x+3,y);}ctx.restore();}
+ if(player?.lootPopups?.length){ctx.save();ctx.font='bold 16px system-ui';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#352519';ctx.fillStyle='#fff0c4';for(const [i,n] of player.lootPopups.entries()){const x=player.x*t+32,y=player.y*t-55-n.age*18-i*22;ctx.globalAlpha=Math.min(1,(1.8-n.age)*3);sprite(ctx,assets,'icon_'+n.id,x-24,y-12,24,24);ctx.strokeText('+'+n.count,x+3,y);ctx.fillText('+'+n.count,x+3,y);}ctx.restore();}
  ctx.restore();drawRainAir(ctx,state,w,h,rainNow);drawSnowAir(ctx,state,w,h,rainNow);return tiles.length;}
 
 function villageHillMask(x,y){const h=(a,b)=>villageTerrain(a,b)==='hill',n=h(x,y-1),e=h(x+1,y),s=h(x,y+1),w=h(x-1,y);return (n?1:0)|(n&&e&&h(x+1,y-1)?2:0)|(e?4:0)|(e&&s&&h(x+1,y+1)?8:0)|(s?16:0)|(s&&w&&h(x-1,y+1)?32:0)|(w?64:0)|(w&&n&&h(x-1,y-1)?128:0);}
