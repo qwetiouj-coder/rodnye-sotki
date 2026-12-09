@@ -4,338 +4,688 @@
   "note": "Baseline locks existing bytes; does not imply artistic approval. New/replaced PNG entries must use APPROVED_FOR_PREVIEW or APPROVED_FINAL, sha256, approvalRef, alphaPolicy. Baseline exceptions retain original bytes.",
   "assets": {
     "public/assets/crops/potato_growth_6x32.png": {
-      "gitBlob": "58994459f41860e3e4f8679a708ee825cf71c435",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "5bfbf452f5a03dfc7ac9229d1865819aa98dcb3d",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "de0ea895d9e275d8bd6f1cef1c6644789a17de1165ea8a90617701b7de8968f9",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        192,
+        32
+      ]
     },
     "public/assets/crops/wheat_growth_6x32.png": {
-      "gitBlob": "1c530ca655adcd63e3463624a84e441cecc1d6e7",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "3b30bae75b1dd8618eadaf02ccd0e2da0f709e7f",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "allowed-partial",
+      "sha256": "71207d121e6a7ebefa889ea58295471b71d636c864c039eb30fd317cf53b82d3",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        192,
+        32
+      ],
+      "alphaReason": "Original alpha channel preserved pixel-for-pixel by approved safe recolor."
     },
     "public/assets/decorations/decor_autumn_01.png": {
-      "gitBlob": "415848fb72e12e7ce82463d88b8171f2636b0314",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "e1d8bb4825247519ed3ca5f871aba0d0a76d9bbf",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "fe9006146ad5ca688a2fea7b1509013eb1eb972802289060abc32c466a919ef2",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/decorations/decor_autumn_02.png": {
-      "gitBlob": "7be06506f9d81ba847bd02cbf487a8acaaa93715",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "f0a14cdd4bc0ed4c0148c6f98da56de4d095d648",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "580be36fad640b459d262acb9b31c4839fd2bbf73f6a3ef2e579e2b67b518825",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/decorations/decor_autumn_03.png": {
-      "gitBlob": "aa61fa6d8b8f0f6d943647e7039655ca6d38d92a",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "fb57ed27ebba40ae37666818240027f0fd7d6328",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "071b1350477ef6980b998c6a89f3abd67d1079aa3a5511d3693f86f258d82745",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/decorations/decor_autumn_04.png": {
-      "gitBlob": "e176ed5d36e7d96ef3cbdbef0f7e29c4cb68557c",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "4d9311d90416575935b7b154c6586c02836d6f88",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "ae8ea1f324dfa06933803be9ff086bb7b6d42350d8188abafb6cc85ee48d15d0",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/decorations/decor_spring_01.png": {
-      "gitBlob": "c34cc0cec1700f62c2b75efff7f694c017ea2a97",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "540d2bac41f44781f9df4cd6e1ce6d98ecba4ee1",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "79f5c70a81cc928604f6c80b8a357cbf5aaa098db4edb6ba168e155baeedd3e1",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/decorations/decor_spring_02.png": {
-      "gitBlob": "cf8a3549148741bed4ccfb7d7105b6e10335656d",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "9816e48de2c3b8ff6b92e8d069bb110dc56218b0",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "58c8748d4f4ec22a9684677be6ac0c792aa94f2b6fb18fd23009a6488e7e50d0",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/decorations/decor_spring_03.png": {
-      "gitBlob": "110744f4465251daae89729d26b7fd72141ad8e4",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "e33e3612df6de4e1126c804728ad855e5321492d",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "7bc4a79397af8ce887b7aa279b08087bdd6be6833342c51bb7f37da5a7666a62",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/decorations/decor_spring_04.png": {
-      "gitBlob": "74935b0a4d2ba452a469db3d10819205e46ff353",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "a00879fa1e10b0157495dff5d1f656dc7b3c11c6",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "87b36e34171e7be46933605c83b9da2c940a77ef0ad591ff2d3b637da3126322",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/decorations/decor_summer_01.png": {
-      "gitBlob": "f3f1bcf4352d92390e81610d7aa3fa884de5f2eb",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "5b7884be275dbff5e032db71612cc73bb855a9b5",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "f317e9e0e3e60b0669d66f6bcab9dc65750b36b16247e51ff0efd48bed24e66b",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/decorations/decor_summer_02.png": {
-      "gitBlob": "8b5e9a93e072e90e2103003068c4630c5ce469c2",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "c31823fbdc5c8742028b1bf528a5334d204a35ae",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "43f508ee7c8e9f202219388444810c97af238dd58e7ad8d5fd69f923ae8753e9",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/decorations/decor_summer_03.png": {
-      "gitBlob": "a8fbb5802fe50077912846843fc20f63a25d1f6d",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "ba0e0a3e4811be7ec95287444b4d730a4565de05",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "bec1a807d1450d308acd97400e9574275e5a62ceaf2bd3839db823ddfe19dbc1",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/decorations/decor_summer_04.png": {
-      "gitBlob": "69303e5c7fff2714d5a4a8f5110210c5f30bb100",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "b39cf0532a8a6ba4c3a20fbb9080b5374b414109",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "ac7e43a348b3ed6c8cf22d05c74847145130346ffa58862cb3455e4b1636d09f",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/decorations/decor_winter_01.png": {
-      "gitBlob": "0abdbbb5eefab816f2a1af055003a394d70611ff",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "62394745ac79a255b684fd1c4238c8740b6e96bb",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "e770a2ac9a6ff5502c33b10e70ea5e449b139b58e1478d91497f60f3bf720c8a",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/decorations/decor_winter_02.png": {
-      "gitBlob": "cd0ed02d24a1f97711cf7a370b2c4b3c1cc39b81",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "65ead4a96708769f2d101ae009ea2c9219845390",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "f69c8166fce91dae5510032ae32abb34a58255f4a3017bd9a8680649e7d19de8",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/decorations/decor_winter_03.png": {
-      "gitBlob": "0d738dff2ff490479973e6b1ec387ab7604c5f57",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "caf821180f42c14ea056582cd7c284834cdb3054",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "d074f07613aaa07d11a07ef7c3772d3239dbacd0909d10ffb8b9dbe15c82efde",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/decorations/decor_winter_04.png": {
-      "gitBlob": "8724b9431d6a6d995e1d4f111cff1a89e6f9c5d7",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "1acd29c4a2431cd07fc6537cee49792cdeb1096d",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "87f234d1c98ad53f65f7e378750416a0bd9a4a44086b78d0a1a87cc17268845a",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/icons/icon_backpack.png": {
-      "gitBlob": "2229ae55670e380087821a5a1068eafc491689d1",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "9aae4a2811fc4d24ed0415b8eb0b7a7adc7e24f3",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "76ea66587206335e58f57499dcd81542194562c833a3e093cf91dfbebe794d6b",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/icons/icon_coin.png": {
-      "gitBlob": "48f7467544fa9add58cc5e08a56a701d7a94281b",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "e070921727398f29beea7558db49e4ca7eafa3ff",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "75b2c6d9f385ff7e48a63b5c7074a0274d2f8769d870f52488a11b32675d0357",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/icons/icon_energy.png": {
-      "gitBlob": "d6407a750124c555bff02ebf12e33a74b1e75c8c",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "8bf2e6cd9fde3ee922135a704c419d44d51297e5",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "836bda9a2904329962c738e6f062abdd459cafe837717197a3559222a12a9f4b",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/icons/icon_health.png": {
-      "gitBlob": "916d942a3f4de99ad7bef89f7d3547c1753f076e",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "fb6ed2c6857fc98706a18cc9ebdfa230d7f22499",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "51d80f0a179a385a58e8c45eb1bd0e01c805668fe090e99cdf6a0f75158fb6c0",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/icons/icon_iron_axe.png": {
-      "gitBlob": "504a56ae7b9c7cf0214caa0ae52feb532b897280",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "60326fbd130f643a3e22e57e3191a88635752bb3",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "6421bdf19a8fdbe28ac10f8d937d92f40f237fdd05e4b53428bd1946a0994d5f",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/icons/icon_iron_hoe.png": {
-      "gitBlob": "1bed29bce1a5191ac7b6e6b24b15c8cbf9088186",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "aaa09405f4bb3ec279bf59364ea4b524e9cd49ae",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "a6fbaccf6d13ab91e039954ece5678a7683b521c4bc3ee77690c0cffbd202f9f",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/icons/icon_iron_pickaxe.png": {
-      "gitBlob": "a86d1edba1edfc1025770c4ce5f79c480ee5eff7",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "537b574631dd10afae89bf259d9cc5f59d9a278a",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "37add31ed0346212cd047ff9b344e59dc7f3748a781814f74c93863ed3459f66",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/icons/icon_potato.png": {
-      "gitBlob": "94709c98c7b8bccbc7240eb9efcbfef39799122e",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "2d846fb7f84d0e1ae23d55bc91c4b875fcc079b6",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "df625eaf06dd5bf70978e4f9e289ec80f833169771bea0815e5f8bed152eedf8",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/icons/icon_stone.png": {
-      "gitBlob": "edf761974ff30877418b049ef1e8d819a688952b",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "88a8062d199968b01b412ee7a57ce58e01793d53",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "ce160d7c692702b97bb14b4c804ff13104df4662e72149bbf914ef0f4c795dbc",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/icons/icon_watering_can.png": {
-      "gitBlob": "9a8704cb9fc70db3c78443127630843a8386a01a",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "58c71b273986ee5aab188e722fe19a4d7496d27b",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "31f31a68da58cc638fadf5fc07fc5465e7e977c0960c54f16e5b333ed02f73bf",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/icons/icon_wheat.png": {
-      "gitBlob": "47acf9f65e4cc7509abfaab956e6789915322da4",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "23c3b5d7029001a3041645b32a4a112e13b33747",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "63b0556494a5e4befe2b2f86d80607c566e40b0cc174c1f68d93a07761797d43",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/icons/icon_wheat_seed.png": {
-      "gitBlob": "99985ad4eb98c3b7a92840ce60bb1a9e9edc439d",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "d308d167af3afb8980f8eb66499d38ea3c741697",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "d3037227d6588fd628cd7558c4e2b102d67a9bb7226a25617baae7e919ade5ed",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/icons/icon_wood.png": {
-      "gitBlob": "d5fa7c59722bf9f3e0694c7e00a379e3d2ee5e6e",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "215af5de63cd7d6024ef30f2904c2dbd3a0ad5a9",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "befa0dd1470c46d3ef4ead13933f726086533e1d35d04e48590aded64cc47fea",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/objects/barn_01.png": {
-      "gitBlob": "17b8a655fa608f62c8c3b3573e8d24bfa46c3a30",
+      "gitBlob": "d3ccd5657cdec7ac11ce7e43c16f378b3188bdf6",
       "status": "APPROVED_FOR_PREVIEW",
-      "sha256": "b434ad865019535f97274120c3298e03a8deae394dcdc69bf667b2430c490124",
+      "sha256": "dbb3e92b28b6d88d40e280e27514247805b2a712a2ed6fccde8a5e66fa237aed",
       "dimensions": [
         128,
         96
       ],
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-04 — владелец: «Да так намного лучше», после сравнения переработанной сезонной пары 128×96 на скриншоте; пробный импорт PREVIEW, Android ещё не принят."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/barn_floor_01.png": {
-      "gitBlob": "5fef43db2d869efe9c4876f8af4c25472e64bb9e",
+      "gitBlob": "f4bb295da79d7a0ee32b267d802f98dc20f46367",
       "status": "APPROVED_FOR_PREVIEW",
-      "sha256": "5ea26e4789c0c71efee3c88e1d58024a61c5fa469d951eff4a79de02a59884b0",
+      "sha256": "311fa3774277d312695220e3e0393cc4b994a480ce601aa7b4c611cad32151bb",
       "dimensions": [
         96,
         96
       ],
-      "alphaPolicy": "opaque",
-      "approvalRef": "2026-12-04 — владелец запросил пробный импорт приглушённого пола и стен в игру для просмотра, финальная приёмка не выполнена."
+      "alphaPolicy": "binary",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/barn_interior_atlas.png": {
-      "gitBlob": "f81e38fda399befc6d3711f76e0a900abbe7997f",
+      "gitBlob": "b9a2551ab38fe469d21842fb8338d215982c1321",
       "status": "APPROVED_FOR_PREVIEW",
-      "sha256": "07b4b4ccd41c5e5bdff2cfe495624df23fe51a26cea16925af773fedec9ac963",
+      "sha256": "4b9c045651d04164b3c985077a9b336e6460c6ee45c0c3a795052fed142f5a70",
       "dimensions": [
         192,
         96
       ],
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-04 — владелец запросил пробный импорт приглушённого пола и стен в игру для просмотра, финальная приёмка не выполнена."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/barn_winter_01.png": {
-      "gitBlob": "b8b6bdf89048b37cb27ecb802bb26a3e17fe0af3",
+      "gitBlob": "61429a25de3fc7678e02652eded5a0b546fa597c",
       "status": "APPROVED_FOR_PREVIEW",
-      "sha256": "14be69cae91a9e02859f145080e298473ebe1760b9cbbbdffebd35c3b4f92848",
+      "sha256": "4bc08ba99a43b07274234f6d651707680f70bfc4077c6a1085ae60e22df8994b",
       "dimensions": [
         128,
         96
       ],
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-04 — владелец: «Да так намного лучше», после сравнения переработанной сезонной пары 128×96 на скриншоте; пробный импорт PREVIEW, Android ещё не принят."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/bed_01.png": {
-      "gitBlob": "a6e9d46db5da872258894f7eddbc70fb3e046b1a",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "4dfa117aa4cf37a5e4aca5a2e0b8e3ec82dccac7",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "aa03f936cbb6ffc9623f75d6b77cfcca797631f515b8aed4ec445b47a5b5a486",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        64
+      ]
     },
     "public/assets/objects/fence_atlas_01.png": {
-      "gitBlob": "a5070e0d99a25edb1dbf092664651d9f3abb13c9",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "e62dc5cd91ebb2772c9a1f470f6381baedfeac36",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "6aa609a4bd30fe5e78e08ad7cc66e8032906d6fa01b79236c9937a5ec7030152",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        120,
+        120
+      ]
     },
     "public/assets/objects/home_interior_atlas.png": {
-      "gitBlob": "1cb915775c5b4ae6fbe17ff696d45e5de1ba2b4c",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "f31f6c3030dbd4afce0308a1167eef4001dcdc00",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "31cd3667d47a34e99d2af2e07e79b2f3fc067c29d9f9bb45c98fe733db78e41b",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        192,
+        256
+      ]
     },
     "public/assets/objects/house_autumn.png": {
-      "gitBlob": "e499cd9325ad3d3d36c27e5de958e235f66cd514",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "ec5bdfa4e42c94e8a9e96b69c98314dc2b6d68e9",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "a89643ea131129e1bddf30edf5c671e33e68f06a2382e151ed7cc51e68ffdba4",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        192,
+        160
+      ]
     },
     "public/assets/objects/house_spring.png": {
-      "gitBlob": "e499cd9325ad3d3d36c27e5de958e235f66cd514",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "ec5bdfa4e42c94e8a9e96b69c98314dc2b6d68e9",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "a89643ea131129e1bddf30edf5c671e33e68f06a2382e151ed7cc51e68ffdba4",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        192,
+        160
+      ]
     },
     "public/assets/objects/house_summer.png": {
-      "gitBlob": "e499cd9325ad3d3d36c27e5de958e235f66cd514",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "ec5bdfa4e42c94e8a9e96b69c98314dc2b6d68e9",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "a89643ea131129e1bddf30edf5c671e33e68f06a2382e151ed7cc51e68ffdba4",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        192,
+        160
+      ]
     },
     "public/assets/objects/house_winter.png": {
-      "gitBlob": "26fc0521440960a6cdaddc18f94eb49373704261",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "0d0a979e3404b89d8ad175034422977c2e6affe9",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "e9b1c2f4c02230a95248b1c02e321546c1951953676965f3e05091c3531df746",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        96,
+        96
+      ]
     },
     "public/assets/objects/rock_01.png": {
-      "gitBlob": "83383311caa7d0c9799058c55d7796c88154981a",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "b5e78d5c76ace575b12551931ffbff6c8a9fabb6",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "a45d9b206b6fd5f40ba3c1acb6ac7601a1ff216339b87014681665f242d96581",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/objects/rock_02.png": {
-      "gitBlob": "a2982e101a53d876bb627edac38f317c332a2ebf",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "243e5ffc36b1b8fcd03a888efd80c7a6c2c436dc",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "16d300477ba7da74aaee8160c6a9850763a967ec048b775f82a8eb586d4126f0",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/objects/rock_03.png": {
-      "gitBlob": "c0e4f18f017af0d96d020a7e73c5d3f00f01c211",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "22af6c17b2142fa470ec1d27ac9557c2c0280663",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "7869c8f74ff0d49d97eea48a1ef551ea44d4a30798ca03087eb05175bcee1016",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/objects/shipping_01.png": {
-      "gitBlob": "c7b55e6f52479d9f3721a9d8ae62a6ebd87f5d53",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "cededba2431956b540d91ee5180340531f728b17",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "allowed-partial",
+      "sha256": "ff19025dd228f125b1f75f53354e110e4e0bc68b77e013746951b72da9145b27",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ],
+      "alphaReason": "Original alpha channel preserved pixel-for-pixel by approved safe recolor."
     },
     "public/assets/objects/stove_01.png": {
-      "gitBlob": "aa136bfa29c316843314d1933f071954fd6b8446",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "9682156a6424bd7d2453c34bdedf2a38ce1bddc5",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "b8d1e34bb109ec845dbf472ac0404651b06c12fa9813e5e0e9e861ced774fb54",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        64,
+        32
+      ]
     },
     "public/assets/objects/tree_autumn_01.png": {
-      "gitBlob": "7bc0b3dcb565573ab558cd3d49b70df49aea50ac",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "d3863bd3016da117d427712696c75777511e9b53",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "450c77b67387f52cd2eff465444385119d10a3e192e5ae4617410f46809a07d9",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        64,
+        96
+      ]
     },
     "public/assets/objects/tree_autumn_02.png": {
-      "gitBlob": "9b4a4007bd8fcf5dc996df4d090de3c2860f7ccc",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "a5bad50c91b2487829a94473d627caf0714f4315",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "b02c3518b2077b03a510fe5c59dd78521b15bcfa5e9f4c898ad6e43ee992b66b",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        64,
+        96
+      ]
     },
     "public/assets/objects/tree_autumn_03.png": {
-      "gitBlob": "8e98aebd635c11e1673f4ec73ca96506bd0d5ec3",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "5496f1afc8b245cf4e7703420abc870278de8db9",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "5c51af4fc5c7ab7daeda8ed02a12ac4f85aaab21fb22493ffb8ea72da3f39970",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        64,
+        96
+      ]
     },
     "public/assets/objects/tree_spring_01.png": {
-      "gitBlob": "f755350d8eb2497267f843d4f20585a1c75d19de",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "3245c7463f1e391cd0285c3fa3f3bafe780f85c4",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "31f0afd5ab9aede91e44817bfdb5fa2757892ebca8ddf37d46c885b0275b4c49",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        64,
+        96
+      ]
     },
     "public/assets/objects/tree_spring_02.png": {
-      "gitBlob": "ac8ad479629f8113069a197e67857e983c56b60a",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "b595d42649a2e481ac0ed9b57b03772f2cd8bca8",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "3cbeb4f256f425b458e5033d6e2b98e4734e5caceb8815d1614c9f7530e2927b",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        64,
+        96
+      ]
     },
     "public/assets/objects/tree_spring_03.png": {
-      "gitBlob": "9c5a9d4236102110bfacbd69b133f29710ad8f44",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "203e5ac863280abddac0a444d4e1fb75152a1205",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "b2fbdfa83c263d42c6478f83bb87dd057e41aa16739f100a0b833e8e5e9bc2e0",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        64,
+        96
+      ]
     },
     "public/assets/objects/tree_summer_01.png": {
-      "gitBlob": "f740a0cc0b31f54c57eb0dc0dd4039d9cb7b5c6c",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "3a11e9574a972661c3353d3b5a84fb550d520f74",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "00ddd94e952f02da4fd64ba4311c04742c16c653a34d804066307fa6d29c620a",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        64,
+        96
+      ]
     },
     "public/assets/objects/tree_summer_02.png": {
-      "gitBlob": "4a900fa5c4df5b42921fc53fa7d388387e8ad79e",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "651e490beb2af344b82603c19007093f1abd0732",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "04f5f3ee22826e1c98c3e6cb13d6a579ecd9dc5d0e05bd3713b256c46c1410a6",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        64,
+        96
+      ]
     },
     "public/assets/objects/tree_summer_03.png": {
-      "gitBlob": "cdf93417a52d77c9d5cbe8c8ef989f3649c49057",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "26083d54dac156234f1c3ae7061fd1395463db17",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "4c3c10bcca27642dd8eae2feee709b6bde83867d0a16ab070fa08bfcc8f818e1",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        64,
+        96
+      ]
     },
     "public/assets/objects/tree_winter_01.png": {
-      "gitBlob": "b2ae4150b82e9e7597065c9e4974d53c933210d1",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "35f8afb3f433cc54974af0bd20299f5f03ed586c",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "498ca5244aee8ec0cd5c2379bc70eb60630b4d72c736525ed74851f98ea9a7ca",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        64,
+        96
+      ]
     },
     "public/assets/objects/tree_winter_02.png": {
-      "gitBlob": "a2b4dfed4c6a6fd45942706e7416878b19312f56",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "a850afd86cd7eca7cf90ded091582245ca60d6de",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "1a55d90e4711fcb2f8e8db8f90249942556a4acac85839bf56201c8926306c08",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        64,
+        96
+      ]
     },
     "public/assets/objects/tree_winter_03.png": {
-      "gitBlob": "02814474ccb065631d1ef2dc84f7c210bce6e856",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "554bcf65c4035eaff251943da9974b4ae2abf611",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "e877dca0394baca69931da3d8ac249733164ce5aed43445c41b21c3828cc6706",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        64,
+        96
+      ]
     },
     "public/assets/objects/well_01.png": {
-      "gitBlob": "c9f1504613ca6df5e6b8280576fd6400fe4e18f1",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "e2e449ce17d0ac14be3684967a41a33606fcf6c3",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "d173ee3518aee517b63bde2b7d791f937f395ac0fa531319758f3e816ac18be8",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        72,
+        80
+      ]
     },
     "public/assets/objects/well_winter_01.png": {
-      "gitBlob": "01325bee6e6edd175eacf4ffd394971dd81da3e5",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "29152133491e95a1c74654d14255f0c252a5470e",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "6f60ccdd5d3aa6f6f7013becdaaa77bef615299f2728a55a9062c0407a4f87ed",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        72,
+        80
+      ]
     },
     "public/assets/player/axe_sheet.png": {
-      "gitBlob": "744c8f6a25e7bef8e03cd5bed15d9c8f42a1a518",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "b355c7a8ba6286eaa0021c812fe59be9cbb5f806",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "2a33481fa2584027710617f32747014d396b54ab0a195bee647c3d5175e4b664",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        144,
+        256
+      ]
     },
     "public/assets/player/harvest_sheet.png": {
       "gitBlob": "73470f2f2d96bde17acc66b5a21a40097924ede3",
@@ -343,14 +693,26 @@
       "alphaPolicy": "legacy-report"
     },
     "public/assets/player/hoe_sheet.png": {
-      "gitBlob": "509c16d532d522cc93614a14ffc79cc27528d0fd",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "e46b8e6327cbb806c747f3fd037a9457d2b17415",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "be031adf7a61b3385324a058f229d7750745495a6bb4ade162ff0310ddeefaa3",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        144,
+        256
+      ]
     },
     "public/assets/player/pickaxe_sheet.png": {
-      "gitBlob": "cf2b812b3d60c151b588fa2f0d4b7e382987a298",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "1a28bb9804d2eed3cdff0e726499d8334563206f",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "91e0da9a2f7e3ad85c33f3a1801cef1e62c8ad27b4b4063721087f923fcf6582",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        144,
+        256
+      ]
     },
     "public/assets/player/player_down_0.png": {
       "gitBlob": "60833cb2fe4dc3483a476a63e103a4c2e7eac754",
@@ -413,170 +775,362 @@
       "alphaPolicy": "legacy-report"
     },
     "public/assets/player/watering_can_sheet.png": {
-      "gitBlob": "de13b8f1d337c3bcc391807f4a0a958b89083bba",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "8dd54e0befaf93a42bc237895b1c19b29c29925c",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "3b8fe4abc3b6dc87092f79afe41016278b986d35761014215fd92f2648470ff4",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        144,
+        256
+      ]
     },
     "public/assets/tiles/dirt_01.png": {
-      "gitBlob": "f6bcc90c8d6465f0a9d252b4b9d804112b4d1a53",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "32b29efba5e9a9d54c57ea1820473994722d1f3a",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "a27a55e06a857142906713291f093e325354b8c736259f880f5d1fd2807336e8",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/dirt_02.png": {
-      "gitBlob": "25fd473c745a0d73c84e76738bd4652cf047e341",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "2f5fc97e7311e2d9d8171917d78a872f7f5e42a2",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "5ecf452352940e0a83fd477119d6a12e1150124d779f02f2093335d3ac5a6e74",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/grass_autumn_01.png": {
-      "gitBlob": "b0b15d60b0a5bf1548ec544110e20c71bbc8ee0e",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "462ad560c2847b64b43e134539eb23637bc6c499",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "350f8c2e9ae4f0a18de8a43dd3009ad9a38a8016754e463f0b00a7238b39013f",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/grass_autumn_02.png": {
-      "gitBlob": "2822e4233d8fd200250980c13546d1e27ae0c091",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "2f0024b6f64899c83f383a99eda5a10c404a0e96",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "2b319e979f35e39b342ca57fd6abf9effa5f75a06dbfb6361a12260c3aa77f8f",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/grass_autumn_03.png": {
-      "gitBlob": "36d3efc140bacea213b71bdafb236c7f67ae1e09",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "ac72038467a91869155c8890c322071f138b1da9",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "c1559fb999ecfcab6e7a5192d848f8c4cc49a1b0521bd2656be8bda998bc1836",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/grass_autumn_04.png": {
-      "gitBlob": "ef53d1cefd21a676eaeee8f9a8bcf1b57e2464d6",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "d4fc4e597cad8043ed1132a4069bd495749ce5d2",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "6575296f6b094a924c64ccfcd87c60c4452fdf98880737b1e9aaaa71419526c3",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/grass_spring_01.png": {
-      "gitBlob": "5874057fb1f423214684ed3be6bb0f82139c3fa1",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "8c413c7a4a42694680c7b2d4243df4ebb9bde524",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "594fe037743295d076a33fac538438d9a4756cf80a7ac2dd40635ee5972286b0",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/grass_spring_02.png": {
-      "gitBlob": "c758e0102d98e6ac9dd03397f2c73193229b57c5",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "2732af6f52f101072f5b152d7b028b49dfbb17e1",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "ecbe35b854950552f1082f7fce8f87658e5ca28da0c3ac21da37188c48e27f34",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/grass_spring_03.png": {
-      "gitBlob": "dcf35c697d625ae2f2e2dbb65cfef7abf0643ab5",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "246e01d6d88e31772e73c1039eb3c0c017fae4d7",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "88d1f2bfde8fc588ef199308645360d16ac7d09f82805ad0206a4db9313f04b4",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/grass_spring_04.png": {
-      "gitBlob": "12e1268a5b99ab199ace5637fd4bfdd8aea5af7b",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "b7e12035932f41a8d3654915567c8081388fb566",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "e891c27a2e4846c5b7b0b53ca2385da362f02a33cfde6fe7804daf6e928d1e7e",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/grass_summer_01.png": {
-      "gitBlob": "697d797b8a23312abe663e04c9d41f6d9be08816",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "ba3eb6c823a359b26ec6ea91317c6d0601691133",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "d1ef5bae9c3643aa35c594ab092114d6fbaaa4df24dad6d1ce8948e754879c42",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/grass_summer_02.png": {
-      "gitBlob": "871f3564dd937287ba08254cd5d68a39421d303f",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "5acd887b5a457f27828332a92900841b621041d5",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "dcbaf3c4786ba6d2804f0c924ae3b565643c34a499078c72846fde61ad772bd5",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/grass_summer_03.png": {
-      "gitBlob": "5fc57b26174a6c02936cd8c069e58de1d319158b",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "6eba6c7c3b49eccbd0790e7e9876688598028135",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "54f670ecb3c819710f583a14f4d4c10800c468fe826951b1a437cf2ab21c5956",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/grass_summer_04.png": {
-      "gitBlob": "ada494fb2d5b526848081af86d4a028cd2e1ad31",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "5020189d6c79b680d733e2b089f0f7b60cb644a5",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "162a9ca63bdd856a10b7ab6206384004a5d7f4b5bda392545d85a4de560058da",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/grass_winter_01.png": {
-      "gitBlob": "3c4f768c2000b15b404e3b8e9fd46826c7855056",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "d57d4ba2693869ecc4f4d868913219f4da382f75",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "c0decf92f86bcc8ba39eddb0814f37d67bdb5cff0d2d078e8b18221065ac51cd",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/grass_winter_02.png": {
-      "gitBlob": "7d68404ff8405c3dde92c23a21e6a3d0aa04adc3",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "e861de6b276c16f454a006f63a872bdd465b8c7a",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "50ffe83c3a4389a02dcb81c90af54d130eb88dcd0f68da14369dd8d682bd460c",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/grass_winter_03.png": {
-      "gitBlob": "5cc20708e381f560bda567f9d3c1eed4e362f6c8",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "bbbae610cd74c3a3834a05f66418d3ab9f8a624f",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "c27daef2b98edd2db4741408440574816a4eb56f302f37d748d3a9567fdb27fb",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/grass_winter_04.png": {
-      "gitBlob": "6cf9785781e5f99bc7348d53f1a98a8308c36ecc",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "640b290c05219a605dda7a5d8434e801141947ae",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "e67b69cba92212732e8b9b77b50cdcf24144f079cbeda8970153bccfdb108a3c",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/path_autumn_atlas.png": {
-      "gitBlob": "7f2e99b497269562959160b66d9ed4fbfe7d4b25",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "62c0834e6b830b50a9778ece1a879e9f387e041c",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "b4e50597013f3f67b93de61d262713342ab1e4fd142c22165114a3007041633e",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        256,
+        96
+      ]
     },
     "public/assets/tiles/path_spring_atlas.png": {
-      "gitBlob": "727d3d012233258239211b17879e17b8ee1322db",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "4406248b5e38acdc7fdf0bb41fa237b8b6866352",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "16a9aa3ff775a9e92f81ec05b70bc06d12dd307460ad757281f37d3a6c16ba5d",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        256,
+        96
+      ]
     },
     "public/assets/tiles/path_summer_atlas.png": {
-      "gitBlob": "5ba361dbfeecf93b749aece06b79c105a218aef3",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "3eba364092584498d994ee6dfd3e83c14de4ed83",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "e7e4147160fc3c8ca6ad18b0f43d625392b8f1c29162424ab7b92f9636ac1001",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        256,
+        96
+      ]
     },
     "public/assets/tiles/path_winter_atlas.png": {
-      "gitBlob": "56e56324f4a7e8b0cc6e611c642fbf3674ce23f9",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "edb059dbe2ff614dc335e110a602cf964f3ce7d9",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "22551df24ddd86a7a6135a163dc0c134006c6eb41716338ef9d26d85cc433b64",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        256,
+        96
+      ]
     },
     "public/assets/tiles/pond_atlas_01.png": {
-      "gitBlob": "f0527d49b1b05e1b2a306b157bac4e9fddcc5a75",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "964f63e1f812494db2fd8e4e880395207300cd7f",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "89fd1b09bf86e2680f5814270eac0305aaacef5b1e658519e413a5b5e9068ce3",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        384,
+        320
+      ]
     },
     "public/assets/tiles/pond_autumn_atlas.png": {
-      "gitBlob": "12965a2ed87682b03156a4b2b8f7edeba3e67892",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "35d477611d598958566b886c25bc3ced284f7942",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "8dc388fd8d57a860831431c03ab3245d3473fad18888736289d2b1b848094b05",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        384,
+        320
+      ]
     },
     "public/assets/tiles/pond_spring_atlas.png": {
-      "gitBlob": "6c98d251f6593e908c678616c7a3eca7d0ddfe0e",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "63612582606ba5b51f92c9ec8ed321ef263a6b3f",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "a52349133a9be4431e7410cc2e631849b087f2a3ac93741601452bd8f1c2d2bc",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        384,
+        320
+      ]
     },
     "public/assets/tiles/pond_winter_atlas.png": {
-      "gitBlob": "66812e66515a65fa6ad4bdf11e6ed80af829c4a4",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "6177c8bda793d60b6030dbe957cb2ff9872168d8",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "86f543a6f225474d83fb4be8d2ab94555441ce95302b342a19f7bfcaa8c5a379",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        384,
+        320
+      ]
     },
     "public/assets/tiles/soil_chernozem_dry.png": {
-      "gitBlob": "6817808c479554e6675055c54b8ba68ad4a893d5",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "6babfd7b573be45fb11794739ca6ab9c591e059f",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "040adc794fa7ad73e8784d397bcd0bd7908b51bdd9766c18ae84555dc36d4873",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        96,
+        96
+      ]
     },
     "public/assets/tiles/soil_chernozem_wet.png": {
-      "gitBlob": "a3a5938570907a7f5d3ad18cb46391cc80fc2b59",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "7c1d183484f3960762d9162dc2fde9811730f63f",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "945f5ae3d7ce25c9ba97815abff5492ceced6867cb925df57ada5c99bd03038c",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        96,
+        96
+      ]
     },
     "public/assets/tiles/soil_dry.png": {
-      "gitBlob": "d7a7016a8ba95aa7eaa6464b67fb7f7ad55439b2",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "4c5de5d83a81cca02bf6342207c4ba784f4dd4af",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "aa84eabeb12315ec998ed3365ecc2a75f092d62137725fcc39ed3cb275e45f3b",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/soil_wet.png": {
-      "gitBlob": "a5f9339dcf38639810516a43c0730440b576d7e1",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "1fc3decf7a5dbb97b13bbfc0865e2416a8477a25",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "0e2c54322bc1a16f0ceff9794450f2679f2f639c0afb3a3c194a67ded9e8ebbb",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        32,
+        32
+      ]
     },
     "public/assets/tiles/wood_floor_01.png": {
-      "gitBlob": "ea2b5dd681bdbb1dc92675f143b0ea2f39f96240",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report"
+      "gitBlob": "34c7ff8f03bfbaeecfbee5196c11b4f7c9ec822e",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
+      "sha256": "fa3b3ba9e2dd23a399d4a95b056372b6b0ede938690f7dcab2d7c7450a0548f2",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "dimensions": [
+        96,
+        96
+      ]
     },
     "public/assets/objects/barn_shelf_02.png": {
-      "gitBlob": "2efe5199bfec30fdf404e464113770074a599327",
-      "sha256": "66322fea6f910901007513c2062f50d6c5d49e6135610cfff7afca893e9fb3fe",
+      "gitBlob": "27d54788b6c70a65f1fe09ec1f05d8193dca8341",
+      "sha256": "36f65bd979292392511156608a52f0032ffe6b034ff1e72242f1064d797c19be",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "2026-12-04 owner approved simplified empty shelf concept and requested three in barn; derived game PNG pending in-game acceptance",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "dimensions": [
         64,
         64
@@ -584,153 +1138,153 @@
       "alphaPolicy": "binary"
     },
     "public/assets/icons/icon_birch_catkin.png": {
-      "gitBlob": "e59bc2c06ebd0e500e79462d6d370ff499ad5e69",
+      "gitBlob": "4ed0e5b63022920d079c61abaa1cee91a813a56f",
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "sha256": "40ed908c2632ac95393b0c5331bcf1145196509739c9c090e1e7e733d4b214df",
+      "sha256": "4f8581751207ede0c7ca54b74f20b35350faf6828fc14df86a5cee0e7b5734b9",
       "dimensions": [
         32,
         32
       ],
-      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/icons/icon_spruce_cone.png": {
-      "gitBlob": "cd04ba1f2a429dc772b7821e7e104f32083928b2",
+      "gitBlob": "0659a1c43ef63fff5b4e156fbc914bfb7dd45992",
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "sha256": "dd2ddc6cf23f56b354d342baecdf3ccebd645a0a77aa7ddb7f214859341c249d",
+      "sha256": "3aa20ede4730ccd4503004df7719954439d83cae2f5a93ab2e884b3742bdb1e4",
       "dimensions": [
         32,
         32
       ],
-      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_seed_planting.png": {
-      "gitBlob": "410529557447823b2fe3565fe6933a31cd7d4e60",
+      "gitBlob": "4955787b3a6f614a5b63993d9145d6c214f2e34e",
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "sha256": "e978b5f5d3ccb951fa5a82f48ed6f0c7868f654017fc626484335125de425638",
+      "sha256": "45bfa9a0c10195256732bdd726a03a4bbf29ceb114bf160daf1e3db7ebc0394c",
       "dimensions": [
         64,
         96
       ],
-      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_growth_spruce_winter.png": {
-      "gitBlob": "5534b38e5d5fc42a91c3bccbe154bc4d4ee3dceb",
+      "gitBlob": "7264b745f24a8c51308a316efa00d909e5063a7b",
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "sha256": "9ff6e615bef89752be78f84f30a1f8a992fab7dc0b6f22226910a3d6fce77bfc",
+      "sha256": "8df407a0d6008bd47b1a8bc198084e519abe55c41e623c02e1e4711150a352b1",
       "dimensions": [
         320,
         96
       ],
-      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_growth_spruce_autumn.png": {
-      "gitBlob": "07beaa541a6e3a409a9c9cf38e0a21e8676a3b6f",
+      "gitBlob": "119a64c7b9e6761d89a169576ec38111b20f9d6c",
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "sha256": "d4b9ad5d32af5c19662963899d85f064f197cf675b9a1b500c0d6bf78d6f3fcc",
+      "sha256": "56dd37f05ca156b3629b5b5d12a8c7393b0328751707105bbdbdb38647b9ce3c",
       "dimensions": [
         320,
         96
       ],
-      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_growth_spruce_summer.png": {
-      "gitBlob": "9ce0f7281a16e8102a479bba8796c62e15c85608",
+      "gitBlob": "77a1b44880f893814286835a380fd8319e2de651",
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "sha256": "22048c3bd39fec83ac79fc82de6205d74945d786c8d9ab0dad33c6c61d15f4a4",
+      "sha256": "9a893a189f3b169a24a3a895d3c798ce3a72d87a20408f59bb3999fac1e762ca",
       "dimensions": [
         320,
         96
       ],
-      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_growth_spruce_spring.png": {
-      "gitBlob": "60fcfefa7bf6554e388d528b0983f274fb8a93b0",
+      "gitBlob": "b0b2eabe5e4a5e39afae18757e6a139b288e08e8",
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "sha256": "c8a19ae3ed9fbf139a3e713d1c66aacc2c9d19f9fa23537b6a3c5afaba2a3442",
+      "sha256": "1c002b13141de862a239ca99a5a5a838b8c25c3a50b4ecce108cddc8213759f3",
       "dimensions": [
         320,
         96
       ],
-      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_growth_birch_winter.png": {
-      "gitBlob": "6864ea214deebf65740682fa769a1485ccf5c4f6",
+      "gitBlob": "e2e5d2b8de21b887a22ea998346d5eba5108ce1f",
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "sha256": "b4da393e15cc9056f39f87e6add8a0b4ab91e430f90b67aaee40c617e79b9204",
+      "sha256": "287e98ce6026b3a8c5459db2beff36006edc34a56d22549161ace89b65833b4f",
       "dimensions": [
         320,
         96
       ],
-      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_growth_birch_autumn.png": {
-      "gitBlob": "84b18039c30eacdd4674fd421bca72f6f553e5b7",
+      "gitBlob": "ff9d7624110a475063ca511757feaae80d03f932",
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "sha256": "b1136e8c78af8f5b33b7ca32e9122d7ce5fe543a02ce1b1dc1378a8b40f9d8d0",
+      "sha256": "e4889437dc4b6bb3a3cd6f43b69192a2a38c4fb27311fc01a33c6fcf25ad9eef",
       "dimensions": [
         320,
         96
       ],
-      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_growth_birch_summer.png": {
-      "gitBlob": "2c9ef630687b52d26d6d002c20cd0d92b3f039ca",
+      "gitBlob": "ab2f715d1636298353ba85869cb2cb4ee8b0c3e9",
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "sha256": "0685bcadff994121d33bea6dada3139e22cefeecdac4a421c93e0344cd7ee900",
+      "sha256": "ef3f80e0d112696e2d50c368d976cdc5436106f8934855923e6f2ebed89b5167",
       "dimensions": [
         320,
         96
       ],
-      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_growth_birch_spring.png": {
-      "gitBlob": "f06feff81216a6bc69a261e39e5cdefae40cb03b",
+      "gitBlob": "333c13df6bcab951e0ad938b4f2e60ddbcde4518",
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "sha256": "36b2660c5249f91879746e31ad5f6b216530913a2387e3568dba6d4977e0ea60",
+      "sha256": "250d1c1eeefb1977eda0e30c3dbda01937f85374269c6edf95dadf1af0ab1ef2",
       "dimensions": [
         320,
         96
       ],
-      "approvalRef": "2026-12-04 — owner requested growth mechanics after reviewing birch, spruce, planting and simplified seed icons v2. Exact Drive bytes, trial PREVIEW; Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/stove_open_01.png": {
-      "gitBlob": "115504be35d75b1fe65bcaca2c8e8973fbe34217",
-      "sha256": "a2cf77b8d67916597ff5f79db48215619d824668895d262e4871806f616d0927",
+      "gitBlob": "75a225b9e10425c00077013e089207c061eea216",
+      "sha256": "f507bfdf32a845884603492faee93e41f97549cc76112424091b875e6c8b97ac",
       "dimensions": [
         64,
         128
       ],
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "2026-12-04 owner approved exact open stove and six-frame fire preview; lossless indexed PNG of approved pixels, in-game acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary"
     },
     "public/assets/objects/stove_fire_6x64x128.png": {
-      "gitBlob": "65d7764d13078d47eec5b7608bdfe1edb640065d",
-      "sha256": "ee5baa569bbd17a1a2bc36d508b0f3da0ae8f304750da7c8affb22adb1872b57",
+      "gitBlob": "a556094062e1a5e3a8c0dbd75a3935961c294a05",
+      "sha256": "7fdcea0669ba5a437bb20af1e8b1705de040f0f55bbdda247795599b98001cca",
       "dimensions": [
         384,
         128
       ],
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "2026-12-04 owner approved exact open stove and six-frame fire preview; lossless indexed PNG of approved pixels, in-game acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary"
     },
     "public/assets/objects/rain_splash_6x16.png": {
-      "gitBlob": "932d1c25a4e0f428cf0cef70793e39653e2535aa",
-      "sha256": "53149b9e65e8346d6ece98c2b681803010d1db1d96dc5f41f734f4777d7b3a24",
+      "gitBlob": "21dc24573c80191e80e5428d532455e23d1ab90e",
+      "sha256": "8ceb7eaf50c09d9bd07bc90586b210e72732fb5165170c09f2914e77bca1fb26",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "2026-12-04 owner approved transparent six-frame rain splash and requested rain implementation; derived native PNG pending in-game acceptance",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "dimensions": [
         96,
         16
@@ -738,10 +1292,10 @@
       "alphaPolicy": "binary"
     },
     "public/assets/objects/snowdrift_growth_6x96.png": {
-      "gitBlob": "4a078ccb99ed75fcb3d567ee2e8670752fe95932",
-      "sha256": "acc6b09fb1f57607e68bf0da8303a70b483fd75355f9e004e7b5969e98dc1679",
+      "gitBlob": "2448b28fc39e4083dfc47997e435dad3ad22d778",
+      "sha256": "f341358b9ed347cebabcee729852ceac1eff55fe597ddeeabd689e890cdeb49d",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "2026-12-04 owner approved simplified six-stage snowdrift concept ('Да так лучше'); derived native six-frame PNG pending in-game acceptance",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "dimensions": [
         576,
         96
@@ -749,397 +1303,419 @@
       "alphaPolicy": "binary"
     },
     "public/assets/objects/environment_fence_2x40.png": {
-      "gitBlob": "e0cb34995020621299ffea4c2ab4e6ad376d1220",
+      "gitBlob": "307044aa4d200848bb4c9477535ae8c6390ba6b4",
       "status": "APPROVED_FOR_PREVIEW",
-      "sha256": "61fcfbb35550017c49933e054321b8a02908bcc1244c9b9703da03e4e12037fb",
+      "sha256": "e8f788bc13b2a768a849f636166c7c743e4849cf89f472d6f387af0fed983dd4",
       "dimensions": [
         96,
         48
       ],
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 — владелец: «Да» после показа трёхъярусного непрерывного забора; адаптация утверждённого оригинала с общими столбами, PREVIEW."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/icons/icon_fence_section.png": {
-      "gitBlob": "ae84d5ea2ab83dde057d053ae7bab8b47863bac7",
+      "gitBlob": "24e93692c3bb4a65e61201cf9d2f38d8d147ae15",
       "status": "APPROVED_FOR_PREVIEW",
-      "sha256": "f90c2333233d9f70e4da0b127e106e66d9fe740e956d76dfbf54796c4b0f0924",
+      "sha256": "e151f7b70bfea721d131cbebe33dfac19edd0940d67207d391e06288c825ce4a",
       "dimensions": [
         32,
         32
       ],
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 — владелец запросил строительный забор в инвентаре/DEV; иконка из существующего ART-07A без новой графики."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/cellar_hatch.png": {
-      "gitBlob": "e1de899a79457a1bd09b58e49ad57975cd8f8f0a",
+      "gitBlob": "59e53e7a1359d731ba51ead3becd4283dcfcc796",
       "status": "APPROVED_FOR_PREVIEW",
-      "sha256": "c5a59e0f62474fc76027ab31ab23e2fa5c53fe1abfffabf948ae8355d7fedc2f",
+      "sha256": "dac9879e3454360b8492af936d549f78b104f3f8a468d9001f15c409828e2962",
       "dimensions": [
         32,
         32
       ],
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved wooden hatch and requested placement in home; exact concept cropped and nearest-neighbor adapted to one tile; in-game acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/home_window_8x32.png": {
-      "gitBlob": "21204e05c2508e35e4d3f664f329d62860061977",
-      "sha256": "c82e2756f6b4d71dad6090b13218e384bd0d136950f353e1abf23674679670ea",
+      "gitBlob": "d145aae5b658c578cdd7ab7e9b325a63ef1e1e64",
+      "sha256": "685ab3104fecdaaaa6df8d29cdfa591e3d90c6cc5495a4c9ebb18eab1c88e1c8",
       "dimensions": [
         128,
         64
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved simplified eight-frame window sheet and requested in-game placement; cropped and nearest-neighbor adapted to 32px cells."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/cellar_ladder.png": {
-      "gitBlob": "c71dbc8bbb69be864531d99e465597122c9482a5",
-      "sha256": "095873dfd459d17a10d40234f8008466b6953080bfdb6d3f4d62392badff30c5",
+      "gitBlob": "7a6c152085402dc12addfa158278033e299436e7",
+      "sha256": "7f210839850cec8e52d5d01019115bd4c099557f5d941d6611a12065b75b9155",
       "dimensions": [
         32,
         96
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved the wooden ladder and requested it in the cellar; approved source cropped and nearest-neighbor adapted to wall height."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/cellar_crates_4x32.png": {
-      "gitBlob": "50789c37e52bb1973d126e609e2eff37229e5238",
-      "sha256": "12e57342f5b61a8c64129097a1fcbe73000d42fb682150c8294ee24252403756",
+      "gitBlob": "0300e5b7ea0be121fbcc7ce269b7855ec366eb40",
+      "sha256": "f88a07ff171ecb727cf8621600991875ef703bfc5f188cee13d399d507e281c7",
       "dimensions": [
         128,
         32
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner requested trial import of latest flat top-down crate variants matched to game style; each frame cropped to full 32x32 tile, nearest-neighbor and binary alpha. In-game acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/icons/icon_sleep_morning.png": {
-      "gitBlob": "dfce9d16e9ae53a8ce360f97a09b0081ac4a9e97",
-      "sha256": "49c93d49bb39aaf983c3b4693a61dda40f579c498249e47373b3ebd794dd1e84",
+      "gitBlob": "9a77008a30b2bba0340685f2b92598e8c444490a",
+      "sha256": "285767bdd3460c3af1ed4e1b100fff85076118b03f5dffc4a2161f344ef7699c",
       "dimensions": [
         32,
         32
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner requested four time-of-day icons and their integration into sleep dial; approved for trial PREVIEW. In-game Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/icons/icon_sleep_day.png": {
-      "gitBlob": "695b9fae6f35d3e4b54b6202821ade2571bd3b6d",
-      "sha256": "ce8738b2e7a2a9ced700cafa6ab679bb8b5bb5f80469095230198dcb01b5b695",
+      "gitBlob": "bd50b37958e9d0a6667f8330ba2c47793e3c11ac",
+      "sha256": "52f3cca3d7543081a272786c68e6a92c9b59e64d48ba56211c01f5ed28af46d3",
       "dimensions": [
         32,
         32
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner requested four time-of-day icons and their integration into sleep dial; approved for trial PREVIEW. In-game Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/icons/icon_sleep_evening.png": {
-      "gitBlob": "3307357528593798faa80114f16ce76d0605e0dd",
-      "sha256": "08d573944304b3dea345e7f9736d3905be7bd1978b17fe36b038114748596abc",
+      "gitBlob": "c9abc24a6b0e387cb4ae59490016184681f7274f",
+      "sha256": "17a53e9e239766017a92e3cc30afc7d2bdd55473e7416ba3024b8ae1a3740028",
       "dimensions": [
         32,
         32
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner requested four time-of-day icons and their integration into sleep dial; approved for trial PREVIEW. In-game Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/icons/icon_sleep_night.png": {
-      "gitBlob": "262b1d71804066d74b794fa81fad7d0e9e5320d2",
-      "sha256": "2ef3bfe4a04a7de6768d0698ca1be29af8be107ec5f26bbfd7d2f121a6a618d7",
+      "gitBlob": "d06ad886497d1e7cdc9d03ac6dc51431928cd3ba",
+      "sha256": "85af865f02861988aba92666d8c2a2192c817e510141056292d8d197331a7e6d",
       "dimensions": [
         32,
         32
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner requested four time-of-day icons and their integration into sleep dial; approved for trial PREVIEW. In-game Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_spring_04.png": {
-      "gitBlob": "f5cca67e4e37d47df55ae9b70aeef60bfc217ec4",
-      "sha256": "e07ca3b81429e2943b04e3145881d14d7d57e52e1ef0ddc6084c57eb79b0682f",
+      "gitBlob": "dc8a177d0492e0891cf2b4fef810ae0ae0222361",
+      "sha256": "f5cc714394e9f9fea57149830c0e01b0af51008612fcb64836e09bca9a63f057",
       "dimensions": [
         64,
         96
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_growth_pine_spring.png": {
-      "gitBlob": "ad1d60d2cdb3762afab369f12f1f15e6c3b90c18",
-      "sha256": "0028e68f42cca0a71a2c8bc5158f80a7d9b9fb8bdd83ccc20535c7cc93956dac",
+      "gitBlob": "acc2d011814f62618b042b3b4abd3df4f97bc395",
+      "sha256": "61f6fa3ab871cfeff00f10cebd94068bdcf463e7151e14ea14bf55558089c556",
       "dimensions": [
         320,
         96
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_protected_spring_1.png": {
-      "gitBlob": "73367cf436f9247df217a3b3e28380f4327561fc",
-      "sha256": "37c971ca16266ae4d0feec5d01fcdb03b322dc147ed810a85cfee72997ab1398",
+      "gitBlob": "956c064e39f78ee2a621e1a40fd46a79f323e8ae",
+      "sha256": "e13e545177387969d9fccf6a72ba49c7c2c7791a26dfe93db4a214627915704f",
       "dimensions": [
         96,
         144
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_protected_spring_2.png": {
-      "gitBlob": "76bc8df086a492430a2ac506d0f2c3db31715310",
-      "sha256": "9f54d5c44a4651aef3cb339b9181c9f1f4876fdf31c68e0b213d2b654ade727e",
+      "gitBlob": "d6972f2edac4089978922a3d825ba8c8d1f61412",
+      "sha256": "a923f442e37768bac2ffb32e56ab22703a9a7caaf88b54d7a765c1673a5d3c63",
       "dimensions": [
         96,
         144
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_summer_04.png": {
-      "gitBlob": "adf6e539f6c84b7195a60a3802b39ed7a7a204c0",
-      "sha256": "79383bb17441044fc533fa1207ac58618a602cade39560a112659cfffde5a173",
+      "gitBlob": "29e201ed59754625be42d4e1115b19a642f8f77e",
+      "sha256": "e1aa624e8353e2cc0a5b33278c00ad4afa0fd8eee1a8458b146be4f882740bfa",
       "dimensions": [
         64,
         96
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_growth_pine_summer.png": {
-      "gitBlob": "3e9e35c72808e34694a3a9e80f90bee6f545cd46",
-      "sha256": "bc471f2ada52e249ad4f2cc4b314bf84f7e6f3792c1fda6f96bd40e32ec9de66",
+      "gitBlob": "1498ec70db1d7095f072ea62737779486844ca2b",
+      "sha256": "d6b291ded9d1888d4f891f882ed2b8373b0d6740528a0b9ee2a6bf5e9621b17e",
       "dimensions": [
         320,
         96
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_protected_summer_1.png": {
-      "gitBlob": "ca058f0de916b33495a4c63070c5776e2943ab41",
-      "sha256": "c25c3de53910eff945a5b6ca99f2089b89d63c8907ff4ce672f08932ff441da0",
+      "gitBlob": "100858e7b2092d307cfdf05d36b0948bbcb62a33",
+      "sha256": "75eb4ff94d4426d3e5e6c34d0ff75fa9b4707debac011c81a7cecb3b1e491003",
       "dimensions": [
         96,
         144
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_protected_summer_2.png": {
-      "gitBlob": "e1ded4efbbb01bc384110c8cb485d8e8f1e8e197",
-      "sha256": "e47ca3206fa52420e396664a5643b48495cd998a026e5959f814674797c2f796",
+      "gitBlob": "cb571e1b79e1c399f163819c4639a08591536767",
+      "sha256": "c2d82695f0ea84fb6d7ddbc37c177cd3b80b0c91a95e1ecc7ab6de802cc058b4",
       "dimensions": [
         96,
         144
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_autumn_04.png": {
-      "gitBlob": "ce627d47f0de11062ff92bf5f6e1849d8954a087",
-      "sha256": "e2b792fb6ede252c15e773207abd0462a3ce4b16734300c44c8b4b27e23e2f88",
+      "gitBlob": "b2d1a1ac949e75a91270723ff4570dc5f8d6742a",
+      "sha256": "f58d449bc82608f51e3025789bf3efe21e26cc884fc57f403ba667f9e719e4e0",
       "dimensions": [
         64,
         96
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_growth_pine_autumn.png": {
-      "gitBlob": "202537e5568a03d03901b1f4d9e5524a6705f039",
-      "sha256": "275ca533dfef650ea9e7ac357defa8f06fb4a72c0d87ac99dafa32ea0ce93a69",
+      "gitBlob": "b34933bad0bb93664ef6ac1ccde9dc337b2e8bf6",
+      "sha256": "e9e30658ebdc1cc909b8d638f6a4d7c58d4a1fe7b35d97552d2ef4194c01566b",
       "dimensions": [
         320,
         96
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_protected_autumn_1.png": {
-      "gitBlob": "af5b89918c07c99326a1fe2c5dd2f9b20befac4e",
-      "sha256": "21677814210aa6043bdcb790e7b218a8f6a25e2cf4b60d937491987dc978f224",
+      "gitBlob": "38c328a8f26517275b9d7351ae41ff6ace1305d2",
+      "sha256": "e0c9e7f96cb36300c4aacde0ee695f97437ffc1459255827376c66ded8aa03a7",
       "dimensions": [
         96,
         144
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_protected_autumn_2.png": {
-      "gitBlob": "5b1c96def216117dccfbdf71f781673254289386",
-      "sha256": "f48b0f225fee1e886c1743748364cd40524ca8977449f369bce37987720b0b18",
+      "gitBlob": "9eca3e01bc8d489ca40d50e0c678c3767127503b",
+      "sha256": "86534a5bbf290f7a1c07f893442c4d7be4b9f2d888ea0c91d7e2352c427cc997",
       "dimensions": [
         96,
         144
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_winter_04.png": {
-      "gitBlob": "080c45b39e5b0dfc328aa16544d4fc85969fed06",
-      "sha256": "833d7d25e8e25d917619b05c0c9e283711eec983e5712b72333f7e20df25715a",
+      "gitBlob": "b11717aace245eacfe26c5c4f26e0a33a169c167",
+      "sha256": "b33e05b16b995146922158968f6d21fdd7efb8f3c50ba04a168b8045cb48dbbf",
       "dimensions": [
         64,
         96
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_growth_pine_winter.png": {
-      "gitBlob": "88c79aa5bc4b60c75bcb26f6277a886b08eb0dd9",
-      "sha256": "8ef5659d3da82a381a439cf310b6fb978890fd84ff85a03574942ca07f671f5d",
+      "gitBlob": "dc52ad45842261e98460631e2d9752ae5942bd18",
+      "sha256": "58f26a4247bc21dfce8671b5178f540cf3e6d53249d2fd2cc1071f792988a198",
       "dimensions": [
         320,
         96
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_protected_winter_1.png": {
-      "gitBlob": "9c788c7fa1a48bcaebc5d7463375705799daa786",
-      "sha256": "14a40dcdbc8d0a7f4849e6a6677a02d06ba61b3b063deebdea4f57cab20919d9",
+      "gitBlob": "081e05931d4fa74647a56679e4787f4db63cfd88",
+      "sha256": "cd948ff53dadf24352491c77b5003bf6255842fea55e772c20b8d5e1359c9525",
       "dimensions": [
         96,
         144
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/tree_protected_winter_2.png": {
-      "gitBlob": "b466b2cc3a9d153cd6408190f7456629ff4c19c8",
-      "sha256": "12c8a01a78c9e643c47cea0bcc591471309c5ef329655e925e91a395566bb814",
+      "gitBlob": "48fae6c59394a0047873bb9de4219ad9d073672f",
+      "sha256": "a7a3b1ea56d82f4de30f47b9e3da06fc86d8b9257c2483afaec6b680589d8f35",
       "dimensions": [
         96,
         144
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/icons/icon_pine_cone.png": {
-      "gitBlob": "f6e3f211ab70645c26590b7c90b51860f87f2a3d",
-      "sha256": "c65374e28d957315fbc0d5f675ed249ebb787789d9102e1dfe5925331c2ed319",
+      "gitBlob": "0505a427efbfa8a58eb95f3ba75a78f479ff9d1e",
+      "sha256": "bfa01ceab727e29168afda7a85c39a1aec2f6ce087ce2bf208ebb4b5201429d0",
       "dimensions": [
         32,
         32
       ],
       "status": "APPROVED_FOR_PREVIEW",
       "alphaPolicy": "binary",
-      "approvalRef": "2026-12-05 owner approved tall thick and thin protected pines and requested forest planting; previous seasonal pine and growth concepts adapted from exact shown originals. Trial PREVIEW, Android acceptance pending."
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/tiles/estate_hill_spring.png": {
-      "gitBlob": "7f543289bcaee60211995ec938b1ba688d17c811",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report",
+      "gitBlob": "b02179f17651fda52f2de4458ec94594eb32eb53",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "allowed-partial",
       "dimensions": [
         256,
         192
       ],
-      "note": "Exact dev.95 candidate, pending owner acceptance"
+      "note": "Exact dev.95 candidate, pending owner acceptance",
+      "sha256": "d510aa2222894ee6f0a78a21eb55643784ce1e8ea0389c98100c990e61e7d620",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "alphaReason": "Original alpha channel preserved pixel-for-pixel by approved safe recolor."
     },
     "public/assets/tiles/estate_hill_summer.png": {
-      "gitBlob": "350fb7e1e3002770cfcb6703c7f8780375db25b7",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report",
+      "gitBlob": "1db195f59ac09ec595e6377dfaa63833cae3aec1",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "allowed-partial",
       "dimensions": [
         256,
         192
       ],
-      "note": "Exact dev.95 candidate, pending owner acceptance"
+      "note": "Exact dev.95 candidate, pending owner acceptance",
+      "sha256": "357f03c68811732c847c50f4a663f285b9292ea010c9e743a55536f9f3e6f2d7",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "alphaReason": "Original alpha channel preserved pixel-for-pixel by approved safe recolor."
     },
     "public/assets/tiles/estate_hill_autumn.png": {
-      "gitBlob": "3671a69a3e589b5b4ac9380e6e3b600457b5d0bc",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report",
+      "gitBlob": "2e8104ba2050df383cb234fa41d068671eadb25d",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "allowed-partial",
       "dimensions": [
         256,
         192
       ],
-      "note": "Exact dev.95 candidate, pending owner acceptance"
+      "note": "Exact dev.95 candidate, pending owner acceptance",
+      "sha256": "5dc6520b21ababa581a7e5206ed1c82c07826e514e00c1ca154204d2c89a558e",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "alphaReason": "Original alpha channel preserved pixel-for-pixel by approved safe recolor."
     },
     "public/assets/tiles/estate_hill_winter.png": {
-      "gitBlob": "2c2f4af57070ed93bbf440dfcf7d022efd7b2c1e",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report",
+      "gitBlob": "e279f3028858789d798fbbf8a113ec0b61e98bc1",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "allowed-partial",
       "dimensions": [
         256,
         192
       ],
-      "note": "Exact dev.95 candidate, pending owner acceptance"
+      "note": "Exact dev.95 candidate, pending owner acceptance",
+      "sha256": "da76d22763724ce6194d48802c1aab45a90daf3a61985b1ba2169b02b973edb8",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "alphaReason": "Original alpha channel preserved pixel-for-pixel by approved safe recolor."
     },
     "public/assets/tiles/irrigation_atlas.png": {
-      "gitBlob": "f2f85bbfc4cfa15c5bc0ad312d03c51183e21862",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report",
+      "gitBlob": "ba81ba25deeb9e2214d5da559947146018833fdf",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
       "dimensions": [
         256,
         128
       ],
-      "note": "Irrigation candidate; technical normalization, owner review pending"
+      "note": "Irrigation candidate; technical normalization, owner review pending",
+      "sha256": "3f006594f2b1281d5f24b464ca1b3761c6dd96a2c5284cab83743dd610c6e64c",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/icons/icon_irrigation_hose.png": {
-      "gitBlob": "d6253d13948da5d2d66f65866c04a51fe8303505",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report",
+      "gitBlob": "c11430ce63a193f5ddd8a878365dcd55e3c01a50",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
       "dimensions": [
         32,
         32
       ],
-      "note": "Exact 32x32 crop of irrigation_atlas; pending visual acceptance"
+      "note": "Exact 32x32 crop of irrigation_atlas; pending visual acceptance",
+      "sha256": "bd7cd2175924f135906c148c11a488c94f1313c5b7868fe13261a2b36edc3bca",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/icons/icon_irrigation_splitter.png": {
-      "gitBlob": "7f1ba9eba6715b42f197853d236b2add758534ec",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report",
+      "gitBlob": "2fffaca9995fedffe48ec479025e68b45e6aaff0",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
       "dimensions": [
         32,
         32
       ],
-      "note": "Exact 32x32 crop of irrigation_atlas; pending visual acceptance"
+      "note": "Exact 32x32 crop of irrigation_atlas; pending visual acceptance",
+      "sha256": "727825283a8fded858a28e981ad257a5e3d14ecfc21310ef17a04b1f2932919a",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/icons/icon_irrigation_pump.png": {
-      "gitBlob": "d7535df1c2fb5d44d7a340e1a4167333cadcc844",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report",
+      "gitBlob": "988ba5f33b679aa5ed277e1057c7ba55cfa4fe5a",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
       "dimensions": [
         32,
         32
       ],
-      "note": "Exact 32x32 crop of irrigation_atlas; pending visual acceptance"
+      "note": "Exact 32x32 crop of irrigation_atlas; pending visual acceptance",
+      "sha256": "e34a17070e75e0d5bc06d39a4291965d1b3f0a486e3e04aeefefe464ca5c9579",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/icons/icon_irrigation_sprinkler.png": {
-      "gitBlob": "f094d082c5fcc407bb63543b9d753094db1c166a",
-      "status": "BASELINE_NOT_REVIEWED",
-      "alphaPolicy": "legacy-report",
+      "gitBlob": "840f3f5dfc59221287e41731b9d524e2b1d656a3",
+      "status": "APPROVED_FOR_PREVIEW",
+      "alphaPolicy": "binary",
       "dimensions": [
         32,
         32
       ],
-      "note": "Exact 32x32 crop of irrigation_atlas; pending visual acceptance"
+      "note": "Exact 32x32 crop of irrigation_atlas; pending visual acceptance",
+      "sha256": "1421f27792f2aa10197bee7c3123224ce58669790c8dfd28a907eaf5e3b0baeb",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only"
     },
     "public/assets/objects/sprinkler_spray_6x160.png": {
-      "gitBlob": "54ea4bb2c6ed64d72c3cb5748de8ade14fcb9fbd",
-      "sha256": "ab9096a6b2f9a4aca77330d5d114a6b5365fa723f86159a15c4c9c7de6c76df5",
+      "gitBlob": "adbf1e4796385b791c86a97eecfaaa59952e23c4",
+      "sha256": "a717274cf3630b36fd45528bc7ea7a85447d2ed28fcd83b0769d160a182dfa32",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested import of generated six-frame water effect, 2026-12-07; DEV only, pending Android visual acceptance",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary",
       "dimensions": [
         480,
@@ -1148,10 +1724,10 @@
       "note": "Six 160x160 cells, original source 4371190cdd916bba8d4a6d8ebfcace235298fae6f1360417a20e4ddc995f3ffa; threshold alpha, nearest-neighbor and opposing jets about fixed origin."
     },
     "public/assets/objects/village_shop.png": {
-      "gitBlob": "bea5fb7b8e60750c8efd941a181aa2f3fdcd7f92",
-      "sha256": "261c6f8199b48ef27b2e0e77c7addeb339fdb3eee09d1e3bdb34a83b4e4cb9ed",
+      "gitBlob": "93f66a6337f8ff115b476b936fe9d5653e54ace2",
+      "sha256": "e6aea957a26cfc935a11f0f00ebe22e1318a4f1ff896097999d6c646f05a8e71",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary",
       "dimensions": [
         160,
@@ -1160,9 +1736,9 @@
     },
     "public/assets/objects/village_house_old.png": {
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner-approved temporary village layout and dev.102 visual prototype, 2026-12-08",
-      "gitBlob": "607eef63fdb398b186605111642b7a886fa44bbd",
-      "sha256": "91775913e23f8d7f4dc25a3d158b7238ebcff64ebb5443e3e8f3b7f2b64b914f",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "gitBlob": "d415c6d55f5381eb3ea05c13913937db3f465ef7",
+      "sha256": "2b03e014402a00575b3997d3f8db890d9a68bedb97601858dc34342545d90080",
       "dimensions": [
         160,
         129
@@ -1171,9 +1747,9 @@
     },
     "public/assets/objects/village_house_corner.png": {
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner-approved temporary village layout and dev.102 visual prototype, 2026-12-08",
-      "gitBlob": "a708aa6bd907f5fc8cd7295e27056e2fd79ec260",
-      "sha256": "8d2e36e1fa0872ba2ec54a2892f966a194ff476ef5642e9edd880accbadab9cc",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "gitBlob": "d1ab01c008ca1d2c384882cc1f66608587932149",
+      "sha256": "5d5395b3eb0537ff8de6186b4d1512d812fc4b4819e2922a7882cafbd9eddf40",
       "dimensions": [
         192,
         144
@@ -1182,9 +1758,9 @@
     },
     "public/assets/objects/village_house_tall.png": {
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner-approved temporary village layout and dev.102 visual prototype, 2026-12-08",
-      "gitBlob": "dcd2b731f5945095887836612634f6db9c9b921b",
-      "sha256": "f6aad078d2733bb180258835400f1c6ec836828972a30470137f826233789628",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "gitBlob": "82c435b5b12c3509ae53142f6837ee0d822b2134",
+      "sha256": "c90569f3317ca52d1475956cb57627d1f67580244e7bb062d4b6aa8d4be54753",
       "dimensions": [
         96,
         195
@@ -1193,9 +1769,9 @@
     },
     "public/assets/objects/village_fence_green_atlas.png": {
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner-approved temporary village layout and dev.102 visual prototype, 2026-12-08",
-      "gitBlob": "33956bd320dc6ae0b95ccb69349a0192b207423b",
-      "sha256": "154afcce858279607021241a3614f65edc5d9deb3cb030f6f0f44f0c062d7194",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "gitBlob": "ade5718abe2d4ef4e4455c79d61fc7799e381e7e",
+      "sha256": "862b56cd8e31274fe2544b431ccaf8678ab82dcddd4a82f6c2b8ec33220f50e0",
       "dimensions": [
         120,
         120
@@ -1204,123 +1780,123 @@
     },
     "public/assets/tiles/village_road_spring.png": {
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner-approved temporary village layout and dev.102 visual prototype, 2026-12-08",
-      "gitBlob": "0836544379ab5d8ab99da45243d5b528e915cd06",
-      "sha256": "9fa0e85a28e5591a6be58fa7995943c1b29691765fb8f994798b473a2586e341",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "gitBlob": "e5446306abe635ecb7922daea180784c97931503",
+      "sha256": "7a3655ee69c11d84862ebb35fa20e4dc80084a8183cbec69427160ae9ed26c06",
       "dimensions": [
         128,
         96
       ],
       "alphaPolicy": "allowed-partial",
-      "alphaReason": "Preserve 256 existing partially transparent edge pixels from the reviewed road atlas; blended over seasonal terrain."
+      "alphaReason": "Original alpha channel preserved pixel-for-pixel by approved safe recolor."
     },
     "public/assets/tiles/village_road_summer.png": {
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner-approved temporary village layout and dev.102 visual prototype, 2026-12-08",
-      "gitBlob": "a5174dc38fbcd5e5eb7d878281f1ee412277e08f",
-      "sha256": "2a2e8837812cf731cb29043f9e2b8a64edcca9b671cfb022071a81f87d2290ec",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "gitBlob": "7be505dae43eb3da88485c31039cbd365e8f217e",
+      "sha256": "03a0ee7c19737e86321712026d22ae644e486a3208c8a87aa8c7182f1a9101e4",
       "dimensions": [
         128,
         96
       ],
       "alphaPolicy": "allowed-partial",
-      "alphaReason": "Preserve 256 existing partially transparent edge pixels from the reviewed road atlas; blended over seasonal terrain."
+      "alphaReason": "Original alpha channel preserved pixel-for-pixel by approved safe recolor."
     },
     "public/assets/tiles/village_road_autumn.png": {
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner-approved temporary village layout and dev.102 visual prototype, 2026-12-08",
-      "gitBlob": "5c58b063408e629ac21f3212490b68f6bee56078",
-      "sha256": "063406b179575fba17498db2e429ad33b5bfa093c93e210c4645abffeaafe86d",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "gitBlob": "00bd349860e59e4888bb55f7ada5603601625e97",
+      "sha256": "0b373b4f3750e79d1458dd72b477a17b57770469fcf143b1d7cc895e7200d93f",
       "dimensions": [
         128,
         96
       ],
       "alphaPolicy": "allowed-partial",
-      "alphaReason": "Preserve 256 existing partially transparent edge pixels from the reviewed road atlas; blended over seasonal terrain."
+      "alphaReason": "Original alpha channel preserved pixel-for-pixel by approved safe recolor."
     },
     "public/assets/tiles/village_road_winter.png": {
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner-approved temporary village layout and dev.102 visual prototype, 2026-12-08",
-      "gitBlob": "4fea16f6d28c05bb076614c278f9788b816f8b12",
-      "sha256": "6931799705738c68efec5af5d66c8facef5f91a1d24e09cca4879dde6803b801",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "gitBlob": "6295f0ec7d2b13a9521aafe30d69637edf973a79",
+      "sha256": "4ccb7e28c7f92e1056eb00958744b2f206e18c4906ce7f6231b95a6a3fb232a7",
       "dimensions": [
         128,
         96
       ],
       "alphaPolicy": "allowed-partial",
-      "alphaReason": "Preserve 256 existing partially transparent edge pixels from the reviewed road atlas; blended over seasonal terrain."
+      "alphaReason": "Original alpha channel preserved pixel-for-pixel by approved safe recolor."
     },
     "public/assets/objects/shop_floor.png": {
-      "gitBlob": "2fbd8362bd8af58c4ada9b90a21a9b3387b3f8e9",
-      "sha256": "a16f8c13f180fd735240e7ed1177553e90cf1848df11c5855cd6fec90ea29e34",
+      "gitBlob": "867bfcf5448885138dd304bdb7ce993fe1ffcc91",
+      "sha256": "006fa78c46cba8c892fb9d3df1d697533827cc1950616b7d246dfd2fbf378b00",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
-      "alphaPolicy": "opaque",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "alphaPolicy": "binary",
       "dimensions": [
         32,
         32
       ]
     },
     "public/assets/objects/shop_wall.png": {
-      "gitBlob": "d9df9d7629011eeca9ebdb1dee79651e92ac1942",
-      "sha256": "4e4b0aa562cc349658101ff7883d5fe0917d7c857365b9dd8c1168f8e0d8a757",
+      "gitBlob": "13d7bb65939065bb11bef043c6643ae59556ffde",
+      "sha256": "7b187075f44d3344b767cb16dcaaf86311f8fdb1cf2fc244af7071dfd3357ca7",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
-      "alphaPolicy": "opaque",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "alphaPolicy": "binary",
       "dimensions": [
         32,
         64
       ]
     },
     "public/assets/objects/shop_left.png": {
-      "gitBlob": "bb75151bef10212aeb8c397ef2ea9f75e620c158",
-      "sha256": "6c1f885c21141cd55ade55ba18b413e91462d5efbf128ef4a1cbe9418cb708bc",
+      "gitBlob": "68bbb6c02d3d3f6067bd8260401295b86547bacc",
+      "sha256": "68ec6cc8873f7acb5606e1e95d655c908e7ed730a68789f47e588f97a2a21927",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
-      "alphaPolicy": "opaque",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "alphaPolicy": "binary",
       "dimensions": [
         12,
         32
       ]
     },
     "public/assets/objects/shop_right.png": {
-      "gitBlob": "80f8cfa106d2cd693647ff84922f8ea15ffe4b9d",
-      "sha256": "9e7e2c84b767d44b37cf75934e7c99c6d3146b97d35de77dbf2d0f90387516bc",
+      "gitBlob": "07cc14a01ba9897a8f2eb48c437c551d41f2d0db",
+      "sha256": "b4e75b0761322f09c96daaa64394bf197abc7fdcc7439f08a295ea11ffabe757",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
-      "alphaPolicy": "opaque",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "alphaPolicy": "binary",
       "dimensions": [
         12,
         32
       ]
     },
     "public/assets/objects/shop_bottom.png": {
-      "gitBlob": "def151771fb1bddc8d0ebadeeca62a0b77fe5e4b",
-      "sha256": "3a6ae8c8cf646b1e3577c683ce7007a04b112ded16faa9a4fc4ce32a756df666",
+      "gitBlob": "9b0862cfc989626ac55b5f7c6619f41955fa623a",
+      "sha256": "f6c250006eb035da3113da745f8c051bed3dc96e80e9ec6787ad16c7310dfa8f",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
-      "alphaPolicy": "opaque",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "alphaPolicy": "binary",
       "dimensions": [
         32,
         16
       ]
     },
     "public/assets/objects/shop_door.png": {
-      "gitBlob": "a71a5c012ed03f965abf6854726ea1f51780934e",
-      "sha256": "f10994c157571fb240b33fa84cd32c2d29d6cf20eb0dc3784e1fa899b692c0f1",
+      "gitBlob": "7f4a2af29187785dab6caae91c8faeb9a3d938ba",
+      "sha256": "5bb67665241d88b7b9d4895c10b5f0acbfa37ec0f61a40dd5693a7dc729b1c34",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
-      "alphaPolicy": "opaque",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
+      "alphaPolicy": "binary",
       "dimensions": [
         32,
         16
       ]
     },
     "public/assets/objects/shop_shelf_grocery.png": {
-      "gitBlob": "a04fd5ca965f7422a1af5d8a98703297cec3aa1e",
-      "sha256": "32a7de72af53ee3827e32b6daf84f66f6796c48909449e548fc101211f9ad478",
+      "gitBlob": "bddecb908715f911d993e43d701efaa64080a82d",
+      "sha256": "9937c6ea972a61ba8ee691c590b13c5606ec67c0d45d8e441dd77cd1c83e70de",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary",
       "dimensions": [
         94,
@@ -1328,10 +1904,10 @@
       ]
     },
     "public/assets/objects/shop_fridge_double.png": {
-      "gitBlob": "0a938c53aa14cdf43ceec2084217e0363c93821f",
-      "sha256": "73a857b1d136c2a9ab738862ec55a57d809e961fd7e4db7e9c52cace1a461c11",
+      "gitBlob": "4a2d4eb3453e53b1b1d4e0e85da4dca6cc1ce420",
+      "sha256": "48c0ec30468dd1c33f9c801ad548f0c0a8a3bb6eba4ca53634e7d3e3a3355492",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary",
       "dimensions": [
         62,
@@ -1339,10 +1915,10 @@
       ]
     },
     "public/assets/objects/shop_fridge_single.png": {
-      "gitBlob": "8193753da281ad53f713fe7d7c2c1ddb1d8bbd3a",
-      "sha256": "d38517888f6a2cfcb74ddd7992204de02e7c7a10f6c5b6edbdcbe7181d90b56e",
+      "gitBlob": "cb710a6e4c85773e46848d21ceb5de74ba1859af",
+      "sha256": "eeaaa468967f32af4567377d921f88fd110f36923c7168d2503613c5524c66d6",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary",
       "dimensions": [
         28,
@@ -1350,10 +1926,10 @@
       ]
     },
     "public/assets/objects/shop_fridge_triple.png": {
-      "gitBlob": "9de9263a0f6345cd7ebda04525d82c494c886f97",
-      "sha256": "5baa45c0a3e186cff63fc2964a88fe61c66a1282ec3ed768d9bfb2ba0d3771ce",
+      "gitBlob": "1fa6711e95194e67a09b91da83efab889cb89c4e",
+      "sha256": "a67158cdc0f7130b8d7b56a9a2548def2745c4aa3e4451ed3e7856e5047fef00",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary",
       "dimensions": [
         94,
@@ -1361,10 +1937,10 @@
       ]
     },
     "public/assets/objects/shop_shelf_small.png": {
-      "gitBlob": "7cf804b3d93e67d99337a96fc48af6620ce63c35",
-      "sha256": "4c943d2fd0ea0df439fdc55d3157c3ce2d790ddec615a3d92d4eacbd36f20272",
+      "gitBlob": "b869ebeee0c5d48f7ae71e1677a48bd95e3a5ff4",
+      "sha256": "473b1c97c90b21e85eae9f9996f289e88cb62ae7d9f601301a8788b6b32e9c29",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary",
       "dimensions": [
         28,
@@ -1372,10 +1948,10 @@
       ]
     },
     "public/assets/objects/shop_deli_meat.png": {
-      "gitBlob": "df79de1a50b918ee70b045a7164312b19d752012",
-      "sha256": "da9b16ef2b8aad82ec85690b343bb39670f88221fa9f9a08202bbb180b4a1c8b",
+      "gitBlob": "c103a51ee1b77a67331d614a53c1ecac780a2a0d",
+      "sha256": "6b72565d7118aa27a2332af4f5b371611f3f95f02225b165ec5f131ea2488c73",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary",
       "dimensions": [
         94,
@@ -1383,10 +1959,10 @@
       ]
     },
     "public/assets/objects/shop_deli_dairy.png": {
-      "gitBlob": "cadef919d9aeddd66daf519bfc50294e66aa49cd",
-      "sha256": "d4eba21d9d72721d6738aef02f7a35c315d33f759b56fd1f0e56160ea0078744",
+      "gitBlob": "273052896d1bec130f0c782dce764c3b6fb7bbab",
+      "sha256": "6b56ce62411f0c5c0954287c3982f5eff409e06dc48d4b864b19c3d9e5f846b7",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary",
       "dimensions": [
         94,
@@ -1394,10 +1970,10 @@
       ]
     },
     "public/assets/objects/shop_produce.png": {
-      "gitBlob": "511336495e0a1dbe89a034ded16741317faee83b",
-      "sha256": "36c9960ed830cb437f6494b63f030341f187d08156ffdd6d051ffd3eb0becd94",
+      "gitBlob": "cc35802c4abd24f9cfb4f9124b59740681aeb3f5",
+      "sha256": "23ed89fdb453d5f2c326a31e89caa191c11648410cca081f03aa689df5449d8c",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary",
       "dimensions": [
         94,
@@ -1405,10 +1981,10 @@
       ]
     },
     "public/assets/objects/shop_checkout.png": {
-      "gitBlob": "ceac57ff3a108f0e9c0e634a895677beb3c4a511",
-      "sha256": "1dedbb67a0fa9196e28a2cbd78f609a01796644d362e279a927b6f5727a9ac3b",
+      "gitBlob": "381536f97052945a050e64f4a85b3e8f226d8234",
+      "sha256": "fbc6fc8050d2e2a6c4d28e7371904590a0032d6ea698371afd151de7af39d3f7",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary",
       "dimensions": [
         126,
@@ -1416,10 +1992,10 @@
       ]
     },
     "public/assets/objects/shop_shelf_end.png": {
-      "gitBlob": "89d5c9c74946334e81adb2b32b31c43b3d065353",
-      "sha256": "26063470ef4515d3eb5e367bfd63634272e35b583e480f329dcf82d72dad334b",
+      "gitBlob": "73717b860aa3fb8dbcca5ad00de330b222de0e58",
+      "sha256": "a2851424698716db4608bdf61cde92be82c41cd68bfe0179ba144b2a77cc480f",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary",
       "dimensions": [
         62,
@@ -1427,10 +2003,10 @@
       ]
     },
     "public/assets/objects/shop_snack_rack.png": {
-      "gitBlob": "5a678379ae20a6883eba21e4a8e3591d22e25ba4",
-      "sha256": "41a87e8e9442a252191883a04950481d1273f435119d3aea8d60ede16b5eabc9",
+      "gitBlob": "01c910ab575dd6825ff4995772788c9b2abe1a3f",
+      "sha256": "b097b11b4c7ca6739dcfa013e70c2d4a3eea255c5f631958247036e215ebd50d",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary",
       "dimensions": [
         28,
@@ -1438,10 +2014,10 @@
       ]
     },
     "public/assets/objects/shop_stock_shelf.png": {
-      "gitBlob": "5c03f24e9f87b754c781d753a606a51e5a9a1080",
-      "sha256": "e56ab69c3f0043869030817924182683239bda58806ddd7f4e0f17a2eb1194a2",
+      "gitBlob": "c0f0b346e9748ca19e448768d6ca94cf6678e72d",
+      "sha256": "9b93b5bbd575843200c7fd8223bc1b8c093a125cdbc86ca5458e193b01d3b17c",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary",
       "dimensions": [
         62,
@@ -1449,10 +2025,10 @@
       ]
     },
     "public/assets/objects/shop_clock.png": {
-      "gitBlob": "ceffdcd209b5626cb5f7622d47fd07f5cc6a7623",
-      "sha256": "8c0de25df605280a12a9af0368ce24fc53e94f664e8943b292cb1df2560e3d1b",
+      "gitBlob": "6e51bdc2655cff71c110a7afc2f9bf031db66572",
+      "sha256": "dd3e9c5b12a50e07cd0d711466d41f1da2ea5a9a93aec4c093407fa903fbaeec",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary",
       "dimensions": [
         28,
@@ -1460,10 +2036,10 @@
       ]
     },
     "public/assets/player/zina_down.png": {
-      "gitBlob": "fca4e2012e8d9202ecf284c70f8e8fea6b1140a4",
-      "sha256": "a278f11e2497529bf3054bb7701bb135cd49db77700b795b50cf7a2648e05f6a",
+      "gitBlob": "6f531153df2b5da5149d7324b8ffbe9fbc62dbd0",
+      "sha256": "266c6c16da8a59a58c14fbeae7074b3f4373ae5514b38e05ee48bac9251c6c72",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary",
       "dimensions": [
         32,
@@ -1471,10 +2047,10 @@
       ]
     },
     "public/assets/player/zina_left.png": {
-      "gitBlob": "6166f1a449dd74e399411dd6bef8c0c3d0a67787",
-      "sha256": "531f0bb331ee6d66a9df085a14162a3fcdcf606843e4e0739c34950f977c91a2",
+      "gitBlob": "059ae53db116d347d6b42ca39e490aebd4711e5c",
+      "sha256": "ade5c2f21063c9bee6ac39ca60ccb759595331c757aac943e53ed049f93d9a0a",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary",
       "dimensions": [
         32,
@@ -1482,10 +2058,10 @@
       ]
     },
     "public/assets/player/zina_right.png": {
-      "gitBlob": "66b0e961cb2d9b1cb94cce00c723adf1a5b4dbcf",
-      "sha256": "3809c5c17800e888fd20a0e949092b360f5b5f2a52a3d1c380bf0db26faaea75",
+      "gitBlob": "6784bf61730504be6ac06ff84e88e768f0075e05",
+      "sha256": "0e7e580ebf3f8bdd5079f7ced46b3a11ba12fd4275901abb3c9a69950de60d3f",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary",
       "dimensions": [
         32,
@@ -1493,10 +2069,10 @@
       ]
     },
     "public/assets/player/zina_up.png": {
-      "gitBlob": "bdfc97e37449d31287dc00e277a71b194dc9438c",
-      "sha256": "2d2f763fbe562a699300c08e6ba684c1087f3c357aa453b55231ae1aa47c1397",
+      "gitBlob": "4bc615cec0207408a5ed007b696d1c11aa147a6f",
+      "sha256": "a64e03a8565c08c0ceacfca19a61ffef07e9b72c22cb32393156b4fee9e9cc6a",
       "status": "APPROVED_FOR_PREVIEW",
-      "approvalRef": "Owner requested integration of selected shop and final layout, 2026-12-08; manual Android art acceptance pending",
+      "approvalRef": "Owner approval 2026-12-09: safe palette review DEV108; replace sprites in DEV only",
       "alphaPolicy": "binary",
       "dimensions": [
         32,
